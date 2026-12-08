@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日替わり一問 画面モック</title>
+<meta name="claude:search" content="NEXTECH掲示板に追加する日替わりパズル「日替わり一問」の画面モック。7列10段の盤に並んだ4色の石を、同じ色が2つ以上つながった場所から消して点を稼ぐ、さめがめ型の連鎖消しパズル。盤面は日付から生成されるので全員が同じ問題を解き、その日の順位表で競う。新聞の日刊パズル欄のような灰緑の紙地と明朝の見出しで、石の消滅と落下をCanvasで描いている。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 日刊紙のパズル欄: 灰緑の紙地、明朝の見出し、罫線で区切った一枚の紙面。中央一列、広い画面では盤面と袖の二列。 */
+:root{
+  --paper:#e7e9e3;
+  --paper-raised:#f2f3ee;
+  --ink:#1d2321;
+  --ink-soft:#5d6561;
+  --rule:#c2c7bf;
+  --rule-soft:#d6dad2;
+  --accent:#26484a;
+  --accent-weak:#e0e7e4;
+  --board-bg:#eceee8;
+  --board-rule:#d3d8cf;
+  --s1:#2f4a63;
+  --s2:#a3503c;
+  --s3:#6d7f55;
+  --s4:#c9b189;
+  --stone-lift:rgba(255,255,255,.55);
+  --stone-shade:rgba(20,26,24,.22);
+  --grain:.035;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#151817;
+    --paper-raised:#1d2120;
+    --ink:#e6e6de;
+    --ink-soft:#9ba19c;
+    --rule:#343a37;
+    --rule-soft:#272c2a;
+    --accent:#7fb3ad;
+    --accent-weak:#223130;
+    --board-bg:#1a1e1d;
+    --board-rule:#2c3230;
+    --s1:#5c87ae;
+    --s2:#c9705a;
+    --s3:#90a673;
+    --s4:#dcc79c;
+    --stone-lift:rgba(255,255,255,.3);
+    --stone-shade:rgba(0,0,0,.45);
+    --grain:.055;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#151817;
+  --paper-raised:#1d2120;
+  --ink:#e6e6de;
+  --ink-soft:#9ba19c;
+  --rule:#343a37;
+  --rule-soft:#272c2a;
+  --accent:#7fb3ad;
+  --accent-weak:#223130;
+  --board-bg:#1a1e1d;
+  --board-rule:#2c3230;
+  --s1:#5c87ae;
+  --s2:#c9705a;
+  --s3:#90a673;
+  --s4:#dcc79c;
+  --stone-lift:rgba(255,255,255,.3);
+  --stone-shade:rgba(0,0,0,.45);
+  --grain:.055;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{max-width:1040px;margin:0 auto;padding:18px 18px 56px}
+
+.band{
+  display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;
+  border:1px solid var(--rule);
+  background:var(--paper-raised);
+  padding:7px 12px;font-size:12.5px;color:var(--ink-soft);
+}
+.band b{color:var(--ink);font-weight:700;letter-spacing:.06em}
+
+.masthead{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+  gap:10px 24px;
+  margin-top:26px;padding-bottom:12px;
+  border-bottom:2px solid var(--ink);
+}
+.masthead h1{
+  font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;
+  font-weight:700;font-size:clamp(30px,6vw,46px);
+  line-height:1.05;margin:0;letter-spacing:.04em;text-wrap:balance;
+}
+.masthead h1 .host{
+  display:block;font-family:"Zen Kaku Gothic New",sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.3em;
+  color:var(--ink-soft);margin-bottom:9px;
+}
+.issue{text-align:right;font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.issue .no{
+  display:block;font-family:"Shippori Mincho B1",serif;font-weight:700;
+  font-size:21px;color:var(--ink);letter-spacing:.02em;line-height:1.3;
+}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:30px;margin-top:22px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:24px}}
+
+.figures{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border:1px solid var(--rule);border-bottom:none;background:var(--paper-raised);
+}
+.fig{padding:10px 14px 12px;border-right:1px solid var(--rule-soft)}
+.fig:last-child{border-right:none}
+.fig dt{font-size:11.5px;letter-spacing:.16em;color:var(--ink-soft);margin:0}
+.fig dd{
+  margin:1px 0 0;font-family:"Shippori Mincho B1",serif;font-weight:700;
+  font-size:clamp(24px,4.6vw,32px);line-height:1.2;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;
+}
+.fig dd small{font-size:13px;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:400;color:var(--ink-soft);margin-left:3px}
+
+.boardwrap{
+  border:1px solid var(--rule);background:var(--board-bg);
+  padding:14px;display:flex;justify-content:center;
+}
+canvas{display:block;touch-action:manipulation;border-radius:1px}
+canvas:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+
+.underboard{
+  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;
+  border:1px solid var(--rule);border-top:none;background:var(--paper-raised);
+  padding:10px 12px;
+}
+.msg{font-size:13px;color:var(--ink-soft);min-height:1.75em}
+.msg.on{color:var(--accent);font-weight:700}
+.btns{display:flex;gap:8px}
+button{
+  font:inherit;font-size:13px;font-weight:500;
+  padding:6px 14px;border:1px solid var(--rule);
+  background:var(--paper);color:var(--ink);cursor:pointer;border-radius:1px;
+  transition:background .12s ease,border-color .12s ease,color .12s ease;
+}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+aside{display:flex;flex-direction:column;gap:22px}
+.box h2{
+  font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:16px;
+  margin:0 0 9px;padding-bottom:6px;border-bottom:1px solid var(--ink);
+  letter-spacing:.06em;display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+}
+.box h2 span{font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;font-weight:400;color:var(--ink-soft);letter-spacing:.08em}
+.box ul{margin:0;padding-left:1.1em;font-size:13px;color:var(--ink-soft)}
+.box ul li{margin-bottom:5px}
+.box ul li b{color:var(--ink);font-weight:700}
+
+table.rank{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.rank td{padding:4px 2px;border-bottom:1px solid var(--rule-soft)}
+table.rank td.r{width:2.2em;color:var(--ink-soft);text-align:right;padding-right:9px}
+table.rank td.s{text-align:right;font-weight:500}
+table.rank tr.me td{background:var(--accent-weak);color:var(--ink);font-weight:700}
+table.rank tr.me td.r{color:var(--accent)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-soft);margin-top:9px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+.ghost{
+  display:block;border:1px dashed var(--rule);padding:9px 12px;
+  font-size:13px;color:var(--ink-soft);
+}
+.ghost b{display:block;color:var(--ink);font-weight:700;font-size:13.5px}
+
+footer{
+  margin-top:34px;padding-top:12px;border-top:1px solid var(--rule);
+  font-size:12px;color:var(--ink-soft);
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="band">
+    <b>画面モック</b>
+    <span>見た目の確認用です。順位表は仮データで、スコアはどこにも送信されません。</span>
+  </div>
+
+  <header class="masthead">
+    <h1><span class="host">NEXTECH</span>日替わり一問</h1>
+    <p class="issue"><span class="no" id="issue">第 —— 回</span><span id="today">————</span></p>
+  </header>
+
+  <div class="cols">
+    <main>
+      <dl class="figures">
+        <div class="fig"><dt>スコア</dt><dd id="f-score">0</dd></div>
+        <div class="fig"><dt>残り石</dt><dd id="f-left">70<small>／70</small></dd></div>
+        <div class="fig"><dt>手数</dt><dd id="f-moves">0</dd></div>
+      </dl>
+
+      <div class="boardwrap" id="boardwrap">
+        <canvas id="board" tabindex="0" aria-label="7列10段の盤面。矢印キーで石を選び、Enterで消します。"></canvas>
+      </div>
+
+      <div class="underboard">
+        <p class="msg" id="msg">同じ色が2つ以上つながったところを押すと消えます。</p>
+        <div class="btns">
+          <button id="undo" disabled>1手戻す</button>
+          <button id="reset">最初から</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>藍</span>
+        <span><i style="background:var(--s2)"></i>煉瓦</span>
+        <span><i style="background:var(--s3)"></i>苔</span>
+        <span><i style="background:var(--s4)"></i>砂</span>
+        <span>石の中の印は、色の見分けがつきにくい方のための目印です。</span>
+      </div>
+    </main>
+
+    <aside>
+      <section class="box">
+        <h2>遊び方</h2>
+        <ul>
+          <li>同じ色が縦横に<b>2つ以上</b>つながったところを押すと、まとめて消えます。</li>
+          <li>消した個数 n に対して <b>(n−2)² 点</b>。大きなかたまりほど一気に伸びます。</li>
+          <li>上の石は落ち、空になった列は左へ詰まります。</li>
+          <li>盤面をすべて消すと <b>+1000 点</b>。</li>
+          <li>盤面は<b>日付から作られる</b>ので、その日は全員が同じ問題を解きます。</li>
+        </ul>
+      </section>
+
+      <section class="box">
+        <h2>順位表<span>仮データ</span></h2>
+        <table class="rank"><tbody id="rank"></tbody></table>
+      </section>
+
+      <section class="box">
+        <h2>この問題の感想戦</h2>
+        <p class="ghost"><b id="thread-title">スレッド「第 —— 回 の最善手」</b>解いたあとに掲示板へ。モックではまだつながりません。</p>
+      </section>
+
+      <section class="box">
+        <h2>実装メモ</h2>
+        <ul>
+          <li><b>盤面生成</b>：日付（YYYYMMDD）を種にした擬似乱数。同じ関数をサーバーとブラウザの両方で使います。</li>
+          <li><b>送信するもの</b>：押したマスの座標の列だけ。1手あたり数バイトです。</li>
+          <li><b>不正対策</b>：サーバーが同じ座標列をもう一度再生してスコアを計算し直し、申告と合わなければ破棄します。</li>
+          <li><b>保存量</b>：1人1日1行、約100バイト。1000人×1年で36MB程度。</li>
+          <li><b>スリープ対策</b>：遊んでいる間はサーバーと通信しないので、Renderの15分停止の影響を受けません。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>NEXTECH 日替わり一問 — 画面モック（さめがめ型 連鎖消しパズル）</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var COLS=7, ROWS=10, NCOL=4;
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 色 ---------- */
+var pal={};
+function hex2rgb(h){h=h.trim();if(h[0]==="#")h=h.slice(1);if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];}
+function mix(a,b,t){var x=hex2rgb(a),y=hex2rgb(b);return "rgb("+Math.round(x[0]+(y[0]-x[0])*t)+","+Math.round(x[1]+(y[1]-x[1])*t)+","+Math.round(x[2]+(y[2]-x[2])*t)+")";}
+function rgba(h,a){var c=hex2rgb(h);return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")";}
+function readPalette(){
+  var cs=getComputedStyle(document.documentElement);
+  function g(n){return cs.getPropertyValue(n).trim();}
+  pal={bg:g("--board-bg"),rule:g("--board-rule"),ink:g("--ink"),inkSoft:g("--ink-soft"),
+       accent:g("--accent"),grain:parseFloat(g("--grain"))||.04,
+       stones:[g("--s1"),g("--s2"),g("--s3"),g("--s4")],
+       dark:hex2rgb(g("--board-bg"))[0]<110};
+  grainPat=null;
+}
+
+/* ---------- 紙目 ---------- */
+var grainPat=null;
+function makeGrain(ctx){
+  var s=72,c=document.createElement("canvas");c.width=c.height=s;
+  var g=c.getContext("2d"),d=g.createImageData(s,s),p=d.data;
+  for(var i=0;i<p.length;i+=4){var v=Math.random()*255;p[i]=p[i+1]=p[i+2]=v;p[i+3]=255;}
+  g.putImageData(d,0,0);
+  return ctx.createPattern(c,"repeat");
+}
+
+/* ---------- 盤面生成 ---------- */
+function mulberry32(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+var now=new Date();
+var seedDay=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+var epoch=Date.UTC(2026,0,1);
+var issueNo=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-epoch)/86400000)+1;
+var WD=["日","月","火","水","木","金","土"];
+document.getElementById("issue").textContent="第 "+issueNo+" 回";
+document.getElementById("thread-title").textContent="スレッド「第 "+issueNo+" 回 の最善手」";
+document.getElementById("today").textContent=now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+WD[now.getDay()]+"）";
+
+/* ---------- 状態 ---------- */
+var stones=[], grid=[], score=0, moves=0, log=[], allClear=false, uid=0;
+var parts=[], pops=[], sel=null, cur={x:3,y:5}, kb=false;
+
+function newBoard(){
+  var r=mulberry32(seedDay);
+  stones=[];uid=0;
+  for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
+    stones.push({id:++uid,c:Math.floor(r()*NCOL),gx:x,gy:y,rx:x,ry:y,vx:0,vy:0,alive:true,dying:-1});
+  }
+  score=0;moves=0;allClear=false;parts=[];pops=[];sel=null;
+  rebuild();
+}
+function rebuild(){
+  grid=[];
+  for(var y=0;y<ROWS;y++){grid.push(new Array(COLS).fill(null));}
+  for(var i=0;i<stones.length;i++){var s=stones[i];if(s.alive)grid[s.gy][s.gx]=s;}
+}
+function group(x,y){
+  var st=grid[y]&&grid[y][x];if(!st)return [];
+  var c=st.c,seen={},q=[[x,y]],out=[];
+  seen[x+","+y]=1;
+  while(q.length){
+    var p=q.pop(),px=p[0],py=p[1],s=grid[py][px];
+    out.push(s);
+    var d=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var k=0;k<4;k++){
+      var nx=px+d[k][0],ny=py+d[k][1],key=nx+","+ny;
+      if(nx<0||nx>=COLS||ny<0||ny>=ROWS||seen[key])continue;
+      var ns=grid[ny][nx];
+      if(ns&&ns.c===c){seen[key]=1;q.push([nx,ny]);}
+    }
+  }
+  return out.length>=2?out:[];
+}
+function settle(){
+  var x,i,col;
+  for(x=0;x<COLS;x++){
+    col=stones.filter(function(s){return s.alive&&s.gx===x;}).sort(function(a,b){return b.gy-a.gy;});
+    for(i=0;i<col.length;i++)col[i].gy=ROWS-1-i;
+  }
+  var used=[];
+  for(x=0;x<COLS;x++)if(stones.some(function(s){return s.alive&&s.gx===x;}))used.push(x);
+  var map={};
+  for(i=0;i<used.length;i++)map[used[i]]=i;
+  for(i=0;i<stones.length;i++)if(stones[i].alive)stones[i].gx=map[stones[i].gx];
+  rebuild();
+}
+function hasMoves(){
+  for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
+    var s=grid[y][x];if(!s)continue;
+    if((grid[y][x+1]&&grid[y][x+1].c===s.c)||(grid[y+1]&&grid[y+1][x]&&grid[y+1][x].c===s.c))return true;
+  }
+  return false;
+}
+function alive(){return stones.filter(function(s){return s.alive;}).length;}
+
+function play(x,y,anim){
+  var g=group(x,y);
+  if(!g.length)return false;
+  var pts=(g.length-2)*(g.length-2);
+  score+=pts;moves++;log.push([x,y]);
+  var cx=0,cy=0;
+  for(var i=0;i<g.length;i++){
+    g[i].alive=false;
+    cx+=g[i].rx;cy+=g[i].ry;
+    if(anim){g[i].dying=0;spawnParts(g[i]);}
+  }
+  if(anim)pops.push({x:cx/g.length+.5,y:cy/g.length+.5,t:0,text:"+"+pts});
+  if(!anim)stones=stones.filter(function(s){return s.alive;});
+  settle();
+  if(alive()===0&&!allClear){allClear=true;score+=1000;if(anim)pops.push({x:COLS/2,y:ROWS/2,t:0,text:"全消し +1000"});}
+  sel=null;
+  sync();
+  return true;
+}
+function spawnParts(s){
+  if(reduce)return;
+  var n=7;
+  for(var i=0;i<n;i++){
+    var a=Math.PI*2*(i/n)+Math.random()*.8, v=1.6+Math.random()*2.4;
+    parts.push({x:s.rx+.5,y:s.ry+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,t:0,life:.42+Math.random()*.3,c:s.c});
+  }
+}
+function replay(list){
+  newBoard();log=[];
+  for(var i=0;i<list.length;i++)play(list[i][0],list[i][1],false);
+  log=list.slice();
+  for(var j=0;j<stones.length;j++){stones[j].rx=stones[j].gx;stones[j].ry=stones[j].gy;}
+  sync();
+}
+
+/* ---------- 表示 ---------- */
+var fScore=document.getElementById("f-score"),fLeft=document.getElementById("f-left"),
+    fMoves=document.getElementById("f-moves"),msg=document.getElementById("msg"),
+    undoBtn=document.getElementById("undo");
+var dummy=[{n:"盤鏡",s:1904},{n:"七列目",s:1736},{n:"もぐら叩き",s:1611},{n:"名無しの打ち手",s:1508},
+           {n:"カワラ",s:1402},{n:"月曜担当",s:1177},{n:"ふもと",s:980},{n:"深爪",s:812}];
+function sync(){
+  fScore.textContent=score;
+  fLeft.innerHTML=alive()+'<small>／70</small>';
+  fMoves.textContent=moves;
+  undoBtn.disabled=log.length===0;
+  if(allClear){msg.textContent="全消しです。1000点加算しました。";msg.className="msg on";}
+  else if(!hasMoves()){msg.textContent="もう消せる組み合わせがありません。残り "+alive()+" 個で終局です。";msg.className="msg on";}
+  else{msg.textContent="同じ色が2つ以上つながったところを押すと消えます。";msg.className="msg";}
+  var rows=dummy.concat([{n:"あなた",s:score,me:true}]).sort(function(a,b){return b.s-a.s;}).slice(0,9);
+  var html="";
+  for(var i=0;i<rows.length;i++){
+    html+='<tr'+(rows[i].me?' class="me"':'')+'><td class="r">'+(i+1)+'</td><td>'+rows[i].n+'</td><td class="s">'+rows[i].s+'</td></tr>';
+  }
+  document.getElementById("rank").innerHTML=html;
+}
+
+/* ---------- 描画 ---------- */
+var cv=document.getElementById("board"),ctx=cv.getContext("2d"),C=44,dpr=1;
+function resize(){
+  var wrap=document.getElementById("boardwrap");
+  var avail=wrap.clientWidth-28;
+  C=Math.max(26,Math.min(68,Math.floor(avail/COLS),Math.floor((window.innerHeight*.78)/ROWS)));
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.style.width=(C*COLS)+"px";cv.style.height=(C*ROWS)+"px";
+  cv.width=Math.round(C*COLS*dpr);cv.height=Math.round(C*ROWS*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  grainPat=null;
+  draw();
+}
+var MARK=[0,1,2,3];
+function stoneFace(s,sc,hl){
+  var px=(s.rx+.5)*C, py=(s.ry+.5)*C, r=C*.40*sc;
+  if(r<=.4)return;
+  var base=pal.stones[s.c];
+  ctx.save();
+  ctx.beginPath();ctx.arc(px,py+r*.14,r*.98,0,6.2832);
+  ctx.fillStyle=pal.dark?"rgba(0,0,0,.42)":"rgba(26,32,30,.16)";ctx.fill();
+  var g=ctx.createRadialGradient(px-r*.34,py-r*.40,r*.12,px,py,r*1.08);
+  g.addColorStop(0,mix(base,"#ffffff",pal.dark?.26:.34));
+  g.addColorStop(.55,base);
+  g.addColorStop(1,mix(base,"#000000",pal.dark?.30:.20));
+  ctx.beginPath();ctx.arc(px,py,r,0,6.2832);ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=Math.max(.7,C*.022);
+  ctx.strokeStyle=mix(base,"#000000",pal.dark?.40:.32);ctx.stroke();
+  ctx.globalAlpha=pal.dark?.30:.26;
+  ctx.strokeStyle=mix(base,"#000000",.75);ctx.lineWidth=Math.max(.7,C*.03);
+  var m=MARK[s.c];
+  ctx.beginPath();
+  if(m===0){ctx.arc(px,py,r*.17,0,6.2832);}
+  else if(m===1){ctx.arc(px,py,r*.46,0,6.2832);}
+  else if(m===2){ctx.moveTo(px-r*.38,py);ctx.lineTo(px+r*.38,py);}
+  else{ctx.moveTo(px,py-r*.38);ctx.lineTo(px,py+r*.38);ctx.moveTo(px-r*.38,py);ctx.lineTo(px+r*.38,py);}
+  if(m===0)ctx.fillStyle=mix(base,"#000000",.75),ctx.fill();else ctx.stroke();
+  ctx.globalAlpha=1;
+  if(hl){
+    ctx.beginPath();ctx.arc(px,py,r+Math.max(1.6,C*.055),0,6.2832);
+    ctx.lineWidth=Math.max(1.2,C*.045);ctx.strokeStyle=pal.accent;ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+function draw(){
+  var W=C*COLS,H=C*ROWS,i,x,y;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
+  if(!grainPat)grainPat=makeGrain(ctx);
+  ctx.save();ctx.globalAlpha=pal.grain;ctx.globalCompositeOperation=pal.dark?"lighten":"multiply";
+  ctx.fillStyle=grainPat;ctx.fillRect(0,0,W,H);ctx.restore();
+  ctx.strokeStyle=pal.rule;ctx.lineWidth=1;
+  for(x=1;x<COLS;x++){ctx.beginPath();ctx.moveTo(Math.round(x*C)+.5,0);ctx.lineTo(Math.round(x*C)+.5,H);ctx.stroke();}
+  for(y=1;y<ROWS;y++){ctx.beginPath();ctx.moveTo(0,Math.round(y*C)+.5);ctx.lineTo(W,Math.round(y*C)+.5);ctx.stroke();}
+  ctx.strokeStyle=rgba(pal.ink,.28);ctx.strokeRect(.5,.5,W-1,H-1);
+
+  var selIds={};
+  if(sel)for(i=0;i<sel.length;i++)selIds[sel[i].id]=1;
+  var list=stones.slice().sort(function(a,b){return a.ry-b.ry;});
+  for(i=0;i<list.length;i++){
+    var s=list[i];
+    if(s.dying>=0){var k=1-s.dying/.18;stoneFace(s,Math.max(0,k)*1.05,false);}
+    else if(s.alive)stoneFace(s,selIds[s.id]?1.07:1,!!selIds[s.id]);
+  }
+  for(i=0;i<parts.length;i++){
+    var p=parts[i],a=1-p.t/p.life;
+    ctx.globalAlpha=Math.max(0,a)*.8;ctx.fillStyle=pal.stones[p.c];
+    ctx.beginPath();ctx.arc(p.x*C,p.y*C,C*.05*(.4+a*.6),0,6.2832);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  for(i=0;i<pops.length;i++){
+    var q=pops[i],al=1-q.t/.9;
+    ctx.globalAlpha=Math.max(0,al);
+    ctx.font='700 '+Math.round(C*.46)+'px "Zen Kaku Gothic New",sans-serif';
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.lineWidth=Math.max(2,C*.09);ctx.strokeStyle=pal.bg;
+    ctx.strokeText(q.text,q.x*C,q.y*C-q.t*C*1.1);
+    ctx.fillStyle=pal.ink;ctx.fillText(q.text,q.x*C,q.y*C-q.t*C*1.1);
+  }
+  ctx.globalAlpha=1;
+  if(kb){
+    ctx.strokeStyle=pal.accent;ctx.lineWidth=2;
+    ctx.strokeRect(cur.x*C+2,cur.y*C+2,C-4,C-4);
+  }
+}
+
+/* ---------- 動き ---------- */
+var last=0,running=false;
+function busy(){
+  if(parts.length||pops.length)return true;
+  for(var i=0;i<stones.length;i++){
+    var s=stones[i];
+    if(s.dying>=0)return true;
+    if(s.alive&&(Math.abs(s.rx-s.gx)>.002||Math.abs(s.ry-s.gy)>.002||Math.abs(s.vy)>.01||Math.abs(s.vx)>.01))return true;
+  }
+  return false;
+}
+function kick(){if(!running){running=true;last=0;requestAnimationFrame(tick);}}
+function tick(ts){
+  var dt=last?Math.min(.034,(ts-last)/1000):.016;last=ts;
+  var i,s;
+  for(i=stones.length-1;i>=0;i--){
+    s=stones[i];
+    if(s.dying>=0){s.dying+=dt;if(s.dying>=.18)stones.splice(i,1);continue;}
+    if(reduce){s.rx=s.gx;s.ry=s.gy;continue;}
+    s.vy+=(s.gy-s.ry)*190*dt;s.vy*=Math.pow(.0022,dt);s.ry+=s.vy*dt;
+    s.vx+=(s.gx-s.rx)*170*dt;s.vx*=Math.pow(.0016,dt);s.rx+=s.vx*dt;
+    if(Math.abs(s.gy-s.ry)<.003&&Math.abs(s.vy)<.02){s.ry=s.gy;s.vy=0;}
+    if(Math.abs(s.gx-s.rx)<.003&&Math.abs(s.vx)<.02){s.rx=s.gx;s.vx=0;}
+  }
+  for(i=parts.length-1;i>=0;i--){
+    var p=parts[i];p.t+=dt;p.vy+=13*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.t>=p.life)parts.splice(i,1);
+  }
+  for(i=pops.length-1;i>=0;i--){pops[i].t+=dt;if(pops[i].t>=.9)pops.splice(i,1);}
+  draw();
+  if(busy())requestAnimationFrame(tick);else running=false;
+}
+
+/* ---------- 入力 ---------- */
+function cell(ev){
+  var b=cv.getBoundingClientRect();
+  var x=Math.floor((ev.clientX-b.left)/C),y=Math.floor((ev.clientY-b.top)/C);
+  if(x<0||x>=COLS||y<0||y>=ROWS)return null;
+  return {x:x,y:y};
+}
+cv.addEventListener("pointermove",function(ev){
+  if(ev.pointerType==="touch")return;
+  var c=cell(ev);kb=false;
+  var g=c?group(c.x,c.y):[];
+  var same=sel&&g.length===sel.length&&g.length&&sel.indexOf(g[0])>=0;
+  if(!same){sel=g.length?g:null;cv.style.cursor=g.length?"pointer":"default";if(!running)draw();}
+});
+cv.addEventListener("pointerleave",function(){if(sel){sel=null;if(!running)draw();}});
+cv.addEventListener("pointerdown",function(ev){
+  var c=cell(ev);if(!c)return;
+  ev.preventDefault();kb=false;
+  var g=group(c.x,c.y);
+  if(ev.pointerType==="touch"){
+    var st=grid[c.y][c.x];
+    var picked=sel&&st&&sel.indexOf(st)>=0;
+    if(picked){play(c.x,c.y,true);kick();}
+    else{sel=g.length?g:null;if(!running)draw();}
+    return;
+  }
+  if(g.length){play(c.x,c.y,true);kick();}
+});
+cv.addEventListener("keydown",function(ev){
+  var k=ev.key,d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+  if(d){
+    ev.preventDefault();kb=true;
+    cur.x=Math.min(COLS-1,Math.max(0,cur.x+d[0]));
+    cur.y=Math.min(ROWS-1,Math.max(0,cur.y+d[1]));
+    var g=group(cur.x,cur.y);sel=g.length?g:null;
+    if(!running)draw();
+    return;
+  }
+  if(k==="Enter"||k===" "){
+    ev.preventDefault();kb=true;
+    if(group(cur.x,cur.y).length){play(cur.x,cur.y,true);kick();}
+  }
+});
+document.getElementById("reset").addEventListener("click",function(){replay([]);kick();});
+document.getElementById("undo").addEventListener("click",function(){
+  var l=log.slice(0,-1);replay(l);kick();
+});
+
+/* ---------- 起動 ---------- */
+function start(saved){
+  readPalette();
+  newBoard();
+  if(saved&&saved.day===seedDay&&saved.log&&saved.log.length)replay(saved.log);
+  else sync();
+  resize();
+  if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)
+    window.claude.hot.snapshot(function(){return {day:seedDay,log:log};});
+}
+window.addEventListener("resize",resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(document.getElementById("boardwrap"));
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){readPalette();draw();});
+new MutationObserver(function(){readPalette();draw();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw();});
+
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);
+else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+})();
+</script>
+</body>
+</html>
