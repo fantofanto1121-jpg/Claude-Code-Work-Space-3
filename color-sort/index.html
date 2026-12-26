@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>COLOR SORT</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="COLOR SORT">
+<meta name="theme-color" content="#ffe27a">
+<meta name="claude:search" content="色の液体を試験管に色分けするスマホ向けパズルゲーム。びんをタップして注ぎ、同じ色を1本にそろえる。ボールソートの一種で、落ち着いたシンプルな見た目。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#bfe6f7}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:900;color:#5a3d2b;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{position:relative;height:100%;max-width:560px;margin:0 auto;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+header,footer{position:absolute;left:0;right:0;display:flex;align-items:center;z-index:2;padding:0 14px}
+header{top:calc(env(safe-area-inset-top) + 12px);justify-content:space-between}
+footer{bottom:calc(env(safe-area-inset-bottom) + 14px);justify-content:center;gap:14px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:#fffaf0;border-radius:18px;box-shadow:0 5px 0 #d9b98c,0 8px 14px rgba(90,61,43,.18)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #d9b98c}
+button:disabled{opacity:.5;cursor:default}
+.icon{width:48px;height:48px;display:grid;place-items:center}
+.tool{width:96px;height:68px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#plate{background:#c98a54;color:#fffaf0;border-radius:20px;padding:6px 26px 8px;text-align:center;box-shadow:0 5px 0 #9c6638,0 8px 14px rgba(90,61,43,.2);text-shadow:0 2px 0 rgba(90,50,20,.45);line-height:1.15}
+#lv{font-size:22px}#mv{font-size:12px}
+#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 82px);transform:translateX(-50%);width:max-content;max-width:90%;background:#fffaf0;border-radius:14px;padding:10px 16px;font-size:13px;text-align:center;z-index:3;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 6px 16px rgba(90,61,43,.25)}
+#win{position:absolute;inset:0;z-index:4;display:none;place-items:center;background:rgba(70,45,30,.35)}
+#card{width:82%;max-width:330px;background:#fffaf0;border:6px solid #f3d7a8;border-radius:30px;padding:18px 16px 24px;text-align:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+#card h2{font-size:32px;color:#e8685a;letter-spacing:.08em}
+#card p{font-size:14px;margin:4px 0 16px}
+#next{background:#6cbf5b;color:#fff;font-size:20px;padding:12px 48px;box-shadow:0 5px 0 #46913a;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+html,body{background:#252d3b}
+body{font-family:system-ui,-apple-system,sans-serif;font-weight:700;color:#fff}
+button,button:active{background:rgba(255,255,255,.12);box-shadow:none;border-radius:14px}
+button:active{background:rgba(255,255,255,.22)}
+#plate{background:none;box-shadow:none;text-shadow:none}
+#toast,#card{color:#2b3342;background:#fff;border:0}
+#card h2{color:#2b3342}
+#next,#next:active{background:#3f7fd0;box-shadow:none;text-shadow:none}
+.screen{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.screen.on{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+#home h1{margin-top:7vh;font-size:clamp(30px,10vw,46px);letter-spacing:.04em;text-align:center;line-height:1.35;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+#home h1 span{display:inline-block}
+.menu{margin-top:auto;width:100%;max-width:300px;display:grid;gap:12px}
+.menu button{height:56px;font-size:17px}
+.menu #play,.menu #play:active{height:68px;font-size:21px;background:#3f7fd0}
+.bar{width:100%;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;font-size:22px;margin-bottom:18px}
+#grid{width:100%;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:start;padding-bottom:8px}
+#grid button{aspect-ratio:1;font-size:21px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#grid button small{font-size:10px;opacity:.85}
+#grid button.clear,#grid button.clear:active{background:#3f9d77}
+#grid button.cur{outline:3px solid #fff;outline-offset:-3px}
+#grid button:disabled{opacity:.4}
+.row{width:100%;max-width:360px;background:rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.row b{display:block;font-size:15px;margin-bottom:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg button{height:42px;font-size:14px}
+.seg button.sel{background:#3f7fd0}
+#wipe{width:100%;height:46px;font-size:14px;color:#ffb4ab}
+/* ポップな配色 */
+#plate{color:#3b2f6b;text-shadow:none}#home h1{letter-spacing:.09em}
+html,body{background:#ffe27a}
+body{color:#3b2f6b}
+button,button:active{background:#fff;box-shadow:0 4px 0 #3b2f6b;border:2.5px solid #3b2f6b}
+button:active{background:#fff;box-shadow:0 1px 0 #3b2f6b}
+button:disabled{opacity:.45}
+#undo,#undo:active{background:#8fd8ff}#retry,#retry:active{background:#ffb0cb}#add,#add:active{background:#a8e87c}
+#home h1{text-shadow:0 5px 0 #3b2f6b;-webkit-text-stroke:6px #3b2f6b;paint-order:stroke fill}
+#home h1 i{font-style:normal}
+#home h1 i:nth-child(5n+1){color:#ff6b6b}#home h1 i:nth-child(5n+2){color:#ffb52e}#home h1 i:nth-child(5n+3){color:#4cc96b}#home h1 i:nth-child(5n+4){color:#3db5ff}#home h1 i:nth-child(5n){color:#b57bff}
+.menu #play,.menu #play:active{background:#ff6b6b;color:#fff}
+.menu #toSelect,.menu #toSelect:active{background:#4fd1c5}
+.menu #toSettings,.menu #toSettings:active{background:#fff}
+#grid{padding:2px 2px 10px}
+#grid button.clear,#grid button.clear:active{background:#4fd1c5}
+#grid button.cur,#grid button.cur:active{background:#ff6b6b;color:#fff;outline:0}
+#grid button:disabled{opacity:1;background:#fff4c9;color:#9b90b8;border-color:#9b90b8;box-shadow:0 3px 0 #9b90b8}
+.row{background:#fff;border:2.5px solid #3b2f6b;box-shadow:0 4px 0 #3b2f6b}
+.seg button.sel,.seg button.sel:active{background:#ff6b6b;color:#fff}
+#wipe,#wipe:active{color:#d93a4a}
+#toast,#card{color:#3b2f6b;background:#fff;border:2.5px solid #3b2f6b;box-shadow:0 5px 0 #3b2f6b}
+#card h2{color:#ff6b6b}
+#next,#next:active{background:#4cc96b;color:#fff;box-shadow:0 4px 0 #3b2f6b}
+#win{background:rgba(59,47,107,.4)}
+#splash{position:fixed;inset:0;z-index:9;background:#222c45;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#splash img{width:min(138vw,900px);max-width:none;flex:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+</style>
+</head>
+<body>
+<div id="splash"><img id="logo" src="logo.png" alt="Lapbit GAMES &amp; APPS"></div>
+<div id="app">
+<canvas id="cv"></canvas>
+<header>
+  <button class="icon" id="toHome" aria-label="ホームへ"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
+  <div id="plate"><div id="lv"></div><div id="mv"></div></div>
+  <button class="icon" id="snd" aria-label="音の切り替え"></button>
+</header>
+<footer>
+  <button class="tool" id="undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 016 6"/></svg>もどす</button>
+  <button class="tool" id="retry"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M18 2v5h-5"/></svg>やりなおし</button>
+  <button class="tool" id="add"><svg viewBox="0 0 24 24"><path d="M7 3h10M8 3v3c-2 1-3 2-3 4v8a3 3 0 003 3h8a3 3 0 003-3v-8c0-2-1-3-3-4V3"/><path d="M12 10v7M8.500 13.500h7"/></svg>びんを足す</button>
+</footer>
+<div id="toast"></div>
+<section class="screen" id="home"><h1 aria-label="COLOR SORT"><span><i>C</i><i>O</i><i>L</i><i>O</i><i>R</i></span> <span><i>S</i><i>O</i><i>R</i><i>T</i></span></h1>
+ <div class="menu"><button id="play"></button><button id="toSelect">ステージ選択</button><button id="toSettings">設定</button></div></section>
+<section class="screen" id="select"><div class="bar"><button class="icon back" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>ステージ選択</span></div><div id="grid"></div></section>
+<section class="screen" id="settings"><div class="bar"><button class="icon back" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>設定</span></div>
+ <div class="row"><b>効果音</b><div class="seg" data-key="sound"><button data-v="1">あり</button><button data-v="0">なし</button></div></div>
+ <div class="row"><b>注ぐ速さ</b><div class="seg" data-key="speed"><button data-v="1.6">ゆっくり</button><button data-v="1">ふつう</button><button data-v="0.6">はやい</button></div></div>
+ <div class="row"><b>液面の揺れ</b><div class="seg" data-key="wave"><button data-v="0.4">ひかえめ</button><button data-v="1">ふつう</button><button data-v="1.8">大きい</button></div></div>
+ <div class="row"><b>記録</b><button id="wipe">記録を消す</button></div></section>
+<div id="win"><div id="card"><h2>クリア</h2><p id="result"></p><button id="next">次のステージ</button></div></div>
+</div>
+<script>
+const CAP=4;
+// 色, 影の色, 頭の飾り（色が見分けにくい人向けに形も変える）
+const KINDS=[
+ ['#f4776b','#cf4a45','leaf'],['#f8c945','#d99a1c','tuft'],['#62aee8','#3a7fc4','drop'],
+ ['#7cc665','#4c9a43','sprout'],['#a98ade','#7a5cb5','cat'],['#f79ac0','#d4668f','bunny'],
+ ['#f59a4c','#cf6c22','bear'],['#4cc3b4','#269286','horn'],['#b98a68','#8a5e40','acorn']];
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas');
+let W,H,R,pos=[],tubes=[],start=[],hist=[],sel=-1,level=1,moves=0,added=false,fly=[],fx=[],shake={i:-1,t:0},done=[],soundOn=true,selT=0,screen="home",speed=1,wave=1,maxLv=1,best={},introT=0,winT=0,wob={},doneT={};
+const bounce=t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375};
+
+const store={get(k,d){try{return localStorage.getItem('koro_'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('koro_'+k,v)}catch(e){}}};
+
+/* ---------- ステージ生成（解けることを確認してから出す） ---------- */
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+const colorsFor=l=>l<=1?3:l<=3?4:l<=6?5:l<=10?6:l<=16?7:l<=25?8:9;
+const full=t=>t.length===CAP&&t.every(c=>c===t[0]);
+const runLen=t=>{let n=0;while(n<t.length&&t[t.length-1-n]===t[t.length-1])n++;return n};
+function canMove(a,b){return a.length>0&&!full(a)&&b.length<CAP&&(!b.length||b[b.length-1]===a[a.length-1])}
+function solvable(init){
+ const seen=new Set();let budget=20000;
+ function go(s){
+  if(s.every(t=>!t.length||full(t)))return true;
+  const key=s.map(t=>t.join('')).sort().join('|');
+  if(seen.has(key)||--budget<0)return false;seen.add(key);
+  const list=[];
+  s.forEach((a,i)=>{let empty=false;s.forEach((b,j)=>{
+   if(i===j||!canMove(a,b))return;
+   if(!b.length){if(empty||runLen(a)===a.length)return;empty=true}
+   list.push([i,j,b.length?1:0])})});
+  list.sort((x,y)=>y[2]-x[2]);
+  for(const[i,j]of list){const n=s.map(t=>t.slice());
+   do n[j].push(n[i].pop());while(n[i].length&&canMove(n[i],n[j])&&n[i][n[i].length-1]===n[j][n[j].length-1]);
+   if(go(n))return true}
+  return false}
+ return go(init)}
+function make(l){
+ const n=colorsFor(l),r=rng(l*7919+13);
+ for(let k=0;k<200;k++){
+  const order=[...Array(9).keys()];const bag=[];
+  for(let i=8;i>0;i--){const j=r()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}
+  for(let c=0;c<n;c++)for(let i=0;i<CAP;i++)bag.push(order[c]);
+  for(let i=bag.length-1;i>0;i--){const j=r()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}
+  const s=[];for(let c=0;c<n;c++)s.push(bag.slice(c*CAP,c*CAP+CAP));
+  s.push([],[]);
+  if(s.slice(0,n).some(full))continue;
+  if(solvable(s))return s}
+ // 予備: 必ず解ける簡単な配置
+ return [[0,0,1,1],[1,1,0,0],[],[]]}
+
+/* ---------- 音 ---------- */
+let ac;
+function tone(f,d=.12,delay=0,type='sine',v=.14){
+ if(!soundOn)return;
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.25,t+d);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+/* ---------- 配置と背景 ---------- */
+function resize(){
+ const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);
+ W=b.width;H=b.height;for(const c of[cv,bg]){c.width=W*d;c.height=H*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}
+ paintBg(bg.getContext('2d'));layout()}
+function layout(){
+ const n=tubes.length,rows=n<=5?1:2,per=Math.ceil(n/rows);
+ const top=84,areaH=H-top-108;
+ R=Math.min((W-12)/(per*2.9),areaH/(rows*12.2),32);
+ const rowH=12*R,y0=top+(areaH-rows*rowH)/2;pos=[];
+ for(let i=0;i<n;i++){const row=Math.floor(i/per),count=row===rows-1?n-per*row:per,k=i-per*row;
+  pos.push({x:W/2+(k-(count-1)/2)*2.9*R,base:y0+row*rowH+11.4*R})}}
+function paintBg(g){
+ const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#ffe27a');v.addColorStop(1,'#ffc7a1');g.fillStyle=v;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=26;for(let x=-H;x<W;x+=76){g.beginPath();g.moveTo(x,H);g.lineTo(x+H,0);g.stroke()}}
+
+/* ---------- キャラクター ---------- */
+function ell(g,x,y,rx,ry,col,rot=0){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,7);g.fill()}
+/* ---------- びんと棚 ---------- */
+const slotY=(i,k)=>pos[i].base-R*1.15-k*R*2.1;
+function jarPath(x,base){const w=1.24*R,top=base-9*R,c=.3*R;ctx.beginPath();ctx.moveTo(x-w,top);ctx.lineTo(x-w,base-c);ctx.lineTo(x-w+c,base);ctx.lineTo(x+w-c,base);ctx.lineTo(x+w,base-c);ctx.lineTo(x+w,top)}
+function rrect(x,y,w,h,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()}
+/* ---------- 液体の描画 ---------- */
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+const layersOf=t=>t.reduce((a,c)=>{a.length&&a[a.length-1][0]===c?a[a.length-1][1]++:a.push([c,1]);return a},[]);
+function addLayer(l,c,u){if(u<=.001)return l;const t=l[l.length-1];if(t&&t[0]===c)t[1]+=u;else l.push([c,u]);return l}
+const jarPts=()=>{const w=1.24*R,h=9*R,c=.3*R;return[[-w,-h],[-w,-c],[-w+c,0],[w-c,0],[w,-c],[w,-h]]};
+// 水平な水面より下の面積。傾けても液量が変わらないように高さを逆算する
+function areaBelow(P,y){const Q=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a[1]>=y,ib=b[1]>=y;
+ if(ia)Q.push(a);if(ia!==ib)Q.push([a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]),y])}
+ let s=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
+function levelY(P,area){let lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));
+ for(let n=0;n<20;n++){const m=(lo+hi)/2;areaBelow(P,m)>area?lo=m:hi=m}return(lo+hi)/2}
+// (x,y)=びんの底の中心, ang=傾き
+function drawJar(now,x,y,ang,layers,amp,seed,shine){
+ const co=Math.cos(ang),si=Math.sin(ang),P=jarPts().map(([a,b])=>[x+a*co-b*si,y+a*si+b*co]);
+ const xs=P.map(p=>p[0]),x0=Math.min(...xs)-2,x1=Math.max(...xs)+2,bottom=Math.max(...P.map(p=>p[1]))+4;
+ const path=()=>{ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p))};
+ path();ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill();
+ ctx.save();path();ctx.closePath();ctx.clip();
+ let sum=layers.reduce((a,l)=>a+l[1],0);
+ for(let i=layers.length-1;i>=0;i--){
+  const[c,u]=layers[i],top=levelY(P,sum*2.1*R*2.48*R),[main,dark]=KINDS[c];
+  const a=(i===layers.length-1?amp:amp*.55)*wave,wy=q=>top+a*(Math.sin(q/R*2.1+now/170+seed+i*2)+.45*Math.sin(q/R*4.3-now/110+i));
+  const g=ctx.createLinearGradient(x-1.3*R,0,x+1.3*R,0);g.addColorStop(0,dark);g.addColorStop(.3,main);g.addColorStop(.7,main);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,bottom);for(let q=x0;q<=x1+3;q+=3)ctx.lineTo(q,wy(q));ctx.lineTo(x1,bottom);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1.5,R*.09);ctx.beginPath();for(let q=x0;q<=x1+3;q+=3)q===x0?ctx.moveTo(q,wy(q)):ctx.lineTo(q,wy(q));ctx.stroke();
+  sum-=u}
+ // 立ちのぼる泡
+ const total=layers.reduce((a,l)=>a+l[1],0);
+ if(total>.2&&!ang)for(let n=0;n<4;n++){const h=total*2.1*R,p=(now/(2200+n*430)+n*.29+seed*.17)%1;
+  ell(ctx,x+Math.sin(n*2.4+seed)*.75*R+Math.sin(now/300+n)*.08*R,y-p*h,R*(.05+n%3*.025),R*(.05+n%3*.025),'rgba(255,255,255,.35)')}
+ if(shine<1){const gy=y-shine*11*R,g=ctx.createLinearGradient(0,gy-1.5*R,0,gy+1.5*R);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x-1.3*R,gy-1.5*R,2.6*R,3*R)}
+ ctx.restore();
+ // ガラス
+ ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+ jarPath(0,0);ctx.lineWidth=Math.max(2,R*.13);ctx.strokeStyle='#3b2f6b';ctx.stroke();
+ rrect(-1.06*R,-8.4*R,.2*R,6.4*R,.1*R,'rgba(255,255,255,.55)');rrect(.9*R,-3.6*R,.12*R,2.2*R,.06*R,'rgba(255,255,255,.2)');
+ rrect(-1.45*R,-9.32*R,2.9*R,.56*R,.28*R,'#3b2f6b');rrect(-1.38*R,-9.25*R,2.76*R,.42*R,.21*R,'#fff');
+ ctx.restore()}
+// その量で液面が口に届く傾き
+function tiltFor(u){const w=2.48*R,h=9*R,d=u*2.1*R;const t=d>h/2?2*(h-d)/w:h*h/(2*w*Math.max(d,.01));return Math.min(1.56,Math.atan(t))}
+const amp=(i,now)=>R*(.04+.28*Math.exp(-Math.max(0,now-(wob[i]||0))/420));
+
+/* ---------- 描画 ---------- */
+function frame(now){
+ requestAnimationFrame(frame);
+ ctx.drawImage(bg,0,0,W,H);
+ if(screen!=='game'){if(screen==='home')drawHome(now);if(screen==='load')drawLoad(now);return}
+ const f=fly[0];let T=0,p=0,moveT=0,pourT=0;
+ if(f){T=now-f.t;moveT=300*speed;pourT=(260+f.n*170)*speed;p=clamp((T-moveT)/pourT)}
+ tubes.forEach((t,i)=>{
+  if(f&&i===f.from)return;
+  const q=pos[i],sh=shake.i===i&&now-shake.t<300?Math.sin((now-shake.t)/22)*4:0;
+  let x=q.x+sh,y=q.base,a=amp(i,now),layers=layersOf(t);
+  if(f&&i===f.to){layers=addLayer(layersOf(t.slice(0,t.length-f.n)),f.c,f.n*p);if(p>0&&p<1){a=R*.2;wob[i]=now}}
+  if(sel===i){const u=ease((now-selT)/180);y-=u*.75*R;a=R*(.07+.22*Math.exp(-(now-selT)/500))}
+  const w=(now-winT-i*80)/420;
+  if(winT&&w>0&&w<1){y-=Math.sin(w*Math.PI)*.8*R;wob[i]=now}
+  const complete=full(t)&&!(f&&f.to===i),d=doneT[i]?(now-doneT[i])/480:2;
+  drawJar(now,x,y,0,layers,a,i*1.7,d);
+  if(complete){const c=KINDS[t[0]],dy=d<1?-(1-bounce(Math.max(0,d)))*3*R:0;
+   rrect(x-1.42*R,y-9.7*R+dy,2.84*R,.75*R,.12*R,c[0]);rrect(x-1.42*R,y-9.15*R+dy,2.84*R,.2*R,.06*R,c[1])}
+ });
+ // ステージ開始はその場でふわっと表示
+ const veil=1-ease((now-introT)/300);
+ if(veil>0){ctx.globalAlpha=Math.min(1,veil);ctx.drawImage(bg,0,0,W,H);ctx.globalAlpha=1}
+ // 注ぐ動き
+ if(f){
+  const A=pos[f.from],B=pos[f.to],dir=B.x>W/2?1:-1,w=1.24*R,h=9*R;
+  const rest=f.before-f.n*p,layers=addLayer(layersOf(tubes[f.from]),f.c,f.n*(1-p));
+  const go=ease(T/moveT),back=ease((T-moveT-pourT)/(280*speed)),k=go*(1-back);
+  const ang=dir*tiltFor(back>0?f.before-f.n:rest)*k;
+  // 口の位置を基準に移動させる
+  const lx=(A.x+dir*w)*(1-k)+(B.x-dir*.15*R)*k,ly=(A.base-h-(1-go)*.75*R)*(1-k)+(B.base-h-1.3*R)*k-Math.sin(k*Math.PI)*R;
+  const co=Math.cos(ang),si=Math.sin(ang),bx=lx-(dir*w*co+h*si),by=ly-(dir*w*si-h*co);
+  drawJar(now,bx,by,ang,layers,R*.09,f.from*1.7,2);
+  if(T>moveT&&p<1){ // 流れ落ちる液体
+   const amount=(tubes[f.to].length-f.n+f.n*p)*2.1*R,end=B.base-amount,ex=B.x+dir*.1*R;
+   const head=clamp((T-moveT)/(130*speed)),thick=R*.46*Math.min(1,(1-p)*6+.25);
+   const[main]=KINDS[f.c];ctx.lineCap='round';
+   const line=(wd,col,off)=>{ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();
+    for(let n=0;n<=18;n++){const s=n/18*head,px=lx+(ex-lx)*Math.min(1,s*3.2)+off+Math.sin(now/55-s*14)*R*.05*s,py=ly+(end-ly)*s*s;n?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()};
+   line(thick,main,0);line(thick*.25,'rgba(255,255,255,.55)',-thick*.18);
+   if(head>=1&&now-(f.drip||0)>55){f.drip=now;burst(ex,end,2,f.c)}
+   if(now-(f.glug||0)>95){f.glug=now;tone(300+amount/R*28+Math.random()*60,.08,0,'sine',.07)}}
+  if(T>moveT+pourT+280*speed){const to=f.to;wob[f.from]=now;wob[to]=now;fly=[];settled(to)}
+ }
+ // しぶきと紙ふぶき
+ fx=fx.filter(q=>now-q.t<q.life);
+ for(const q of fx){const s=(now-q.t)/1000;ctx.save();ctx.globalAlpha=Math.min(1,(q.life-(now-q.t))/300);
+  ctx.translate(q.x+q.vx*s,q.y+q.vy*s+260*s*s);if(q.s<8)ell(ctx,0,0,q.s*.5,q.s*.7,q.c);else{ctx.rotate(q.rot+s*6);rrect(-4,-3,8,6,1,q.c)}ctx.restore()}
+}
+function burst(x,y,n,c){const now=performance.now(),small=c!==undefined;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(small?30:60)+Math.random()*(small?70:170);
+ fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(small?70:130),c:KINDS[small?c:i%8][0],s:small?4:8,rot:a,t:now,life:small?420:900+Math.random()*500})}}
+
+/* ---------- 進行 ---------- */
+function hud(){$('lv').textContent='ステージ '+level;$('mv').textContent=moves+' 手';
+ $('undo').disabled=!hist.length;$('add').disabled=added;
+ $('snd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(soundOn?'<path d="M16.5 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>'}
+function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,2800)}
+function load(l){level=l;store.set('level',l);start=make(l);reset();
+ if(l===1&&screen==='game')toast('同じ色を1本にそろえよう')}
+function reset(){tubes=start.map(t=>t.slice());hist=[];sel=-1;moves=0;added=false;fly=[];fx=[];wob={};doneT={};winT=0;introT=performance.now();$('win').style.display='none';layout();hud()}
+function settled(i){
+ if(full(tubes[i])){doneT[i]=performance.now();burst(pos[i].x,pos[i].base-9*R,22);[523,659,784].forEach((f,k)=>tone(f,.18,k*.08))}
+ if(tubes.every(t=>!t.length||full(t))){winT=performance.now()+450;setTimeout(win,1900);return}
+ const stuck=!tubes.some((a,x)=>tubes.some((b,y)=>x!==y&&canMove(a,b)));
+ if(stuck)toast(added?'動かせません。「もどす」か「やりなおし」を':'動かせません。「もどす」か「びんを足す」を')}
+function win(){
+ if(screen!=="game"||!winT)return;
+ $("toast").style.opacity=0;
+ if(!tubes.every(t=>!t.length||full(t)))return;
+ best[level]=Math.min(best[level]||1e9,moves);maxLv=Math.max(maxLv,level+1);store.set('best',JSON.stringify(best));store.set('max',maxLv);
+ $('result').textContent='ステージ '+level+' を '+moves+' 手でクリア';$('win').style.display='grid';
+ [523,659,784,1047].forEach((f,k)=>tone(f,.25,k*.12,'triangle'));
+ burst(W*.2,H*.35,45);burst(W*.8,H*.35,45);
+}
+function move(a,b){
+ const src=tubes[a],dst=tubes[b],c=src[src.length-1],n=Math.min(runLen(src),CAP-dst.length),before=src.length;
+ hist.push(tubes.map(t=>t.slice()));
+ for(let i=0;i<n;i++)dst.push(src.pop());
+ fly=[{c,n,before,from:a,to:b,t:performance.now()}];
+ moves++;sel=-1;tone(520,.08);hud()}
+cv.addEventListener('pointerdown',e=>{
+ if(fly.length||winT||performance.now()-introT<300)return;
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const i=pos.findIndex(p=>Math.abs(x-p.x)<1.45*R&&y>p.base-10.6*R&&y<p.base+R);
+ if(i<0){sel=-1;return}
+ if(sel<0){if(tubes[i].length&&!full(tubes[i])){sel=i;selT=performance.now();tone(620,.07)}return}
+ if(sel===i){sel=-1;tone(420,.06);return}
+ if(canMove(tubes[sel],tubes[i]))move(sel,i);
+ else{shake={i,t:performance.now()};tone(170,.12,0,'triangle');
+  if(tubes[i].length&&!full(tubes[i])){sel=i;selT=performance.now()}else sel=-1}});
+$('undo').onclick=()=>{if(fly.length||!hist.length)return;const h=hist.pop();while(h.length<tubes.length)h.push([]);tubes=h;wob={};doneT={};winT=0;sel=-1;moves--;tone(390,.08);hud()};
+$('retry').onclick=reset;
+$('add').onclick=()=>{if(added||fly.length)return;added=true;tubes.push([]);sel=-1;layout();hud();tone(700,.15)};
+$('next').onclick=()=>load(level+1);
+$('snd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn?1:0);hud();tone(600)};
+
+/* ---------- ホーム・ステージ選択・設定 ---------- */
+function drawHome(now){
+ const keep=R;R=Math.min(W/13,H/32,30);
+ const y=H*.3+9*R,sets=[[[0,2],[2,1],[1,1]],[[3,1],[4,2]],[[5,1],[6,1],[7,2]]];
+ sets.forEach((l,i)=>drawJar(now,W/2+(i-1)*3.5*R,y+Math.sin(now/700+i*2)*.25*R,Math.sin(now/1100+i*2.1)*.07,l.map(a=>a.slice()),R*.14,i*2.3,2));
+ R=keep}
+/* ---------- 起動: ロゴ → ローディング → ホーム ---------- */
+let loadT=0;
+function drawLoad(now){
+ const p=loadT?clamp((now-loadT)/2000):0,keep=R;R=Math.min(W/11,H/26,36);
+ const u=ease(p)*4,l=[];[2,1,3,0].forEach((c,i)=>{const v=Math.min(1,u-i);if(v>0)l.push([c,v])});
+ drawJar(now,W/2,H*.5+2.5*R,0,l,p<1?R*.2:R*.06,1.3,2);R=keep;
+ ctx.fillStyle='#3b2f6b';ctx.textAlign='center';ctx.font='700 16px system-ui,sans-serif';
+ ctx.fillText('読み込み中  '+Math.round(p*100)+'%',W/2,H*.5+2.5*Math.min(W/11,H/26,36)+44);
+ if(p>=1&&now-loadT>2300)show('home')}
+// 左から右へ、ぼかしながら消す
+function fadeLogo(){
+ const el=$('splash'),t0=performance.now();
+ (function step(now){
+  const p=clamp((now-t0)/1200),a=p*160-60;
+  const m='linear-gradient(105deg,transparent '+a+'%,#000 '+(a+60)+'%)';
+  el.style.webkitMaskImage=m;el.style.maskImage=m;el.style.opacity=1-ease((p-.6)/.4);
+  if(p<1)requestAnimationFrame(step);else{el.remove();loadT=performance.now()}})(t0)}
+function boot(){
+ show('load');
+ const img=$('logo');let done=false;
+ const go=()=>{if(done)return;done=true;setTimeout(fadeLogo,1600)};
+ if(img.complete)go();else{img.onload=go;img.onerror=go}}
+let back='home';
+function show(n){
+ screen=n;sel=-1;$('toast').style.opacity=0;
+ for(const e of document.querySelectorAll('.screen'))e.classList.toggle('on',e.id===n);
+ for(const e of document.querySelectorAll('header,footer'))e.style.display=n==='game'?'flex':'none';
+ if(n!=='game')$('win').style.display='none';
+ $('play').textContent=(maxLv>1||moves?'つづきから  ステージ ':'はじめる  ステージ ')+level;
+ if(n==='select')grid();
+ if(n==='settings')segs()}
+function play(l){
+ show('game');
+ const solved=tubes.every(t=>!t.length||full(t));
+ if(l!==level||solved)load(solved&&l===level?level+1:l);
+ else{if(!moves)introT=performance.now();if(winT&&!fly.length)winT=0}
+ hud()}
+function grid(){
+ const g=$('grid');g.innerHTML='';const n=Math.max(100,Math.ceil((maxLv+10)/4)*4);
+ for(let l=1;l<=n;l++){const b=document.createElement('button');b.disabled=l>maxLv;
+  if(l===level)b.className='cur';if(best[l])b.classList.add('clear');
+  b.innerHTML=l>maxLv?'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><small>'+l+'</small>':l+(best[l]?'<small>'+best[l]+' 手</small>':'');
+  b.onclick=()=>{tone(600);play(l)};g.appendChild(b)}
+ g.querySelector('.cur')?.scrollIntoView({block:'center'})}
+const current=()=>({sound:soundOn?1:0,speed,wave});
+function segs(){for(const s of document.querySelectorAll('.seg'))for(const b of s.children)b.classList.toggle('sel',+b.dataset.v===current()[s.dataset.key])}
+for(const s of document.querySelectorAll('.seg'))for(const b of s.children)b.onclick=()=>{
+ const k=s.dataset.key,v=+b.dataset.v;if(k==='sound')soundOn=!!v;if(k==='speed')speed=v;if(k==='wave')wave=v;
+ store.set(k,v);segs();hud();tone(600)};
+let wipeT=0;
+$('wipe').onclick=()=>{const e=$('wipe');
+ if(Date.now()-wipeT>3000){wipeT=Date.now();e.textContent='もう一度押すと消えます';setTimeout(()=>e.textContent='記録を消す',3000);return}
+ wipeT=0;best={};maxLv=1;store.set('best','{}');store.set('max',1);load(1);e.textContent='消しました'};
+$('play').onclick=()=>{tone(600);play(level)};
+$('toSelect').onclick=()=>show('select');
+$('toSettings').onclick=()=>show('settings');
+$('toHome').onclick=()=>show('home');
+for(const e of document.querySelectorAll('.back'))e.onclick=()=>show('home');
+
+soundOn=String(store.get('sound',1))!=='0';
+level=Math.max(1,+store.get('level',1)||1);
+speed=+store.get('speed',1)||1;wave=+store.get('wave',1)||1;
+maxLv=Math.max(level,+store.get('max',1)||1);try{best=JSON.parse(store.get('best','{}'))||{}}catch(e){best={}}
+resize();load(level);boot();addEventListener('resize',resize);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
