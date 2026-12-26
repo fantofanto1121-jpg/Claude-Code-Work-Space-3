@@ -195,5 +195,24 @@ function boot(data){
 window.claude?.hot?.snapshot(()=>({S,best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
+<style>
+/* 画面サイズに合わせる */
+body{min-height:100dvh;align-items:center;padding:10px 12px}
+main{max-width:max(280px,min(640px,calc(100vh - 330px)))}
+main{max-width:max(280px,min(640px,calc(100dvh - 330px)))}
+@media (max-height:700px){
+header{margin-bottom:4px}.info{padding:5px 2px}.tabs button{padding:5px 0 6px}
+.tools{margin:8px 0 6px}.tools svg{width:36px;height:36px;padding:8px}
+.pad button{padding:5px 0 3px}
+main{max-width:max(270px,min(640px,calc(100dvh - 275px)))}
+}
+@media (orientation:landscape) and (max-height:600px){
+main{--b:min(calc(100dvh - 20px),calc(100vw - 300px));max-width:none;width:auto;display:grid;grid-template-columns:var(--b) minmax(250px,320px);grid-template-rows:repeat(5,auto);column-gap:16px;align-content:center}
+.wrap{grid-column:1;grid-row:1/6;align-self:center}
+header,.tabs,.info,.tools,.pad{grid-column:2}
+.pad{grid-template-columns:repeat(5,1fr)}
+.pad button{font-size:24px}
+}
+</style>
 </body>
 </html>
