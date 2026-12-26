@@ -132,21 +132,21 @@ function draw(){
   const sv=sel>=0?S.v[sel]:0;
   cells.forEach((el,i)=>{
     const v=S.v[i];
-    el.className='c'+(S.given[i]?' given':'')+(i===sel?' sel':sv&&v===sv?' same':sel>=0&&peers(i,sel)?' peer':'')+(v&&v!==S.sol[i]?' bad':'');
+    el.className='c'+(S.given[i]?' given':'')+(i===sel?' sel':sv&&v===sv?' same':sel>=0&&peers(i,sel)?' peer':'');
     el.innerHTML=v?'<b>'+v+'</b>':S.n[i]?'<span class="notes">'+[1,2,3,4,5,6,7,8,9].map(k=>S.n[i]>>k&1?'<s'+(k===sv?' class="hit"':'')+'>'+k+'</s>':'<s></s>').join('')+'</span>':'';
     el.setAttribute('aria-label',(row(i)+1)+'行'+(col(i)+1)+'列 '+(v||'空き'));
   });
-  pad.forEach((b,i)=>{const left=9-S.v.filter((v,k)=>v===i+1&&S.sol[k]===v).length;b.innerHTML=(i+1)+'<small>'+(left>0?'残'+left:'済')+'</small>';b.className=left>0?'':'done'});
+  pad.forEach((b,i)=>{const left=9-S.v.filter((v,k)=>v===i+1).length;b.innerHTML=(i+1)+'<small>'+(left>0?'残'+left:'済')+'</small>';b.className=left>0?'':'done'});
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===S.level));
-  $('miss').textContent='ミス '+S.miss;
+  
   $('left').textContent=best[S.level]!=null?'最短 '+fmt(best[S.level]):'最短 --:--';
   $('time').textContent=fmt(S.t);$('hl').textContent='ヒント '+S.hints;
   $('note').setAttribute('aria-pressed',noteMode);
 }
-const locked=()=>S.done||paused||sel<0||S.given[sel]||S.v[sel]===S.sol[sel];
+const locked=()=>S.done||paused||sel<0||S.given[sel]; 
 const snap=()=>{S.hist.push([[...S.v],[...S.n]]);if(S.hist.length>200)S.hist.shift()};
 function input(k){
-  if(locked()){const i=S.v.findIndex((v,j)=>v===k&&S.sol[j]===k);if(i>=0&&!paused){sel=i;draw()}return}
+  if(locked()){const i=S.v.findIndex((v,j)=>v===k);if(i>=0&&!paused){sel=i;draw()}return}
   snap();
   if(noteMode){S.v[sel]=0;S.n[sel]^=1<<k;draw();return save()}
   if(S.v[sel]===k)S.v[sel]=0;else{S.v[sel]=k;S.n[sel]=0;if(k!==S.sol[sel])S.miss++}
@@ -154,17 +154,16 @@ function input(k){
 }
 function after(k){
   const i=sel,ok=S.v[i]===S.sol[i];
-  if(ok)S.n.forEach((_,j)=>{if(peers(i,j))S.n[j]&=~(1<<k)});
+  if(S.v[i])S.n.forEach((_,j)=>{if(peers(i,j))S.n[j]&=~(1<<k)});
   draw();
   if(S.v[i])cells[i].classList.add('pop');
   if(ok){
-    const units=[row,col,box].map(f=>cells.map((_,j)=>j).filter(j=>f(j)===f(i))).filter(u=>u.every(j=>S.v[j]===S.sol[j]));
     const all=S.v.every((v,j)=>v===S.sol[j]);
-    const wave=all?cells.map((_,j)=>j):[...new Set(units.flat())];
+    const wave=all?cells.map((_,j)=>j):[];
     wave.forEach(j=>{cells[j].style.animationDelay=(Math.abs(row(j)-row(i))+Math.abs(col(j)-col(i)))*45+'ms';cells[j].classList.add('wave')});
     if(all){
       S.done=true;const rec=best[S.level]==null||S.t<best[S.level];if(rec)best[S.level]=S.t;
-      const g=S;setTimeout(()=>{if(S===g){overlay('<h2>解けました</h2><p>'+LV[g.level][0]+'　'+fmt(g.t)+(rec?'　新記録':'')+'<br>ミス '+g.miss+'回</p>','次の問題',()=>start(g.level));$('left').textContent='最短 '+fmt(best[g.level])}},1100);
+      const g=S;setTimeout(()=>{if(S===g){overlay('<h2>解けました</h2><p>'+LV[g.level][0]+'　'+fmt(g.t)+(rec?'　新記録':'')+'</p>','次の問題',()=>start(g.level));$('left').textContent='最短 '+fmt(best[g.level])}},1100);
     }
   }
   save();
@@ -174,7 +173,7 @@ $('undo').onclick=()=>{if(S.done||paused||!S.hist.length)return;[S.v,S.n]=S.hist
 $('note').onclick=()=>{noteMode=!noteMode;draw()};
 $('hint').onclick=()=>{
   if(S.done||paused||!S.hints)return;
-  if(sel<0||S.v[sel]===S.sol[sel])sel=S.v.findIndex((v,j)=>v!==S.sol[j]);
+  if(sel<0||S.v[sel]===S.sol[sel]){sel=S.v.indexOf(0);if(sel<0)sel=S.v.findIndex((v,j)=>v!==S.sol[j])}
   snap();S.hints--;S.v[sel]=S.sol[sel];S.n[sel]=0;after(S.v[sel]);
 };
 $('new').onclick=()=>ask(S.level);
