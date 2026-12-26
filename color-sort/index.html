@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="COLOR SORT">
-<meta name="theme-color" content="#ffe27a">
+<meta name="theme-color" content="#6d5efc">
 <meta name="claude:search" content="色の液体を試験管に色分けするスマホ向けパズルゲーム。びんをタップして注ぎ、同じ色を1本にそろえる。ボールソートの一種で、落ち着いたシンプルな見た目。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -63,31 +63,31 @@ button:active{background:rgba(255,255,255,.22)}
 .seg button{height:42px;font-size:14px}
 .seg button.sel{background:#3f7fd0}
 #wipe{width:100%;height:46px;font-size:14px;color:#ffb4ab}
-/* ポップな配色 */
-#plate{color:#3b2f6b;text-shadow:none}#home h1{letter-spacing:.09em}
-html,body{background:#ffe27a}
-body{color:#3b2f6b}
-button,button:active{background:#fff;box-shadow:0 4px 0 #3b2f6b;border:2.5px solid #3b2f6b}
-button:active{background:#fff;box-shadow:0 1px 0 #3b2f6b}
+/* アイコンに合わせた見た目: 紫の背景と白いステッカー風 */
+html,body{background:#4f3fd0}
+body{color:#fff}
+button,button:active{background:#fff;color:#35288f;border:0;box-shadow:0 6px 0 rgba(29,22,80,.35);border-radius:20px}
+button:active{background:#fff;box-shadow:0 2px 0 rgba(29,22,80,.35)}
 button:disabled{opacity:.45}
-#undo,#undo:active{background:#8fd8ff}#retry,#retry:active{background:#ffb0cb}#add,#add:active{background:#a8e87c}
-#home h1{text-shadow:0 5px 0 #3b2f6b;-webkit-text-stroke:6px #3b2f6b;paint-order:stroke fill}
+#plate{color:#fff;text-shadow:0 3px 0 rgba(29,22,80,.35)}
+#home h1{color:#fff;letter-spacing:.08em;text-shadow:0 6px 0 rgba(29,22,80,.35)}
 #home h1 i{font-style:normal}
-#home h1 i:nth-child(5n+1){color:#ff6b6b}#home h1 i:nth-child(5n+2){color:#ffb52e}#home h1 i:nth-child(5n+3){color:#4cc96b}#home h1 i:nth-child(5n+4){color:#3db5ff}#home h1 i:nth-child(5n){color:#b57bff}
-.menu #play,.menu #play:active{background:#ff6b6b;color:#fff}
-.menu #toSelect,.menu #toSelect:active{background:#4fd1c5}
-.menu #toSettings,.menu #toSettings:active{background:#fff}
+.menu #play,.menu #play:active{background:#ff5d6c;color:#fff;border:4px solid #fff}
+.menu #toSelect,.menu #toSelect:active{background:#ffc62e}
+.bar{text-shadow:0 3px 0 rgba(29,22,80,.35)}
+.bar button{text-shadow:none}
 #grid{padding:2px 2px 10px}
-#grid button.clear,#grid button.clear:active{background:#4fd1c5}
-#grid button.cur,#grid button.cur:active{background:#ff6b6b;color:#fff;outline:0}
-#grid button:disabled{opacity:1;background:#fff4c9;color:#9b90b8;border-color:#9b90b8;box-shadow:0 3px 0 #9b90b8}
-.row{background:#fff;border:2.5px solid #3b2f6b;box-shadow:0 4px 0 #3b2f6b}
-.seg button.sel,.seg button.sel:active{background:#ff6b6b;color:#fff}
-#wipe,#wipe:active{color:#d93a4a}
-#toast,#card{color:#3b2f6b;background:#fff;border:2.5px solid #3b2f6b;box-shadow:0 5px 0 #3b2f6b}
-#card h2{color:#ff6b6b}
-#next,#next:active{background:#4cc96b;color:#fff;box-shadow:0 4px 0 #3b2f6b}
-#win{background:rgba(59,47,107,.4)}
+#grid button.clear,#grid button.clear:active{background:#ffc62e}
+#grid button.cur,#grid button.cur:active{background:#ff5d6c;color:#fff;outline:4px solid #fff;outline-offset:-4px}
+#grid button:disabled{opacity:1;background:rgba(255,255,255,.16);color:rgba(255,255,255,.65);box-shadow:none}
+.row{background:#fff;color:#35288f;border-radius:24px;box-shadow:0 6px 0 rgba(29,22,80,.35)}
+.seg button,.seg button:active{background:#ece9ff;box-shadow:none;border-radius:14px}
+.seg button.sel,.seg button.sel:active{background:#ff5d6c;color:#fff}
+#wipe,#wipe:active{background:#ece9ff;box-shadow:none;color:#e63e52}
+#toast,#card{color:#35288f;background:#fff;border:0;box-shadow:0 8px 0 rgba(29,22,80,.35)}
+#card h2{color:#ff5d6c}
+#next,#next:active{background:#ff5d6c;color:#fff}
+#win{background:rgba(29,22,80,.5)}
 #splash{position:fixed;inset:0;z-index:9;background:#222c45;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #splash img{width:min(138vw,900px);max-width:none;flex:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 </style>
@@ -121,13 +121,13 @@ button:disabled{opacity:.45}
 const CAP=4;
 // 色, 影の色, 頭の飾り（色が見分けにくい人向けに形も変える）
 const KINDS=[
- ['#f4776b','#cf4a45','leaf'],['#f8c945','#d99a1c','tuft'],['#62aee8','#3a7fc4','drop'],
- ['#7cc665','#4c9a43','sprout'],['#a98ade','#7a5cb5','cat'],['#f79ac0','#d4668f','bunny'],
- ['#f59a4c','#cf6c22','bear'],['#4cc3b4','#269286','horn'],['#b98a68','#8a5e40','acorn']];
+ ['#ff5d6c','#f04a5c'],['#ffc62e','#f5b416'],['#2fa8ff','#1c95ee'],
+ ['#3ecf7a','#2cbd68'],['#9b6bff','#8857f0'],['#ff93d2','#f27cc0'],
+ ['#ff8a3d','#f27726'],['#2ed1cf','#1dbdbb'],['#a8704f','#966040']];
 
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas');
-let W,H,R,pos=[],tubes=[],start=[],hist=[],sel=-1,level=1,moves=0,added=false,fly=[],fx=[],shake={i:-1,t:0},done=[],soundOn=true,selT=0,screen="home",speed=1,wave=1,maxLv=1,best={},introT=0,winT=0,wob={},doneT={};
+let W,H,R,pos=[],tubes=[],start=[],hist=[],sel=-1,level=1,moves=0,added=false,fly=[],fx=[],shake={i:-1,t:0},done=[],soundOn=true,selT=0,screen="home",speed=1,wave=1,maxLv=1,best={},introT=0,winT=0,wob={},doneT={},landT={};
 const bounce=t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375};
 
 const store={get(k,d){try{return localStorage.getItem('koro_'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('koro_'+k,v)}catch(e){}}};
@@ -191,20 +191,19 @@ function layout(){
  for(let i=0;i<n;i++){const row=Math.floor(i/per),count=row===rows-1?n-per*row:per,k=i-per*row;
   pos.push({x:W/2+(k-(count-1)/2)*2.9*R,base:y0+row*rowH+11.4*R})}}
 function paintBg(g){
- const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#ffe27a');v.addColorStop(1,'#ffc7a1');g.fillStyle=v;g.fillRect(0,0,W,H);
- g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=26;for(let x=-H;x<W;x+=76){g.beginPath();g.moveTo(x,H);g.lineTo(x+H,0);g.stroke()}}
+ const v=g.createLinearGradient(0,0,W,H);v.addColorStop(0,'#6d5efc');v.addColorStop(1,'#3b2cb0');g.fillStyle=v;g.fillRect(0,0,W,H)}
 
 /* ---------- キャラクター ---------- */
 function ell(g,x,y,rx,ry,col,rot=0){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,7);g.fill()}
 /* ---------- びんと棚 ---------- */
 const slotY=(i,k)=>pos[i].base-R*1.15-k*R*2.1;
-function jarPath(x,base){const w=1.24*R,top=base-9*R,c=.3*R;ctx.beginPath();ctx.moveTo(x-w,top);ctx.lineTo(x-w,base-c);ctx.lineTo(x-w+c,base);ctx.lineTo(x+w-c,base);ctx.lineTo(x+w,base-c);ctx.lineTo(x+w,top)}
+function jarPath(x,base){const w=1.24*R,top=base-9*R;ctx.beginPath();ctx.moveTo(x-w,top);ctx.lineTo(x-w,base-w);ctx.arc(x,base-w,w,Math.PI,0,true);ctx.lineTo(x+w,top)}
 function rrect(x,y,w,h,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()}
 /* ---------- 液体の描画 ---------- */
 const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
 const layersOf=t=>t.reduce((a,c)=>{a.length&&a[a.length-1][0]===c?a[a.length-1][1]++:a.push([c,1]);return a},[]);
 function addLayer(l,c,u){if(u<=.001)return l;const t=l[l.length-1];if(t&&t[0]===c)t[1]+=u;else l.push([c,u]);return l}
-const jarPts=()=>{const w=1.24*R,h=9*R,c=.3*R;return[[-w,-h],[-w,-c],[-w+c,0],[w-c,0],[w,-c],[w,-h]]};
+const jarPts=()=>{const w=1.24*R,h=9*R,p=[[-w,-h]];for(let i=0;i<=10;i++){const a=Math.PI-i*Math.PI/10;p.push([w*Math.cos(a),-w+w*Math.sin(a)])}p.push([w,-h]);return p};
 // 水平な水面より下の面積。傾けても液量が変わらないように高さを逆算する
 function areaBelow(P,y){const Q=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=a[1]>=y,ib=b[1]>=y;
  if(ia)Q.push(a);if(ia!==ib)Q.push([a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]),y])}
@@ -216,15 +215,15 @@ function drawJar(now,x,y,ang,layers,amp,seed,shine){
  const co=Math.cos(ang),si=Math.sin(ang),P=jarPts().map(([a,b])=>[x+a*co-b*si,y+a*si+b*co]);
  const xs=P.map(p=>p[0]),x0=Math.min(...xs)-2,x1=Math.max(...xs)+2,bottom=Math.max(...P.map(p=>p[1]))+4;
  const path=()=>{ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p))};
- path();ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill();
+ ctx.save();ctx.translate(R*.18,R*.28);path();ctx.closePath();ctx.fillStyle='rgba(29,22,80,.22)';ctx.fill();ctx.restore();
+ path();ctx.fillStyle='rgba(255,255,255,.93)';ctx.fill();
  ctx.save();path();ctx.closePath();ctx.clip();
  let sum=layers.reduce((a,l)=>a+l[1],0);
  for(let i=layers.length-1;i>=0;i--){
   const[c,u]=layers[i],top=levelY(P,sum*2.1*R*2.48*R),[main,dark]=KINDS[c];
   const a=(i===layers.length-1?amp:amp*.55)*wave,wy=q=>top+a*(Math.sin(q/R*2.1+now/170+seed+i*2)+.45*Math.sin(q/R*4.3-now/110+i));
-  const g=ctx.createLinearGradient(x-1.3*R,0,x+1.3*R,0);g.addColorStop(0,dark);g.addColorStop(.3,main);g.addColorStop(.7,main);g.addColorStop(1,dark);
+  const g=ctx.createLinearGradient(x-1.3*R,0,x+1.3*R,0);g.addColorStop(0,main);g.addColorStop(.72,main);g.addColorStop(1,dark);
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,bottom);for(let q=x0;q<=x1+3;q+=3)ctx.lineTo(q,wy(q));ctx.lineTo(x1,bottom);ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1.5,R*.09);ctx.beginPath();for(let q=x0;q<=x1+3;q+=3)q===x0?ctx.moveTo(q,wy(q)):ctx.lineTo(q,wy(q));ctx.stroke();
   sum-=u}
  // 立ちのぼる泡
  const total=layers.reduce((a,l)=>a+l[1],0);
@@ -233,11 +232,11 @@ function drawJar(now,x,y,ang,layers,amp,seed,shine){
  if(shine<1){const gy=y-shine*11*R,g=ctx.createLinearGradient(0,gy-1.5*R,0,gy+1.5*R);
   g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x-1.3*R,gy-1.5*R,2.6*R,3*R)}
  ctx.restore();
- // ガラス
+ // 白い太縁のガラス
  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
- jarPath(0,0);ctx.lineWidth=Math.max(2,R*.13);ctx.strokeStyle='#3b2f6b';ctx.stroke();
- rrect(-1.06*R,-8.4*R,.2*R,6.4*R,.1*R,'rgba(255,255,255,.55)');rrect(.9*R,-3.6*R,.12*R,2.2*R,.06*R,'rgba(255,255,255,.2)');
- rrect(-1.45*R,-9.32*R,2.9*R,.56*R,.28*R,'#3b2f6b');rrect(-1.38*R,-9.25*R,2.76*R,.42*R,.21*R,'#fff');
+ jarPath(0,0);ctx.lineWidth=Math.max(3,R*.26);ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.stroke();
+ rrect(-.95*R,-8.4*R,.3*R,6.8*R,.15*R,'rgba(255,255,255,.55)');
+ rrect(-1.4*R,-9.33*R,2.8*R,.6*R,.3*R,'#fff');
  ctx.restore()}
 // その量で液面が口に届く傾き
 function tiltFor(u){const w=2.48*R,h=9*R,d=u*2.1*R;const t=d>h/2?2*(h-d)/w:h*h/(2*w*Math.max(d,.01));return Math.min(1.56,Math.atan(t))}
@@ -259,9 +258,15 @@ function frame(now){
   const w=(now-winT-i*80)/420;
   if(winT&&w>0&&w<1){y-=Math.sin(w*Math.PI)*.8*R;wob[i]=now}
   const complete=full(t)&&!(f&&f.to===i),d=doneT[i]?(now-doneT[i])/480:2;
-  drawJar(now,x,y,0,layers,a,i*1.7,d);
+  let bo=0;
+  if(f&&i===f.to&&p>0&&p<1)bo=Math.sin(now/70)*.022;
+  const since=now-Math.max(landT[i]||0,doneT[i]||0);
+  if(since<520)bo=Math.sin(since/520*Math.PI*3)*(1-since/520)*.11;
+  ctx.save();ctx.translate(x,y);ctx.scale(1+bo,1-bo);ctx.translate(-x,-y);
+  drawJar(now,x,y,sel===i?Math.sin((now-selT)/170)*.05:0,layers,a,i*1.7,d);
   if(complete){const c=KINDS[t[0]],dy=d<1?-(1-bounce(Math.max(0,d)))*3*R:0;
-   rrect(x-1.42*R,y-9.7*R+dy,2.84*R,.75*R,.12*R,c[0]);rrect(x-1.42*R,y-9.15*R+dy,2.84*R,.2*R,.06*R,c[1])}
+   rrect(x-1.4*R,y-10.1*R+dy,2.8*R,1*R,.45*R,'#fff');rrect(x-1.18*R,y-9.9*R+dy,2.36*R,.6*R,.28*R,c[0])}
+  ctx.restore();
  });
  // ステージ開始はその場でふわっと表示
  const veil=1-ease((now-introT)/300);
@@ -278,22 +283,22 @@ function frame(now){
   drawJar(now,bx,by,ang,layers,R*.09,f.from*1.7,2);
   if(T>moveT&&p<1){ // 流れ落ちる液体
    const amount=(tubes[f.to].length-f.n+f.n*p)*2.1*R,end=B.base-amount,ex=B.x+dir*.1*R;
-   const head=clamp((T-moveT)/(130*speed)),thick=R*.46*Math.min(1,(1-p)*6+.25);
+   const head=clamp((T-moveT)/(130*speed)),thick=R*.66*Math.min(1,(1-p)*6+.25);
    const[main]=KINDS[f.c];ctx.lineCap='round';
    const line=(wd,col,off)=>{ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();
     for(let n=0;n<=18;n++){const s=n/18*head,px=lx+(ex-lx)*Math.min(1,s*3.2)+off+Math.sin(now/55-s*14)*R*.05*s,py=ly+(end-ly)*s*s;n?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()};
    line(thick,main,0);line(thick*.25,'rgba(255,255,255,.55)',-thick*.18);
-   if(head>=1&&now-(f.drip||0)>55){f.drip=now;burst(ex,end,2,f.c)}
+   if(head>=1&&now-(f.drip||0)>55){f.drip=now;burst(ex,end,3,f.c)}
    if(now-(f.glug||0)>95){f.glug=now;tone(300+amount/R*28+Math.random()*60,.08,0,'sine',.07)}}
-  if(T>moveT+pourT+280*speed){const to=f.to;wob[f.from]=now;wob[to]=now;fly=[];settled(to)}
+  if(T>moveT+pourT+280*speed){const to=f.to;landT[to]=now;wob[f.from]=now;wob[to]=now;fly=[];settled(to)}
  }
  // しぶきと紙ふぶき
  fx=fx.filter(q=>now-q.t<q.life);
  for(const q of fx){const s=(now-q.t)/1000;ctx.save();ctx.globalAlpha=Math.min(1,(q.life-(now-q.t))/300);
-  ctx.translate(q.x+q.vx*s,q.y+q.vy*s+260*s*s);if(q.s<8)ell(ctx,0,0,q.s*.5,q.s*.7,q.c);else{ctx.rotate(q.rot+s*6);rrect(-4,-3,8,6,1,q.c)}ctx.restore()}
+  ctx.translate(q.x+q.vx*s,q.y+q.vy*s+260*s*s);if(q.s!==8)ell(ctx,0,0,q.s*.6,q.s*.6,q.c);else{ctx.rotate(q.rot+s*6);rrect(-4,-3,8,6,1,q.c)}ctx.restore()}
 }
 function burst(x,y,n,c){const now=performance.now(),small=c!==undefined;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(small?30:60)+Math.random()*(small?70:170);
- fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(small?70:130),c:KINDS[small?c:i%8][0],s:small?4:8,rot:a,t:now,life:small?420:900+Math.random()*500})}}
+ fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(small?70:130),c:KINDS[small?c:i%8][0],s:small?R*(.25+Math.random()*.25):8,rot:a,t:now,life:small?420:900+Math.random()*500})}}
 
 /* ---------- 進行 ---------- */
 function hud(){$('lv').textContent='ステージ '+level;$('mv').textContent=moves+' 手';
@@ -351,7 +356,7 @@ function drawLoad(now){
  const p=loadT?clamp((now-loadT)/2000):0,keep=R;R=Math.min(W/11,H/26,36);
  const u=ease(p)*4,l=[];[2,1,3,0].forEach((c,i)=>{const v=Math.min(1,u-i);if(v>0)l.push([c,v])});
  drawJar(now,W/2,H*.5+2.5*R,0,l,p<1?R*.2:R*.06,1.3,2);R=keep;
- ctx.fillStyle='#3b2f6b';ctx.textAlign='center';ctx.font='700 16px system-ui,sans-serif';
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='700 16px system-ui,sans-serif';
  ctx.fillText('読み込み中  '+Math.round(p*100)+'%',W/2,H*.5+2.5*Math.min(W/11,H/26,36)+44);
  if(p>=1&&now-loadT>2300)show('home')}
 // 左から右へ、ぼかしながら消す
