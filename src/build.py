@@ -26,7 +26,7 @@ T=f'''<!DOCTYPE html>
 <div class="say"><h1><span>無料ゲーム{N}本、</span><span>すぐ遊べます。</span></h1><p>インストールはいりません。</p></div></header>
 <main><div class="bar"><div class="fl" role="group" aria-label="ゲームをしぼり込む">{''.join(f'<button data-f="{f}" aria-pressed="{"true" if not f else "false"}">{n}</button>' for f,n in F)}</div></div>
 <ul class="grid">{chr(10).join(tile(g,i) for i,g in enumerate(GAMES))}</ul>
-<p class="note">ギアドラフト、みんなのねこの庭、デスクトイ・バトル、矢印横取りバトルは、開くまでに1分ほどかかることがあります。</p>
+<p class="note">ギアドラフト、みんなのねこの庭、デスクトイ・バトル、矢印横取りバトルは、開くまでに1分ほどかかることがあります。エラーが出たら、少し待って開き直してください。</p>
 <section class="acc"><div><div><h2>LapBitアカウント</h2><p>ひとつ作ると、この{len(acc)}本で使えます。名前、アイコン、フレンドは共通で、レートや記録はゲームごとに残ります。</p><p>作るときは、どれかのゲームを開いて登録してください。</p></div>
 <ul>{''.join(f'<li><a href="{g[3]}"><img src="img/{g[0]}.webp" alt="" width="512" height="512" loading="lazy"><span>{g[1]}</span></a></li>' for g in acc)}</ul></div></section></main>
 <footer><img src="img/word.webp" alt="" width="618" height="224"><span>© 2026 LapBit</span></footer>
