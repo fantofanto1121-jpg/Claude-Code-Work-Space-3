@@ -26,13 +26,13 @@ const PI={K:0,k:1,R:2,B:3,G:4,S:5,N:6,L:7,P:8,pR:9,pB:10,pS:11,pN:12,pL:13,pP:14
 function pcStyle(p,opp){let n=PI[PT[p]];if(p===K&&opp)n=0;const i=n+(opp?15:0);return `background-position:${(i%8)/7*100}% ${(i/8|0)/3*100}%`}
 const AVP=['ou','gyoku','hi','kaku','kin','gin','kei','kyo','fu','ryu','uma','to'],AVI=['tora','lion','cheetah','zou','kuma','shika','inu','inu2','pug','neko','neko2','inko','toucan','niwatori','kame','kurage','sakura','momiji','hana','fuji','hoshi','nami'];
 const AVN={ou:'王将',gyoku:'玉将',hi:'飛車',kaku:'角行',kin:'金将',gin:'銀将',kei:'桂馬',kyo:'香車',fu:'歩兵',ryu:'龍王',uma:'龍馬',to:'と金',tora:'トラ',lion:'ライオン',cheetah:'チーター',zou:'ゾウ',kuma:'シロクマ',shika:'シカ',inu:'茶色い犬',inu2:'クリーム色の犬',pug:'パグ',neko:'茶白の猫',neko2:'白黒の猫',inko:'インコ',toucan:'オニオオハシ',niwatori:'ニワトリ',kame:'ウミガメ',kurage:'クラゲ',sakura:'桜',momiji:'もみじ',hana:'花',fuji:'赤富士',hoshi:'星月夜',nami:'大波'};
-const JPG=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/,avSrc=i=>JPG.test(i||'')?i:`img/av/${AVN[i]?i:'fu'}.webp`,
+const JPG=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/,NOAV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><path fill="#232a2c" d="M0 0h44v44H0z"/><g fill="#5b6567"><circle cx="22" cy="17" r="7.5"/><path d="M7 44c0-10 6.700-16 15-16s15 6 15 16z"/></g></svg>'),avSrc=i=>JPG.test(i||'')?i:AVN[i]?`img/av/${i}.webp`:NOAV,
   avP=(p,c='')=>{if(p.icon!=='custom')icons[p.uid]=p.icon;else loadCustom(p);return avU(p.uid,c)},avU=(u,c='')=>`<img class="av ${c}" data-av="${u}" src="${avSrc(icons[u])}" alt="" width="44" height="44">`;const icons={};
 const paintIcon=u=>$$(`[data-av="${u}"]`).forEach(x=>x.src=avSrc(icons[u]));
 // 読み込みに失敗しても間をあけて取り直す。一度読んだ画像は端末に残して、次からすぐ出す
 const cusAt={};const keepIcon=(u,at,d)=>{icons[u]=d;cusAt[u]=at;LS.set('av_'+u,{at,d});paintIcon(u)};
 async function loadCustom(p,n=0){const u=p.uid,at=p.iconAt?.toMillis?.()||1;if(!n){if(cusAt[u]===at)return;cusAt[u]=at;const c=LS.get('av_'+u,null);if(c?.at===at){icons[u]=c.d;setTimeout(()=>paintIcon(u));return}}
-  try{const d=await net.avatar(u);if(cusAt[u]===at&&d)keepIcon(u,at,d)}catch{if(n<6&&cusAt[u]===at)setTimeout(()=>loadCustom(p,n+1),1200*(n+1));else cusAt[u]=0}}
+  try{const d=await net.avatar(u);if(cusAt[u]===at&&d)keepIcon(u,at,d)}catch{if(cusAt[u]===at)setTimeout(()=>loadCustom(p,n+1),Math.min(15000,1200*(n+1)))}}
 const AVG=[['駒',AVP],['動物',AVI.slice(0,16)],['花と絵',AVI.slice(16)],['自分の画像',null]];
 // 自分の画像: 指で動かして拡大し、正方形に切り抜く
 let cus=null;const CS=240;
