@@ -7,8 +7,8 @@ body{font-family:Body,"Hiragino Maru Gothic ProN",sans-serif;color:var(--fg);use
 button{font:inherit;color:var(--ink);border:0;background:var(--paper);cursor:pointer;border-radius:14px}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
-#splash{position:fixed;inset:0;z-index:50;background:#222c45;display:grid;place-items:center;overflow:hidden;transition:opacity .45s}
-#splash img{width:min(138vw,900px);max-width:none}
+#splash{position:fixed;inset:0;z-index:50;background:#222c45;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s}
+#splash img{width:min(138vw,900px);max-width:none;flex:none}
 #splash.off{opacity:0;pointer-events:none}
 #app{height:100%;max-width:560px;margin:0 auto;position:relative}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 14px)}
