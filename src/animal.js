@@ -6,7 +6,7 @@ const eyeM=()=>new THREE.MeshPhysicalMaterial({color:'#0c0908',roughness:.08,cle
 import F from './momo.json';
 const D=Math.PI/180,SC=1.75,REF={base:[.20,.098,.045],dark:[.06,.03,.018],belly:[.97,.90,.77]};let TX=null;
 const tl=(u,srgb)=>new Promise((ok,ng)=>new THREE.TextureLoader().load(u,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;ok(t)},0,ng));
-export const loadMomo=()=>TX??=Promise.all([tl('tex/momo.webp',true),tl('tex/momo-m.webp')]).catch(e=>{TX=null;throw e});
+export const loadMomo=()=>TX??=Promise.all([tl('tex/momo.webp?'+__TV__,true),tl('tex/momo-m.webp?'+__TV__)]).catch(e=>{TX=null;throw e});
 export class Momonga{
   constructor(coat,[map,mask]){const v=a=>({value:new THREE.Vector3(...a)}),c=()=>({value:new THREE.Color()});
     this.u={map:{value:map},mask:{value:mask},sun:LIGHT.sun,sky:LIGHT.sky,gnd:LIGHT.gnd,time:LIGHT.time,ni:NI,b0:{value:new THREE.Vector4()},r0:{value:new THREE.Vector4()},k0:{value:new THREE.Vector2()},b1:{value:new THREE.Vector4()},r1:{value:new THREE.Vector4()},k1:{value:new THREE.Vector2()},mx:{value:1},tail:{value:0},fl:{value:0},rb:v(REF.base),rd:v(REF.dark),re:v(REF.belly),base:c(),dark:c(),belly:c(),own:{value:1}};

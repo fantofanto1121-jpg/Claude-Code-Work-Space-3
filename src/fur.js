@@ -1,6 +1,6 @@
 // 毛並み: 同じ形を何枚も重ね、外側ほど毛の点を細くして描く
 import * as THREE from 'three';import META from './shape.json';
-let BUF=null;export const loadShapes=()=>BUF?Promise.resolve():fetch('tex/shape.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>BUF=b);
+let BUF=null;export const loadShapes=()=>BUF?Promise.resolve():fetch('tex/shape.bin?'+__TV__).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>BUF=b);
 export function shape(n,shells=0){const m=META[n],g=shells?new THREE.InstancedBufferGeometry():new THREE.BufferGeometry(),q=new Uint16Array(BUF,m.p,m.v*3),p=new Float32Array(m.v*3);for(let i=0;i<p.length;i++)p[i]=q[i]/65535*m.s[i%3]+m.lo[i%3];g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(BUF,m.n,m.v*3),3,true));g.setAttribute('mask',new THREE.BufferAttribute(new Uint8Array(BUF,m.c,m.v*3),3,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(BUF,m.x,m.i),1));if(shells)addShells(g,shells);return g}
 export function addShells(g,n){const h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=i/(n-1);g.setAttribute('shell',new THREE.InstancedBufferAttribute(h,1));g.instanceCount=n}
 export const LIGHT={sun:{value:new THREE.Color('#fff')},sky:{value:new THREE.Color('#889')},gnd:{value:new THREE.Color('#554')},dir:{value:new THREE.Vector3(.45,.75,.5).normalize()},wind:{value:new THREE.Vector3()},time:{value:0}};
