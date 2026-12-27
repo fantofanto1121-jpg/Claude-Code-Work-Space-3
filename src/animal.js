@@ -1,30 +1,39 @@
-import * as THREE from 'three';import {shape,addShells,furMat} from './fur.js';
+import * as THREE from 'three';import {shape,furMat,LIGHT} from './fur.js';export const NI={value:0};
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),mix=(a,b,t)=>a+(b-a)*t;
 import {COATS} from './coats.js';
 const eyeM=()=>new THREE.MeshPhysicalMaterial({color:'#0c0908',roughness:.08,clearcoat:1,envMapIntensity:1}),glint=()=>new THREE.MeshBasicMaterial({color:'#fff',fog:false});
+// モモンガ: 毛を1本ずつ生やして描き出したコマを、動きに合わせて切り替え・回転・変形して見せる
+import F from './momo.json';
+const D=Math.PI/180,SC=1.75,REF={base:[.20,.098,.045],dark:[.06,.03,.018],belly:[.97,.90,.77]};let TX=null;
+const tl=(u,srgb)=>new Promise((ok,ng)=>new THREE.TextureLoader().load(u,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;ok(t)},0,ng));
+export const loadMomo=()=>TX??=Promise.all([tl('tex/momo.webp',true),tl('tex/momo-m.webp')]).catch(e=>{TX=null;throw e});
 export class Momonga{
-  constructor(coat,hq=true){const N=globalThis.SHELL||(hq?15:9),c=COATS[coat]||COATS[0],f=(o)=>furMat(c,o),mk=(n,m,s=N)=>{const x=new THREE.Mesh(shape(n,s),m);x.frustumCulled=false;return x};this.mats=[];const o=this.o=new THREE.Group(),A=(...a)=>{const m=f(...a);this.mats.push(m);return m};
-    this.body=mk('body',A({len:.15,freq:31}));o.add(this.body);this.head=new THREE.Group();this.head.position.set(.74,.13,0);o.add(this.head);this.head.add(mk('head',A({len:.085,freq:38})));
-    for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.125,24,18),eyeM());e.position.set(.3,.085,s*.265);this.head.add(e);const g=new THREE.Mesh(new THREE.SphereGeometry(.034,10,8),glint());g.position.set(.395,.145,s*.3);this.head.add(g);const g2=new THREE.Mesh(new THREE.SphereGeometry(.015,8,6),glint());g2.position.set(.415,.055,s*.27);this.head.add(g2)}
-    const ns=new THREE.Mesh(new THREE.SphereGeometry(.052,14,10),new THREE.MeshPhysicalMaterial({color:'#5b3532',roughness:.3}));ns.position.set(.565,-.05,0);ns.scale.set(.8,.75,1.15);this.head.add(ns);
-    this.tail=new THREE.Group();this.tail.position.set(-.74,.02,0);this.tail.add(mk('tail',A({len:.24,freq:27})));o.add(this.tail);this.tz=0;this.tv=0;
-    const lm=A({len:.05,freq:36});this.L=[];for(const[x,s]of[[.42,1],[.42,-1],[-.5,1],[-.5,-1]]){const l=mk('limb',lm,Math.ceil(N*.6));l.scale.set(x<0?1.5:1.55,1.2,1.2);o.add(l);this.L.push({m:l,b:V(x,-.02,s*.24),s,f:x>0,e:V()})}
-    // 飛膜
-    this.W=[1,-1].map(s=>{const g=new THREE.InstancedBufferGeometry(),n=9,k=6,ix=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*k*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*k*3),3));const c=new Float32Array(n*k*3);for(let i=0;i<n;i++)for(let j=0;j<k;j++){const a=(i*k+j)*3;c[a]=.8-.45*(j/(k-1))**3;c[a+1]=.75*(j/(k-1))**4+.1;}g.setAttribute('mask',new THREE.BufferAttribute(c,3));for(let i=0;i<n-1;i++)for(let j=0;j<k-1;j++){const a=i*k+j;ix.push(a,a+1,a+k,a+1,a+k+1,a+k)}g.setIndex(ix);addShells(g,Math.ceil(N*.45));const m=new THREE.Mesh(g,A({len:.05,freq:34,side:THREE.DoubleSide}));m.frustumCulled=false;o.add(m);return{g,s,n,k}});
-    this.th=0;this.ro=-1;this.gr=0;this.sp=0;this.t=0;this.sq=0;this.vq=0;this.tmp=new THREE.Matrix4();this.q=new THREE.Quaternion()}
-  coat(i){const c=COATS[i];this.mats.forEach(m=>{m.uniforms.base.value.set(c.base);m.uniforms.dark.value.set(c.dark);m.uniforms.belly.value.set(c.belly)})}
+  constructor(coat,[map,mask]){const v=a=>({value:new THREE.Vector3(...a)}),c=()=>({value:new THREE.Color()});
+    this.u={map:{value:map},mask:{value:mask},sun:LIGHT.sun,sky:LIGHT.sky,gnd:LIGHT.gnd,time:LIGHT.time,ni:NI,b0:{value:new THREE.Vector4()},r0:{value:new THREE.Vector4()},k0:{value:new THREE.Vector2()},b1:{value:new THREE.Vector4()},r1:{value:new THREE.Vector4()},k1:{value:new THREE.Vector2()},mx:{value:1},tail:{value:0},fl:{value:0},rb:v(REF.base),rd:v(REF.dark),re:v(REF.belly),base:c(),dark:c(),belly:c(),own:{value:1}};
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(5.6,5.6),new THREE.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:false,
+      vertexShader:`varying vec2 p;varying float wy;void main(){p=position.xy;vec4 w=modelMatrix*vec4(position,1.);wy=position.y;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`uniform sampler2D map,mask;uniform vec3 sun,sky,gnd,rb,rd,re,base,dark,belly;uniform vec4 b0,r0,b1,r1;uniform vec2 k0,k1;uniform float mx,tail,fl,time,own,ni;varying vec2 p;varying float wy;
+ vec2 rt(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
+ // k.x=コマの体の角度 k.y=足す回転
+ vec4 fr(vec4 b,vec4 r,vec2 k,out vec4 g){vec2 q=rt(p,-k.y-k.x);float t=max(0.,-q.x-.72);q.y-=t*t*(tail+sin(time*6.-t*2.6)*.055);float e=smoothstep(.3,.8,abs(q.y))*(1.-smoothstep(.5,1.,abs(q.x+.05)));q.y+=sin(time*34.+q.x*7.)*.022*e*fl;q=rt(q,k.x);
+  vec2 u=vec2(q.x-b.x,b.y-q.y)/b.zw;vec2 c=r.xy+clamp(u,0.,1.)*r.zw;vec4 o=texture2D(map,c);g=texture2D(mask,c);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)o.a=0.;o.rgb*=o.a;g*=o.a;return o;}
+ void main(){vec4 g0,g1;vec4 A=fr(b0,r0,k0,g0),B=fr(b1,r1,k1,g1),o=mix(A,B,mx),g=mix(g0,g1,mx);if(o.a<.004)discard;vec3 c=o.rgb/o.a;g/=o.a;o.a=min(1.,o.a*(1.+4.*mx*(1.-mx)));
+ vec3 ref=mix(mix(rb,rd,g.g),re,g.r),to=mix(mix(base,dark,g.g),belly,g.r);const vec3 W=vec3(.3,.55,.15);float s=dot(c,W)/max(dot(ref,W),.02)*mix(mix(.46,.34,g.g),1.05,g.r);s=s/(1.+max(0.,s-.8)*.35);c=mix(c,mix(to*s,c,smoothstep(.3,.7,g.b)),own);
+ float h=clamp(wy*.3+.55,0.,1.);vec3 L=mix(gnd,sky,h)*.62+mix(vec3(dot(sun,vec3(.33))),sun,.6)*(.42+.4*h);c*=L*mix(1.12,1.5,ni);gl_FragColor=vec4(c,o.a);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`}));m.renderOrder=6.5;m.frustumCulled=false;this.o=m;this.coat(coat);this.th=0;this.sq=this.vq=this.tz=this.tv=this.t=0;this.g=0;this.i=-1;this.j=0;this.mx=1;this.H=V()}
+  coat(i){const c=COATS[i]||COATS[0],u=this.u;u.own.value=i?1:0;for(const k of['base','dark','belly'])u[k].value.set(c[k])}
   punch(v){this.vq+=v}
   // s: {x,y,vx,vy,ax,ay(つかまっている支点),glide}
-  pose(s,dt){this.t+=dt;const on=s.ax!==undefined,sp=Math.hypot(s.vx,s.vy),K=(v,t,r)=>v+(t-v)*(1-Math.exp(-dt*r));let th=on?Math.atan2(s.ay-s.y,s.ax-s.x):Math.atan2(s.vy,s.vx)*.72+.1;let d=th-this.th;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;this.th+=d*(1-Math.exp(-dt*(on?16:9)));this.gr=K(this.gr,on?1:0,on?18:12);this.sp=K(this.sp,on?.12:s.glide?1:.82,11);this.ro=K(this.ro,on?-.55:-1.2+Math.sin(this.t*2.2)*.09,7);
-    this.vq+=(-this.sq*260-this.vq*16)*dt;this.sq+=this.vq*dt;const o=this.o;o.position.set(s.x,s.y,0);o.rotation.set(0,0,0);o.quaternion.setFromEuler(new THREE.Euler(0,0,this.th)).multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),this.ro));const st=1+Math.min(.1,sp*.004)+this.sq;o.scale.set(st,1/Math.sqrt(st),1/Math.sqrt(st)).multiplyScalar(1.4);
-    // しっぽは遅れてついてくる
-    this.tv+=((-(d*9)-this.tz)*70-this.tv*9)*dt;this.tz=Math.max(-1,Math.min(1,this.tz+this.tv*dt));this.tail.rotation.set(0,0,this.tz*.7+(on?.35:0)+Math.sin(this.t*7)*.07);this.tail.rotation.y=Math.sin(this.t*3.1)*.13;
-    const g=this.gr,f=this.sp,fl=Math.sin(this.t*31)*.035*Math.min(1,sp/14)*(1-g);for(const l of this.L){const a=l.f?V(mix(.52,1,g),mix(-.02,.06,g)+fl,l.s*mix(.35+.8*f,.03,g)):V(mix(-.45,-.72,g)+Math.sin(this.t*4+l.s)*.05,mix(-.03,-.3,g)+fl+Math.sin(this.t*5+l.s*2)*.08*g,l.s*mix(.3+.75*f,.18,g));a.normalize();l.m.position.copy(l.b);l.m.quaternion.setFromUnitVectors(V(1,0,0),a);l.e.copy(l.b).addScaledVector(a,.86)}
-    for(const w of this.W){const F=this.L.find(l=>l.f&&l.s===w.s),R=this.L.find(l=>!l.f&&l.s===w.s),p=w.g.attributes.position,nn=w.g.attributes.normal,bi=(.13+.06*Math.sin(this.t*17+w.s))*Math.min(1.3,sp/13)*(1-g*.8);for(let i=0;i<w.n;i++){const u=i/(w.n-1),ex=mix(F.e.x,R.e.x,u),ey=mix(F.e.y,R.e.y,u),ez=mix(F.e.z,R.e.z,u)-w.s*Math.sin(u*3.14)*.12*(1-g*.5),bx=mix(.5,-.62,u),bz=w.s*.27;for(let j=0;j<w.k;j++){const v=j/(w.k-1),b=Math.sin(u*3.14)*Math.sin(v*2.6)*bi;p.setXYZ(i*w.k+j,mix(bx,ex,v),mix(-.03,ey,v)+b,mix(bz,ez,v))}}
-      const a=V(),b=V(),c=V();for(let i=0;i<w.n;i++)for(let j=0;j<w.k;j++){const I=(i,j)=>Math.min(w.n-1,Math.max(0,i))*w.k+Math.min(w.k-1,Math.max(0,j));a.fromBufferAttribute(p,I(i+1,j)).sub(c.fromBufferAttribute(p,I(i-1,j)));b.fromBufferAttribute(p,I(i,j+1)).sub(c.fromBufferAttribute(p,I(i,j-1)));a.cross(b).normalize();if(a.y>0)a.negate();nn.setXYZ(i*w.k+j,a.x,a.y,a.z)}p.needsUpdate=nn.needsUpdate=true}
-    // 顔は進む先とこちらのあいだを見る
-    const fw=V(Math.cos(this.th+(on?-.9:0)),Math.sin(this.th+(on?-.9:0))*.8,on?.95:.8).normalize(),up=V(0,1,0).addScaledVector(V(-Math.sin(this.th),Math.cos(this.th),0),.6),z=fw.clone().cross(up).normalize(),y=z.clone().cross(fw);this.tmp.makeBasis(fw,y,z);this.q.setFromRotationMatrix(this.tmp);this.head.quaternion.slerp(o.quaternion.clone().invert().multiply(this.q),1-Math.exp(-dt*14));this.head.rotation.x+=0}
-  hand(){const a=this.L[0].e.clone().add(this.L[1].e).multiplyScalar(.5);return this.o.localToWorld(a)}
+  pose(s,dt){this.t+=dt;const on=s.ax!==undefined,sp=Math.hypot(s.vx,s.vy),P=Math.PI;let th=on?Math.atan2(s.ay-s.y,s.ax-s.x):Math.atan2(s.vy,s.vx)*.72+(s.glide?.06:0);let d=th-this.th;d=((d+P)%(2*P)+2*P)%(2*P)-P;this.th+=d*(1-Math.exp(-dt*(on?18:10)));this.th=((this.th+P)%(2*P)+2*P)%(2*P)-P;
+    this.vq+=(-this.sq*260-this.vq*16)*dt;this.sq+=this.vq*dt;this.tv+=((-(d*5)-this.tz)*70-this.tv*9)*dt;this.tz=Math.max(-.5,Math.min(.5,this.tz+this.tv*dt));
+    // いちばん近いコマを選ぶ(行き来してちらつかないよう、今のコマを少し優先)
+    const ty=on?((s.vx>1.5?1:s.vx<-1.5?2:this.ty)||1):0;this.ty=ty||1;let b=0,bd=1e9;F.forEach((f,i)=>{if(f.t!==ty)return;const e=Math.abs(f.a-this.th/D)-(i===this.i?3:0);if(e<bd){bd=e;b=i}});
+    this.mx=Math.min(1,this.mx+dt*(this.fast?20:11));if(this.i<0){this.i=this.j=b;this.mx=1}else if(b!==this.i&&(this.mx>=1||F[b].t!==F[this.i].t&&this.mx>.6)){this.fast=!F[b].t!==!F[this.i].t;this.j=this.i;this.i=b;this.mx=0}
+    const u=this.u,set=(n,i)=>{const f=F[i];u['b'+n].value.set(...f.b);u['r'+n].value.set(...f.r);const w=n?1:1,r=this.th-f.a*D;u['k'+n].value.set(f.a*D,r)};set(0,this.j);set(1,this.i);const m=this.mx;u.mx.value=m*m*(3-2*m);u.tail.value=this.tz*.5;u.fl.value=on?.0:Math.min(1.3,sp/13);
+    const st=1+this.sq*.5;this.o.position.set(s.x,s.y,.05);this.o.scale.set(SC*st,SC/st,1);const h=f=>{const r=this.th-f.a*D,c=Math.cos(r),n=Math.sin(r);return[f.h[0]*c-f.h[1]*n,f.h[0]*n+f.h[1]*c]},A=h(F[this.i]);this.H.set(s.x+A[0]*SC*st,s.y+A[1]*SC/st,0)}
+  hand(){return this.H.clone()}
 }
 export class Owl{constructor(hq){const o=this.o=new THREE.Group(),c={base:'#a27c56',dark:'#4d382a',belly:'#efe0c6'};const b=new THREE.Mesh(shape('owl',hq?9:6),furMat(c,{len:.1,freq:20}));b.frustumCulled=false;o.add(b);for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.13,20,14),new THREE.MeshPhysicalMaterial({color:'#e9a21a',roughness:.15,clearcoat:1}));e.position.set(.87,.33,s*.18);o.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(.082,16,12),eyeM());p.position.set(.94,.335,s*.19);o.add(p)}const k=new THREE.Mesh(new THREE.ConeGeometry(.07,.2,10),new THREE.MeshStandardMaterial({color:'#2f2620',roughness:.5}));k.position.set(.99,.17,0);k.rotation.z=-2.5;o.add(k);
     const fm=new THREE.MeshStandardMaterial({color:'#b08a60',roughness:.95,side:THREE.DoubleSide}),fd=new THREE.MeshStandardMaterial({color:'#7a5a3e',roughness:.95,side:THREE.DoubleSide});const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.13,.3,.13,.9,.02,1.15);sh.bezierCurveTo(-.13,.9,-.13,.3,0,0);const fg=new THREE.ShapeGeometry(sh,8);
