@@ -13,7 +13,7 @@ export const cloth=(c,rx,ry,k=1)=>std({color:c,map:tex('wool',rx,ry),bumpMap:tex
 export const wood=(c='#c08a62',rx=1,ry=1,rot=0)=>phy({color:c,map:tex('walnut',rx,ry,true,rot),roughness:.42,clearcoat:.55,clearcoatRoughness:.25});
 const model=n=>glbC[n]??=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`tex/${n}.glb`).then(g=>g.scene);
 export class Stage{
-  constructor(el,{env='room',quality='high',exposure=1}={}){
+  constructor(el,{env='room',quality='high',exposure=1,motion=true}={}){this.motion=motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
     if(!R){R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NeutralToneMapping;R.domElement.className='cv'}
     this.r=R;this.el=el;this.q=quality;R.toneMappingExposure=exposure;el.prepend(R.domElement);this.canvas=R.domElement;
     this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(32,1,.05,200);this.inset=[0,0,0,0];this.on=true;this.fit=null;
@@ -30,14 +30,22 @@ export class Stage{
     this.scene.background=new THREE.Color('#1b2321')}
   model(n,p,s=1,ry=0,cb){model(n).then(g=>{if(!this.on)return;const o=g.clone();o.position.set(...p);o.scale.setScalar(s);o.rotation.y=ry;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});(this.scene).add(o);cb?.(o)}).catch(()=>{})}
   // 点の集まりが画面(余白を除く)に収まるカメラ位置を求める
-  frame(pts,dir,up=[0,1,0]){const c=this.cam,[t,r,b,l]=this.inset,w=this.w,h=this.h,D=new THREE.Vector3(...dir).normalize(),tg=new THREE.Vector3(),v=new THREE.Vector3();pts.forEach(p=>tg.add(v.set(...p)));tg.divideScalar(pts.length);let d=10;
+  frame(pts,dir,up=[0,1,0],lo=.2){const c=this.cam,[t,r,b,l]=this.inset,w=this.w,h=this.h,D=new THREE.Vector3(...dir).normalize(),tg=new THREE.Vector3(),v=new THREE.Vector3();pts.forEach(p=>tg.add(v.set(...p)));tg.divideScalar(pts.length);let d=10;
     const c0=c.position.clone(),q0=c.quaternion.clone(),X=new THREE.Vector3(),Y=new THREE.Vector3(),x0=-1+2*l/w,x1=1-2*r/w,y0=-1+2*b/h,y1=1-2*t/h,k=Math.tan(c.fov*Math.PI/360);c.up.set(...up);
-    for(let i=0;i<26;i++){c.position.copy(tg).addScaledVector(D,d);c.lookAt(tg);c.updateMatrixWorld();let a=9,e=-9,f=9,g=-9;for(const p of pts){v.set(...p).project(c);a=Math.min(a,v.x);e=Math.max(e,v.x);f=Math.min(f,v.y);g=Math.max(g,v.y)}
-      X.setFromMatrixColumn(c.matrixWorld,0);Y.setFromMatrixColumn(c.matrixWorld,1);tg.addScaledVector(X,((a+e)/2-(x0+x1)/2)*d*k*c.aspect).addScaledVector(Y,((f+g)/2-(y0+y1)/2)*d*k);d*=1+(Math.max((e-a)/(x1-x0),(g-f)/(y1-y0))-1)*.8}
+    for(let i=0;i<26;i++){let far=0;for(const p of pts)far=Math.max(far,v.set(...p).sub(tg).dot(D));d=Math.max(lo,d,far+.45);c.position.copy(tg).addScaledVector(D,d);c.lookAt(tg);c.updateMatrixWorld();let a=9,e=-9,f=9,g=-9;for(const p of pts){v.set(...p).project(c);a=Math.min(a,v.x);e=Math.max(e,v.x);f=Math.min(f,v.y);g=Math.max(g,v.y)}
+      X.setFromMatrixColumn(c.matrixWorld,0);Y.setFromMatrixColumn(c.matrixWorld,1);tg.addScaledVector(X,((a+e)/2-(x0+x1)/2)*d*k*c.aspect).addScaledVector(Y,((f+g)/2-(y0+y1)/2)*d*k);d*=Math.max(.3,1+(Math.max((e-a)/(x1-x0),(g-f)/(y1-y0))-1)*.8)}d=Math.max(d,lo);
     const o={p:tg.clone().addScaledVector(D,d),q:null,t:tg.clone()};c.position.copy(o.p);c.lookAt(tg);o.q=c.quaternion.clone();c.position.copy(c0);c.quaternion.copy(q0);return o}
-  jump(o){this.cam.position.copy(o.p);this.cam.quaternion.copy(o.q)}
-  ease(o,dt,k=4){const a=1-Math.exp(-k*dt);this.cam.position.lerp(o.p,a);this.cam.quaternion.slerp(o.q,a)}
-  ray(e,y=0){const b=this.canvas.getBoundingClientRect(),v=new THREE.Vector3((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2,.5).unproject(this.cam).sub(this.cam.position).normalize(),p=this.cam.position,t=(y-p.y)/v.y;return t>0?[p.x+v.x*t,p.z+v.z*t]:null}
+  // pts が収まる構図。az:方位(0で手前から奥を見る) el:仰角
+  shot(pts,az,el,{min=0,max=1e9}={}){const c=Math.cos(el),o=this.frame(pts,[c*Math.sin(az),Math.sin(el),c*Math.cos(az)],[0,1,0],Math.max(.2,min));return{x:o.t.x,y:o.t.y,z:o.t.z,az,el,r:Math.max(min,Math.min(max,o.p.distanceTo(o.t)))}}
+  cut(g){this.k={...g};this.kv={};this.place(this.cam,this.k)}
+  place(c,g,s=0){const e=Math.max(.05,Math.min(1.561,g.el)),q=Math.cos(e);c.up.set(0,1,0);c.position.set(g.x+g.r*q*Math.sin(g.az),g.y+g.r*Math.sin(e),g.z+g.r*q*Math.cos(g.az));c.lookAt(g.x,g.y,g.z);if(s){const t=performance.now()/1000;c.translateX(Math.sin(t*61)*s);c.translateY(Math.sin(t*47+1)*s)}c.updateMatrixWorld()}
+  kick(a){if(this.motion)this.sh=Math.min(.03,Math.max(this.sh||0,a))}
+  // T:落ち着くまでの目安(秒) Ta:方位だけ別にするとき
+  follow(g,dt,T=.4,Ta=T){if(!this.k)return this.cut(g);if(dt<=0)return;const k=this.k,v=this.kv;for(const n of['x','y','z','az','el','r']){let d=k[n]-g[n];if(n==='az')d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;const w=2/(n==='az'?Ta:T),x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),q=((v[n]||0)+w*d)*dt;v[n]=((v[n]||0)-w*q)*e;k[n]=(n==='az'?k[n]-d:g[n])+(d+q)*e}
+    this.sh=(this.sh||0)*Math.exp(-9*dt);this.place(this.cam,k,this.sh>.0004?this.sh:0)}
+  // 操作の基準にする動かないカメラ
+  fixed(g){const c=this.ctl??=this.cam.clone();c.fov=this.cam.fov;c.aspect=this.cam.aspect;c.updateProjectionMatrix();this.place(c,g)}
+  ray(e,y=0,cam=this.cam){const b=this.canvas.getBoundingClientRect(),v=new THREE.Vector3((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2,.5).unproject(cam).sub(cam.position).normalize(),p=cam.position,t=(y-p.y)/v.y;return t>0?[p.x+v.x*t,p.z+v.z*t]:null}
   destroy(){this.on=false;cancelAnimationFrame(this.raf);this.ro.disconnect();this.scene.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose?.();if(o.material)[].concat(o.material).forEach(m=>m.dispose?.());o.shadow?.map?.dispose()});R.domElement.remove()}
 }
 // 回転体。断面の角を丸める

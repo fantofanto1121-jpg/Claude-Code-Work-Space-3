@@ -5,11 +5,11 @@ const ballTex=n=>canvasTex(1024,512,(x,w,h)=>{x.fillStyle=n<9?COL[n]:COL[0];x.fi
 export const ballIcon=(n,on=true)=>`<i class="bi ${n>8?'st':''} ${on?'':'off'}" style="--b:${COL[n>8?n-8:n]}"><b>${n}</b></i>`;
 export class Game{
   static online='turn';
-  constructor(c){this.c=c;const S=c.S;const st=this.st=new Stage(c.el,{quality:S.quality,exposure:.82});
+  constructor(c){this.c=c;const S=c.S;const st=this.st=new Stage(c.el,{quality:S.quality,motion:S.camMove!=='calm',exposure:.82});
     c.ui.innerHTML=`<div class="pw" aria-label="強さ"><div class="pwt"><i></i></div><span>引く</span></div><div class="side"><button class="ib" data-b="cam" aria-label="視点を変える"></button><button class="ib sp" data-b="spin" aria-label="打つ位置"><i></i></button></div><div class="spinp" hidden><div class="sb"><i></i></div><p>打つ位置</p><button class="btn sm" data-b="spc">中心に戻す</button></div>`;
     this.q=s=>c.ui.querySelector(s);this.q('[data-b=cam]').textContent='視点';
     this.build();this.p=new P.Pool();this.s=P.newState();this.ang=0;this.pow=0;this.sp=[0,0];this.phase='wait';this.view=st.w>st.h&&S.billiardView!=='top'?'cue':S.billiardView==='cue'?'cue':'top';
-    st.onSize=()=>this.fit();this.fit();st.jump(this.top);st.tick=dt=>this.tick(dt);this.input();
+    st.onSize=()=>this.fit();this.fit();st.cut(st.motion?{...this.top,az:this.top.az+(this.port?0:.9),el:this.port?1.3:.5,r:this.top.r*.8}:this.top);this.fresh=1.2;st.tick=dt=>this.tick(dt);this.input();
     if(c.link){c.link.on(m=>this.net(m));if(c.seat===0){this.p.rack();c.link.send({k:'rack',s:this.p.pack()});this.begin()}}else{this.p.rack();this.begin()}}
   build(){const s=this.st,sc=s.scene,cl={green:'#1c8a5c',blue:'#2a6fa8',wine:'#a03a44',gray:'#6e7a7d'}[this.c.S.clothColor]||'#1c8a5c';s.room(-.8,1,'#66756e');
     s.sun([.7,3.2,.9],{i:3.1,ext:1.75,far:6,soft:5});const f=new THREE.DirectionalLight('#cfe0ff',.5);f.position.set(-2,2,-2);sc.add(f);
@@ -32,7 +32,7 @@ export class Game{
     const lin=s.add(new THREE.PlaneGeometry(.0035,W*2-.01),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.22}),-L/2,.0008,0,{cast:false});lin.rotation.x=-Math.PI/2;
     // 台の胴と脚
     s.add(new THREE.BoxGeometry(2*X+.13,.16,2*Z+.13),wood('#8a5239',2,.5),0,-.13-.08,0);for(const x of[-1,1])for(const z of[-1,1])s.add(new THREE.CylinderGeometry(.07,.045,.56,24),woodM,x*(X-.1),-.52,z*(Z-.07));
-    for(const x of[-.75,.75])s.model('light.pendant-industrial-lite',[x,1.62,0],.8,0,o=>{o.traverse(m=>m.castShadow=false);(this.lamps??=[]).push(o)});
+    for(const x of[-.75,.75])s.model('light.pendant-industrial-lite',[x,1.62,0],.8,0,o=>{o.visible=false;o.traverse(m=>m.castShadow=false);(this.lamps??=[]).push(o)});
     s.model('plant.floor-tall-lite',[2.9,-.8,-2.6],1.1);s.model('chair.lounge-midcentury-lite',[-2.7,-.8,-2.4],1,.8);
     // 球
     const g=new THREE.SphereGeometry(R,40,28);this.m=[];for(let n=0;n<16;n++){const o=s.add(g,phy({map:ballTex(n),roughness:.16,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.1}),0,R,0);o.quaternion.setFromEuler(new THREE.Euler(-1+Math.random()*2,Math.random()*6,Math.random()*2));this.m.push(o)}
@@ -41,7 +41,7 @@ export class Game{
     // 狙いの線
     const lm2=o=>new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:o,depthWrite:false});const ln=o=>{const m=s.add(new THREE.PlaneGeometry(1,.0036).translate(.5,0,0).rotateX(-Math.PI/2),lm2(o),0,.0035,0,{cast:false,recv:false});return m};this.aim=[ln(.75),ln(.9),ln(.45)];this.gh=s.add(new THREE.RingGeometry(R-.0035,R,40).rotateX(-Math.PI/2),lm2(.85),0,.0038,0,{cast:false,recv:false});
     this.hr=s.add(new THREE.RingGeometry(R*1.5,R*1.75,48).rotateX(-Math.PI/2),lm2(.8),0,.004,0,{cast:false,recv:false})}
-  fit(){const s=this.st,p=s.w<s.h,x=L+.17,z=W+.17,pts=[];for(const a of[-1,1])for(const b of[-1,1])pts.push([a*x,.04,b*z]);s.inset=p?[92,58,96,12]:[70,92,20,92];this.port=p;this.top=p?s.frame(pts,[0,1,.0001],[1,0,0]):s.frame(pts,[0,1,.42])}
+  fit(){const s=this.st,p=s.w<s.h,x=L+.17,z=W+.17,pts=[];for(const a of[-1,1])for(const b of[-1,1])pts.push([a*x,.04,b*z]);s.inset=p?[92,58,96,12]:[70,92,20,92];this.port=p;this.top=p?s.shot(pts,-Math.PI/2,1.56):s.shot(pts,0,1.17)}
   begin(){this.c.turn(this.s.turn);this.hud();this.sync();this.go()}
   hud(){const c=this.c;for(const i of[0,1]){const g=this.s.grp[i],own=this.p.b.filter(b=>b.n&&b.n!==8&&(g===1?b.n<8:b.n>8));c.info(i,g?own.map(b=>ballIcon(b.n,b.on)).join('')+(own.every(b=>!b.on)?ballIcon(8,true):''):'<small>組はまだ未定</small>')}}
   go(){const c=this.c,s=this.s;c.turn(s.turn);this.pow=0;this.sp=[0,0];this.dot();this.tl=c.link?60:0;
@@ -52,7 +52,7 @@ export class Game{
     let d=((m.ang-this.ang)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;const a0=this.ang;await this.anim(700,k=>{this.ang=a0+d*k});this.ang=m.ang;await this.anim(520,k=>{this.pow=m.pow*k});await this.anim(Math.max(0,1500-(Date.now()-t0)),()=>{});this.fire(m)}
   anim(ms,f){return new Promise(r=>{if(ms<=0){f(1);return r()}const t0=performance.now(),s=()=>{if(this.dead)return;const k=Math.min(1,(performance.now()-t0)/ms);f(k<.5?2*k*k:1-2*(1-k)**2);k<1?requestAnimationFrame(s):r()};s()})}
   fire(m){if(this.dead)return;const c=this.c;this.before=this.p.clone();this.before.b[0].on=true;const o={ang:m.ang,pow:m.pow,a:m.a||0,b:m.b||0};if(c.link&&c.mine(this.s.turn)){const q=this.p.clone().shoot(o).run(20);c.link.send({k:'shot',...o,cx:this.p.b[0].x,cy:this.p.b[0].y,e:q.pack(),r:q.rec.pot,f:q.rec.first,l:q.rec.rail})}
-    this.phase='roll';this.q('.spinp').hidden=true;this.p.shoot(o);this.evi=0;this.pow=0}
+    {const c=this.p.clone().shoot(o),pl=[];let t=0,k=0;while(c.moving()&&t<16){c.step(1/60);t+=1/60;for(;k<c.rec.ev.length;k++){const e=c.rec.ev[k];if(e[0]==='pot'&&e[1])pl.push({t,n:e[1],k:e[2],big:e[1]===8})}}this.plan=pl;this.rt=0;this.wasBrk=this.s.brk}this.phase='roll';this.q('.spinp').hidden=true;this.p.shoot(o);this.evi=0;this.pow=0}
   net(m){if(m.k==='rack'){this.p.load(m.s);this.begin()}
     else if(m.k==='shot'){const f=()=>{if(this.phase!=='remote'){this.nq=f;return}Object.assign(this.p.b[0],{x:m.cx,y:m.cy,on:true});this.end=m;const a0=this.ang,d=((m.ang-a0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;this.phase='cpu';this.anim(450,k=>{this.ang=a0+d*k;this.pow=m.pow*k}).then(()=>this.fire(m))};f()}
     else if(m.k==='pass'){const f=()=>{if(this.phase!=='remote'){this.nq=f;return}this.pass()};f()}}
@@ -64,18 +64,26 @@ export class Game{
     if(s.foul){c.snd('foul');c.toast(s.foul);c.msg('ファウル')}else if(s.note==='grp')c.msg(c.names[me]+(s.grp[me]===1?' は 1〜7番':' は 9〜15番'),1);
     this.go();const f=this.nq;this.nq=null;f?.()}
   tick(dt){const p=this.p,s=this.st,c=this.c;
-    if(this.phase==='roll'){this.acc=(this.acc||0)+dt;let n=0;while(this.acc>=1/60&&n++<4){this.acc-=1/60;const v0=p.b.map(b=>[b.wx,b.wy,b.wz]);p.step(1/60);p.b.forEach((b,i)=>{const[x,y,z]=v0[i],w=Math.hypot(x,y,z);if(w>.01){const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(x/w,z/w,-y/w),w/60);this.m[i].quaternion.premultiply(q)}})}
-      const ev=p.rec.ev;for(;this.evi<ev.length;this.evi++){const[k,v,h]=ev[this.evi];if(k==='hit'&&v>.03)c.snd('ball',Math.min(1,.12+v*.28),.94+Math.random()*.12);if(k==='rail'&&v>.1)c.snd('rail',Math.min(.7,v*.18));if(k==='cue')c.snd('cue',.35+v*.6);if(k==='pot'){c.snd('pot',.9);const m=this.m[v],P0=P.POCKETS[h];m.pf=1;m.tg=[P0[0],-P0[1]];m.vy=0;m.t=0}}
+    if(this.phase==='roll'){const big=this.plan?.find(e=>e.big);const slow=s.motion&&big&&big.t>this.rt&&big.t-this.rt<.4?.4:1;this.acc=(this.acc||0)+dt*slow;let n=0;while(this.acc>=1/60&&n++<4){this.acc-=1/60;this.rt+=1/60;const v0=p.b.map(b=>[b.wx,b.wy,b.wz]);p.step(1/60);p.b.forEach((b,i)=>{const[x,y,z]=v0[i],w=Math.hypot(x,y,z);if(w>.01){const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(x/w,z/w,-y/w),w/60);this.m[i].quaternion.premultiply(q)}})}
+      const ev=p.rec.ev;for(;this.evi<ev.length;this.evi++){const[k,v,h]=ev[this.evi];if(k==='hit'&&v>.03)c.snd('ball',Math.min(1,.12+v*.28),.94+Math.random()*.12);if(k==='rail'&&v>.1)c.snd('rail',Math.min(.7,v*.18));if(k==='cue'){c.snd('cue',.35+v*.6);if(v>.7)s.kick(v*.008)}if(k==='pot'){c.snd('pot',.9);const m=this.m[v],P0=P.POCKETS[h];m.pf=1;m.tg=[P0[0],-P0[1]];m.vy=0;m.t=0}}
       p.b.forEach((b,i)=>{const m=this.m[i];if(b.on)m.position.set(b.x,R,-b.y);else if(m.pf&&m.visible){m.t+=dt;const a=1-Math.exp(-14*dt);m.position.x+=(m.tg[0]-m.position.x)*a;m.position.z+=(m.tg[1]-m.position.z)*a;m.vy-=5*dt;m.position.y+=m.vy*dt;if(m.position.y<-.12)m.visible=false}});
       if(!p.moving()&&this.m.every(m=>!m.pf||!m.visible)){this.phase='wait';setTimeout(()=>!this.dead&&this.settle(),250)}}
     const aim=['aim','cpu'].includes(this.phase),b=p.b[0];this.cue.visible=aim&&b.on;this.aim.forEach(a=>a.visible=false);this.gh.visible=false;this.hr.visible=this.phase==='aim'&&this.s.hand;
-    if(aim&&b.on){const dx=Math.cos(this.ang),dy=Math.sin(this.ang),k=R*1.25+this.pow*.24,sx=this.sp[0]*R,sy=this.sp[1]*R;this.hr.position.set(b.x,.004,-b.y);this.cue.position.set(b.x-dx*k+dy*sx,R+.006+sy,-(b.y-dy*k-dx*sx));this.cue.rotation.set(0,Math.atan2(-dx,dy),0);this.cue.rotateX(-.055);if(this.phase==='aim')this.line(b,dx,dy);if(this.phase==='aim'&&this.tl){this.tl-=dt;c.clock(Math.ceil(this.tl));if(this.tl<=0){this.tl=0;this.phase='remote';c.link.send({k:'pass'});this.pass()}}else if(this.phase!=='aim')c.clock(0)}else c.clock(0);
-    let o=this.top;if(this.view==='cue'&&b.on&&this.phase!=='over'){if(aim||!this.hold){const dx=Math.cos(this.ang),dy=Math.sin(this.ang),pt=s.w<s.h?1.25:1;const pos=new THREE.Vector3(b.x-dx*.95*pt,.52*pt,-(b.y-dy*.95*pt)),t=new THREE.Vector3(b.x+dx*.42,0,-(b.y+dy*.42)),c2=s.cam.clone();c2.up.set(0,1,0);c2.position.copy(pos);c2.lookAt(t);this.hold={p:pos,q:c2.quaternion.clone()}}if(aim)o=this.hold;else o=this.mid??=(()=>{const h=this.hold;return{p:h.p.clone().setY(h.p.y+.35),q:h.q}})();if(aim)this.mid=null}
-    this.lamps?.forEach(l=>l.visible=this.view==='cue'&&s.cam.position.y<1.1);
-    s.ease(o,dt,this.view==='cue'?6:5)}
-  line(b,dx,dy){const p=this.p;let best=1e9,hit=null;for(const o of p.b){if(!o.on||!o.n)continue;const x=o.x-b.x,y=o.y-b.y,t=x*dx+y*dy;if(t<=0)continue;const q=x*x+y*y-t*t;if(q>=4*R*R)continue;const d=t-Math.sqrt(4*R*R-q);if(d<best){best=d;hit=o}}
+    if(aim&&b.on){const dx=Math.cos(this.ang),dy=Math.sin(this.ang),k=R*1.25+this.pow*.24,sx=this.sp[0]*R,sy=this.sp[1]*R;this.hr.position.set(b.x,.004,-b.y);this.cue.position.set(b.x-dx*k+dy*sx,R+.006+sy,-(b.y-dy*k-dx*sx));this.cue.rotation.set(0,Math.atan2(-dx,dy),0);this.cue.rotateX(-.055);this.line(b,dx,dy,this.phase!=='aim');if(this.phase==='aim'&&this.tl){this.tl-=dt;c.clock(Math.ceil(this.tl));if(this.tl<=0){this.tl=0;this.phase='remote';c.link.send({k:'pass'});this.pass()}}else if(this.phase!=='aim')c.clock(0)}else c.clock(0);
+    this.camera(dt,aim)}
+  // 狙い → 球を追う → 落ちるポケットへ寄る
+  camera(dt,aim){const s=this.st,p=this.p,b=p.b[0],P3=(x,y)=>[x,R,-y],cue=this.view==='cue',mv=s.motion;let g=this.top,T=.5,Ta;
+    if(aim&&b.on&&cue){const dx=Math.cos(this.ang),dy=Math.sin(this.ang),d=Math.max(.35,Math.min(1.7,this.look||1)),k=Math.min(1,(d-.35)/1.2),q=this.pow||0;g=s.shot([P3(b.x-dx*.2,b.y-dy*.2),P3(b.x,b.y),P3(b.x+dx*d,b.y+dy*d),P3(b.x+dx*d-dy*.2,b.y+dy*d+dx*.2),P3(b.x+dx*d+dy*.2,b.y+dy*d-dx*.2)],Math.atan2(-dx,dy),(.56-.2*k)-(mv?q*.07:0),{min:.95,max:s.w<s.h?2.7:2.1});if(mv)g.r*=1+q*.1;T=this.phase==='cpu'||this.fresh>0?.75:.42;Ta=this.fresh>0?.75:.13;this.fresh=Math.max(0,(this.fresh||0)-dt);this.az0=g.az}
+    else if(this.phase==='roll'||this.phase==='wait'){this.fresh=.9;const t=this.rt||0,n=this.plan?.find(e=>e.t>t-.45&&e.t<t+.85&&(e.big||cue&&!this.wasBrk));const az0=this.az0??0;
+      if(n&&mv&&this.phase==='roll'){const P0=P.POCKETS[n.k],o=p.b[n.n],l=Math.hypot(P0[0],P0[1]*1.6),ox=P0[0]/l,oy=P0[1]*1.6/l,x=o.on?o.x:P0[0],y=o.on?o.y:P0[1];g=s.shot([P3(P0[0],P0[1]),P3(x,y),P3(P0[0]-ox*.3,P0[1]-oy*.3)],Math.atan2(-ox,oy)+.35,.5,{min:.95,max:1.7});T=Ta=.5}
+      else if(cue){const m=p.b.filter(o=>o.on&&(o.vx||o.vy));if(t<.28||!mv){g=mv?{...s.k,el:s.k.el+.02}:{...s.k,el:.62,r:Math.max(s.k.r,1.9)};T=.6}else{const pts=(m.length?m:p.b.filter(o=>o.on&&o.n<1)).map(o=>P3(o.x,o.y));if(b.on)pts.push(P3(b.x,b.y));g=pts.length?s.shot(pts,az0+.28,.72,{min:1.7,max:3.6}):{...s.k};T=.95}}
+      else if(mv&&this.phase==='roll'&&!this.wasBrk){const m=p.b.filter(o=>o.on&&(o.vx||o.vy));if(m.length){const q=s.shot(m.map(o=>P3(o.x,o.y)),this.top.az,this.top.el),z=Math.max(.9,Math.min(1,q.r/this.top.r+.45)),f=(1-z)*1.2;g={...this.top,r:this.top.r*z,x:this.top.x+(q.x-this.top.x)*f,z:this.top.z+(q.z-this.top.z)*f}}T=1.1}}
+    else if(this.phase==='over'){g={...s.k,az:s.k.az+.12,el:.55,r:2.6,x:0,y:0,z:0};T=2}
+    else if(cue)g={...s.k};
+    this.lamps?.forEach(l=>l.visible=cue&&s.cam.position.y<1.15);s.follow(g,dt,T,Ta??T)}
+  line(b,dx,dy,mute){const p=this.p;let best=1e9,hit=null;for(const o of p.b){if(!o.on||!o.n)continue;const x=o.x-b.x,y=o.y-b.y,t=x*dx+y*dy;if(t<=0)continue;const q=x*x+y*y-t*t;if(q>=4*R*R)continue;const d=t-Math.sqrt(4*R*R-q);if(d<best){best=d;hit=o}}
     let w=1e9;if(dx)w=Math.min(w,((dx>0?L-R:-L+R)-b.x)/dx);if(dy)w=Math.min(w,((dy>0?W-R:-W+R)-b.y)/dy);if(w<best){best=Math.max(0,w);hit=null}
-    const set=(m,x,y,a,l)=>{m.visible=l>.001;m.position.x=x;m.position.z=-y;m.rotation.y=a;m.scale.x=l},gx=b.x+dx*best,gy=b.y+dy*best,g=this.c.S.aimGuide;set(this.aim[0],b.x+dx*R,b.y+dy*R,this.ang,Math.max(0,(g==='short'?Math.min(best,.35):best)-R*2));if(g==='short')return;this.gh.visible=true;this.gh.position.x=gx;this.gh.position.z=-gy;
+    this.look=best;if(mute)return;const set=(m,x,y,a,l)=>{m.visible=l>.001;m.position.x=x;m.position.z=-y;m.rotation.y=a;m.scale.x=l},gx=b.x+dx*best,gy=b.y+dy*best,g=this.c.S.aimGuide;set(this.aim[0],b.x+dx*R,b.y+dy*R,this.ang,Math.max(0,(g==='short'?Math.min(best,.35):best)-R*2));if(g==='short')return;this.gh.visible=true;this.gh.position.x=gx;this.gh.position.z=-gy;
     const ok=!hit||P.legal(p,this.s,hit.n)||this.s.brk;this.gh.material.color.set(ok?'#ffffff':'#ff7a5c');
     if(hit&&g!=='mid'){const nx=(hit.x-gx)/(2*R),ny=(hit.y-gy)/(2*R),c=dx*nx+dy*ny;set(this.aim[1],hit.x+nx*R,hit.y+ny*R,Math.atan2(ny,nx),.06+.24*c);const tx=dx-c*nx,ty=dy-c*ny,tl=Math.hypot(tx,ty);if(tl>.02)set(this.aim[2],gx+tx/tl*R,gy+ty/tl*R,Math.atan2(ty,tx),.2*tl)}}
   dot(){const i=this.q('.sp i'),j=this.q('.sb i');for(const e of[i,j]){e.style.left=50+this.sp[0]*80+'%';e.style.top=50-this.sp[1]*80+'%'}}
