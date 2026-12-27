@@ -52,6 +52,28 @@ def clean(cc,ok,ink):
     n,lc,st,_=cv2.connectedComponentsWithStats(ink.astype(np.uint8),connectivity=8); R=ok[cc]
     near=cv2.dilate(R.astype(np.uint8),E(9))>0; sm=st[:,4]<160; sm[0]=False; z=sm[lc]&near&ink
     cc[z]=mp[li][z]; return cc,ink&~z
+def tidy(cc,ok,ink,clip):
+    # とげ・かけら・細かい白抜けをなくして、場所の形をすっきりさせる
+    E=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)); cc=cc.copy(); lost=np.zeros(cc.shape,bool)
+    for l in np.where(ok)[0]:
+        yy=np.where((cc==l).any(1))[0]
+        if not len(yy): continue
+        sub=cc[yy[0]:yy[-1]+1]==l; xx=np.where(sub.any(0))[0]; sl=(slice(yy[0],yy[-1]+1),slice(xx[0],xx[-1]+1))
+        m=np.pad((cc[sl]==l).astype(np.uint8),4); o=cv2.morphologyEx(m,cv2.MORPH_OPEN,E)
+        n,lc,st,_=cv2.connectedComponentsWithStats(o,connectivity=4)
+        if n<2: continue
+        good=st[:,4]>=170; good[0]=False; good[1+st[1:,4].argmax()]=True
+        r=cv2.dilate(good[lc].astype(np.uint8),np.ones((5,5),np.uint8))&m
+        if r.sum()<.5*m.sum(): continue
+        lost[sl]|=((m>0)&(r==0))[4:-4,4:-4]
+    R=ok[cc]&~lost; W=~ok[cc]&~ink
+    n,lc,st,_=cv2.connectedComponentsWithStats(W.astype(np.uint8),connectivity=4); z=st[:,4]<260; z[0]=False; lost|=z[lc]
+    n,lc,st,_=cv2.connectedComponentsWithStats(ink.astype(np.uint8),connectivity=8); z=st[:,4]<60; z[0]=False; lost|=z[lc]
+    if lost.any():
+        cl=np.where(ok[cc],cc,np.where(ink,-1,0)); _,li=cv2.distanceTransformWithLabels(lost.astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+        mp=np.zeros(li.max()+1,np.int32); mp[li[~lost]]=cl[~lost]; v=mp[li]
+        cc[lost]=np.where(v>0,v,0)[lost]; ink=ink.copy(); ink[lost]=(v==-1)[lost]
+    return cc,ink
 def seg(a,K=16,minr=8.5,merge=13,painting=False):
     H,W=a.shape[:2]
     f=cv2.medianBlur(a,5); f=cv2.bilateralFilter(f,7,28,5)
@@ -114,6 +136,7 @@ def seg(a,K=16,minr=8.5,merge=13,painting=False):
         sd=ok[cc]; ds,li=cv2.distanceTransformWithLabels((~sd).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
         mp=np.zeros(li.max()+1,np.int32); mp[li[sd]]=cc[sd]; q=drop[cc]&(ds<40); cc=cc.copy(); cc[q]=mp[li][q]
     if not painting and ok.any(): cc,inkm=clean(cc,ok,inkm)
+    if ok.any(): cc,inkm=tidy(cc,ok,inkm,not painting)
     return dict(a=a,cc=cc,regs=regs,cen=cen,ink=inkm,white=lab3==0)
 def preview(r,size=300):
     a,cc=r['a'],r['cc']; g=cv2.morphologyEx(cc.astype(np.float32),cv2.MORPH_GRADIENT,np.ones((3,3),np.uint8))>0

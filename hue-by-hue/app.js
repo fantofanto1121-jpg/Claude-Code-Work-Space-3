@@ -24,27 +24,20 @@ document.addEventListener('visibilitychange',()=>{music();if(document.hidden)sav
 
 /* ---- 絵のデータ ---- */
 async function load(id){
-  const [d,img]=await Promise.all([fetch(`d/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),loadImg(`a/${id}.webp`)]);
-  const R=d.regs.map((g,i)=>({i,c:g[0],x:g[1],y:g[2],r:g[3],b:g.slice(4,8),p:new Path2D(g[8]),s:g[8],on:false}));
-  const L=mk(d.w,d.h),g=L.getContext('2d');const pat=g.createPattern(img,'no-repeat');
-  const o={id,w:d.w,h:d.h,pal:d.pal,R,L,g,pat,img,ink:d.ink?new Path2D(d.ink):null};borders(o);clear(o);return o}
-function clear(o){const g=o.g;g.clearRect(0,0,o.w,o.h);g.lineJoin='round';g.fillStyle=g.strokeStyle=o.pat;g.lineWidth=4.4;if(o.ink){g.fill(o.ink,'evenodd');g.stroke(o.ink)}for(const r of o.R)r.on=false}
+  const d=await fetch(`d/${id}.json?4`).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const R=d.regs.map((g,i)=>({i,c:g[0],x:g[1],y:g[2],r:g[3],b:g.slice(4,8),p:new Path2D(g[8]),t:g[9],on:false}));
+  const L=mk(d.w,d.h),g=L.getContext('2d'),o={id,w:d.w,h:d.h,pal:d.pal,R,L,g,ink:d.ink.map(([c,p])=>['#'+c,new Path2D(p)])};clear(o);o.B=blanks(o);return o}
+function clear(o){const g=o.g;g.globalCompositeOperation='source-over';g.clearRect(0,0,o.w,o.h);g.lineJoin='round';g.lineWidth=1.6;for(const [c,p] of o.ink){g.fillStyle=g.strokeStyle=c;g.fill(p,'evenodd');g.stroke(p)}for(const r of o.R)r.on=false;
+  // 色は黒い輪郭の下に入れる。はみ出しが輪郭にかからない
+  g.globalCompositeOperation='destination-over';g.lineWidth=4.4}
 // 塗る色は、下に並ぶ番号の色とまったく同じにする
 const paint=(o,r)=>{o.g.fillStyle=o.g.strokeStyle='#'+o.pal[r.c];o.g.fill(r.p,'evenodd');o.g.stroke(r.p)};
 // 塗る途中:タップした点から色が広がる
 const spread=(o,r,g,x,y,k)=>{const R=Math.max(...[[r.b[0],r.b[1]],[r.b[2],r.b[1]],[r.b[0],r.b[3]],[r.b[2],r.b[3]]].map(p=>Math.hypot(p[0]-x,p[1]-y)))+4;g.save();g.beginPath();g.arc(x,y,R*Math.max(0,k),0,TAU);g.clip();g.fillStyle=g.strokeStyle='#'+o.pal[r.c];g.lineWidth=4.4;g.lineJoin='round';g.fill(r.p,'evenodd');g.stroke(r.p);g.restore()};
-// 境目の線を、となりの場所ごとに分けておく。両方とも塗っていない境目だけに線を引く
-function borders(o){const c=mk(o.w,o.h),g=c.getContext('2d',{willReadFrequently:true}),INKN=o.R.length+1,put=(p,n)=>{g.fillStyle=`rgb(${n>>8},${n&255},255)`;g.fill(p,'evenodd')};
-  if(o.ink)put(o.ink,INKN);o.R.forEach((r,i)=>put(r.p,i+1));const D=g.getImageData(0,0,o.w,o.h).data;
-  const at=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=o.w||y>=o.h)return 0;const k=(y*o.w+x)*4;return D[k+3]==255&&D[k+2]==255?D[k]*256+D[k+1]:-1};
-  o.R.forEach((r,i)=>{const N=new Map,me=i+1;for(const q of r.s.split('M')){if(!q)continue;const v=q.match(/-?\d+/g).map(Number),P=[[v[0],v[1]]];for(let k=2;k+1<v.length;k+=2){const l=P[P.length-1];P.push([l[0]+v[k],l[1]+v[k+1]])}P.push(P[0]);
-      for(let k=1;k<P.length;k++){const [ax,ay]=P[k-1],[bx,by]=P[k],L=Math.hypot(bx-ax,by-ay);if(!L)continue;const m=Math.ceil(L/14),nx=(by-ay)/L,ny=(ax-bx)/L;
-        for(let j=0;j<m;j++){const x0=ax+(bx-ax)*j/m,y0=ay+(by-ay)*j/m,x1=ax+(bx-ax)*(j+1)/m,y1=ay+(by-ay)*(j+1)/m,mx=(x0+x1)/2,my=(y0+y1)/2;let n=0;
-          for(const d of[2,-2,3.5,-3.5]){const t=at(mx+nx*d,my+ny*d);if(t>0&&t!=me){n=t;break}}
-          if(n==INKN||n&&n<me)continue;let p=N.get(n);if(!p)N.set(n,p=new Path2D);p.moveTo(x0,y0);p.lineTo(x1,y1)}}}
-    r.nb=[...N];delete r.s})}
-const outline=o=>{const p=new Path2D;for(const r of o.R)if(!r.on)for(const [n,q] of r.nb)if(!n||!o.R[n-1].on)p.addPath(q);return p};
-const thumb=(o,S=300)=>{const c=mk(S,S),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);const z=S/Math.max(o.w,o.h);g.translate((S-o.w*z)/2,(S-o.h*z)/2);g.scale(z,z);g.drawImage(o.L,0,0);g.lineWidth=5;g.strokeStyle='#8b97a5';g.stroke(outline(o));return c.toDataURL('image/webp',.6)};
+// 塗る前の場所:線を引かず、となりどうしで違うごく薄い濃さの面で見せる
+const TINT=['#f7f8f9','#eff2f4','#e6ebee','#dce3e7','#d1dae0'];
+const blanks=o=>{const c=mk(o.w,o.h),g=c.getContext('2d');g.lineWidth=3;g.lineJoin='round';for(const r of o.R){g.fillStyle=g.strokeStyle=TINT[r.t];g.fill(r.p,'evenodd');g.stroke(r.p)}return c};
+const thumb=(o,S=300)=>{const c=mk(S,S),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);const z=S/Math.max(o.w,o.h);g.translate((S-o.w*z)/2,(S-o.h*z)/2);g.scale(z,z);g.drawImage(o.B,0,0);g.drawImage(o.L,0,0);return c.toDataURL('image/webp',.6)};
 
 /* ---- 画面の切りかえ ---- */
 let cur='',back='home',galY=0;
@@ -62,14 +55,14 @@ let H=null,hraf=0,hrun=false,hwait=0;const HERO=['b2','c764','b85','c312','b196'
 function hsize(){if(!H)return;const s=$('sheet').getBoundingClientRect(),z=Math.min((s.width-14)/H.w,(s.height-18)/H.h),c=$('hc'),d=Math.min(2.5,devicePixelRatio||1);c.style.width=H.w*z+'px';c.style.height=H.h*z+'px';c.width=H.w*z*d;c.height=H.h*z*d;H.z=z*d}
 async function hnext(){const id=HERO[hk++%HERO.length];try{H=await load(id)}catch{H=null;return}
   // 近い色ごとに、左から右へ塗り進める
-  H.q=[...H.R].sort((a,b)=>a.c-b.c||a.x-b.x);H.t0=0;H.k=0;H.a=[];H.line=outline(H);H.gap=cl(9000/H.q.length,28,260);hsize()}
+  H.q=[...H.R].sort((a,b)=>a.c-b.c||a.x-b.x);H.t0=0;H.k=0;H.a=[];H.gap=cl(9000/H.q.length,28,260);hsize()}
 function hframe(t){hraf=0;if(!hrun||!H)return;if(!H.t0)H.t0=t+500;const e=t-H.t0;
-  if(still){H.q.slice(0,H.q.length*.6|0).forEach(r=>{if(!r.on){r.on=true;paint(H,r)}});H.line=outline(H)}
-  else while(H.k<H.q.length&&e>H.k*H.gap){const r=H.q[H.k++];H.a.push([r,t]);r.on=true;H.line=null}
+  if(still){H.q.slice(0,H.q.length*.6|0).forEach(r=>{if(!r.on){r.on=true;paint(H,r)}});}
+  else while(H.k<H.q.length&&e>H.k*H.gap){const r=H.q[H.k++];H.a.push([r,t]);r.on=true;}
   H.a=H.a.filter(([r,s])=>{if(t-s>=420){paint(H,r);return false}return true});
-  const c=$('hc'),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.setTransform(H.z,0,0,H.z,0,0);g.drawImage(H.L,0,0);
+  const c=$('hc'),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.setTransform(H.z,0,0,H.z,0,0);g.drawImage(H.B,0,0);
   for(const [r,s] of H.a)spread(H,r,g,r.x,r.y,1-(1-(t-s)/420)**2);
-  if(H.line==null)H.line=outline(H);g.lineWidth=Math.max(2,1.1/H.z);g.strokeStyle='#7c8a9b';g.lineCap='round';g.stroke(H.line);
+  g.drawImage(H.L,0,0);
   for(const r of H.R)if(!r.on&&r.r*H.z>11)num(g,r,H.z,Math.min(r.r*H.z*.8,30),'#5b6b80');
   if(H.k>=H.q.length&&!H.a.length){hwait=setTimeout(async()=>{await hnext();if(hrun&&!hraf)hraf=requestAnimationFrame(hframe)},3200);return}
   if(!still)hraf=requestAnimationFrame(hframe)}
@@ -95,7 +88,7 @@ function gallery(c,top){if(c!=cat||top)galY=0;cat=c;$('gt').textContent=c=='自�
   let l=c=='すべて'?MIX:c=='自分の作品'?PICS.map(p=>[p,prog(p.id)]).filter(x=>x[1]).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).map(x=>x[0]):PICS.filter(p=>p.cat==c);
   seen.disconnect();const g=$('grid');g.textContent='';$('none').hidden=l.length>0;
   for(const p of l){const s=prog(p.id),b=document.createElement('button');b.className='pic'+(s?.done?' done':s?' mid':'');
-    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?3`;
+    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?4`;
     if(s&&!s.done){const t=db.get('t:'+p.id);if(t)src=t;else b.className='pic';im.innerHTML=`<span class="pr"><i style="width:${s.f.length/p.n*100}%"></i></span>`}
     if(s?.done)im.innerHTML='<span class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     im.dataset.s=src;b.children[1].textContent=p.name;b.children[2].textContent=(p.by?p.by+' / ':'')+`${lvl(p.n)} ${p.c}色`;
@@ -123,7 +116,7 @@ async function open(p,fresh){if(busy)return;busy=true;let o;try{o=await load(p.i
   const s=prog(p.id)||{f:[]};G=o;G.pic=p;G.f=s.f.filter(i=>o.R[i]);G.done=!!s.done;if(G.done)o.R.forEach(r=>{if(!G.f.includes(r.i))G.f.push(r.i)});G.an=[];G.left=o.pal.map(()=>0);G.tot=o.pal.map(()=>0);replay=null;
   for(const i of G.f){o.R[i].on=true;paint(o,o.R[i])}
   for(const r of o.R){G.tot[r.c]++;if(!r.on)G.left[r.c]++}
-  G.line=outline(o);G.col=G.left.findIndex(n=>n);db.set('last',p.id);
+  G.col=G.left.findIndex(n=>n);db.set('last',p.id);
   $('nm').textContent=p.name;$('win').hidden=!G.done;$('pal').hidden=$('fl').hidden=G.done;if(G.done)$('wt').textContent=p.name;show('game');swatches();sel(G.col,true);meter();layout();
   if(!G.f.length&&!db.get('tip')){db.set('tip',1);toast('番号の色で、斜線の場所をタップ',3200)}}
 const meter=()=>$('mt').style.width=G.f.length/G.R.length*100+'%';
@@ -142,7 +135,7 @@ function hit(px,py){const X=(px-V.x)/V.s,Y=(py-V.y)/V.s;const inb=(r,m)=>X>=r.b[
   return[h,X,Y]}
 function tap(px,py){if(!G||G.done)return;x.setTransform(1,0,0,1,0,0);const [r,X,Y]=hit(px,py);if(!r||r.on)return;
   if(r.c!=G.col){snd('no');return}
-  r.on=true;G.f.push(r.i);G.hl=null;G.left[r.c]--;G.line=outline(G);G.an.push({r,x:cl(X,r.b[0],r.b[2]),y:cl(Y,r.b[1],r.b[3]),t:performance.now()});meter();swp(r.c);snd('fill');buzz(12);
+  r.on=true;G.f.push(r.i);G.hl=null;G.left[r.c]--;G.an.push({r,x:cl(X,r.b[0],r.b[2]),y:cl(Y,r.b[1],r.b[3]),t:performance.now()});meter();swp(r.c);snd('fill');buzz(12);
   if(!G.left[r.c]){G.sw[r.c].classList.add('end');if(G.left.some(n=>n)){snd('color');if(opt.next){let n=r.c;do n=(n+1)%G.pal.length;while(!G.left[n]);setTimeout(()=>G&&!G.done&&!G.left[G.col]&&sel(n),260)}}}
   if(G.f.length==G.R.length)finish();else save();need()}
 function pickAt(px,py){if(!G||G.done)return;x.setTransform(1,0,0,1,0,0);const [r]=hit(px,py);if(r&&!r.on&&r.c!=G.col){sel(r.c);snd('pick');buzz(20)}}
@@ -154,17 +147,17 @@ function frame(t){raf=0;if(!G||cur!='game')return;let more=false;
   x.save();x.beginPath();x.rect(0,0,G.w,G.h);x.clip();x.imageSmoothingQuality='high';
   if(replay){more=drawReplay(t)||more;x.restore();if(more)need();return}
   G.an=G.an.filter(a=>{if(still||t-a.t>=300){paint(G,a.r);return false}return true});
-  x.drawImage(G.L,0,0);
+  x.drawImage(G.B,0,0);
   const vis=r=>r.b[2]*V.s+V.x>0&&r.b[0]*V.s+V.x<VW&&r.b[3]*V.s+V.y>0&&r.b[1]*V.s+V.y<VH;
   if(!G.done&&opt.mark){const p=x.createPattern(hatch,'repeat');p.setTransform?.(new DOMMatrix().scale(D*.8/z));x.fillStyle=p;for(const r of G.R)if(!r.on&&r.c==G.col&&vis(r))x.fill(r.p,'evenodd')}
-  for(const a of G.an)spread(G,a.r,x,a.x,a.y,1-(1-(t-a.t)/300)**2);if(G.an.length)more=true;
-  if(!G.done){x.lineWidth=1.15*D/z;x.strokeStyle='#718093';x.lineCap=x.lineJoin='round';x.stroke(G.line);
+  for(const a of G.an)spread(G,a.r,x,a.x,a.y,1-(1-(t-a.t)/300)**2);if(G.an.length)more=true;x.drawImage(G.L,0,0);
+  if(!G.done){
     const K=[.8,1,1.3][opt.num],mn=7.5*K;for(const r of G.R){if(r.on)continue;const R=r.r*V.s,px=cl(R*1.05*K,0,22*K);if(px<mn||!vis(r))continue;num(x,r,z,px*D,r.c==G.col?INK:'#66768a')}
     if(G.hl&&!G.hl.on){const r=G.hl,k=(t-G.ht)/900;if(k<3){x.strokeStyle='#d9472b';x.lineWidth=3.5*D/z;x.beginPath();x.arc(r.x,r.y,Math.max(r.r,10/V.s)+(8+6*Math.sin(k*TAU))/V.s,0,TAU);x.stroke();more=true}else G.hl=null}}
   x.restore();if(more||G.an.length)need()}
 // 塗った順の再生
-function drawReplay(t){const o=G,q=replay;if(!q.t)q.t=t;const N=o.f.length,k=Math.min(N,Math.floor((t-q.t)/q.gap));while(q.k<k){const r=o.R[o.f[q.k++]];r.on=true;paint(o,r);q.line=null}
-  q.line??=outline(o);x.drawImage(o.L,0,0);x.lineWidth=1.15/V.s;x.strokeStyle='#718093';x.stroke(q.line);if(q.k>=N){replay=null;need()}return true}
+function drawReplay(t){const o=G,q=replay;if(!q.t)q.t=t;const N=o.f.length,k=Math.min(N,Math.floor((t-q.t)/q.gap));while(q.k<k){const r=o.R[o.f[q.k++]];r.on=true;paint(o,r);}
+  x.drawImage(o.B,0,0);x.drawImage(o.L,0,0);if(q.k>=N){replay=null;need()}return true}
 $('wPlay').onclick=()=>{if(replay)return;clear(G);replay={k:0,t:0,gap:cl(6000/G.f.length,16,160)};need()};
 $('wNext').onclick=()=>{const l=MIX,i=l.indexOf(G.pic);for(let k=1;k<l.length;k++){const p=l[(i+k)%l.length];if(!prog(p.id)?.done)return open(p)}gallery('自分の作品')};
 $('wSave').onclick=()=>{const p=G.pic,c=mk(G.w,G.h),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(G.L,0,0);c.toBlob(async b=>{const f=new File([b],p.name+'.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
