@@ -1,6 +1,7 @@
 @font-face{font-family:Head;src:url(font/head.woff2) format("woff2");font-display:block}
 @font-face{font-family:Body;src:url(font/body.woff2) format("woff2");font-display:swap}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.play,.play *{touch-action:none}
 :root{--bg:#f2ad22;--fg:#2b1a0e;--ink:#2b1a0e;--paper:#fff6e4;--red:#d8351f;--line:rgba(43,26,14,.16);--qs:1}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
 body{font-family:Body,"Hiragino Maru Gothic ProN",sans-serif;color:var(--fg);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .4s}

@@ -19,7 +19,7 @@ a('house',K+'city-suburban/building-type-a.glb');a('house2',K+'city-suburban/bui
 for c in 'sedan race taxi suv police'.split():a('c_'+c,K+'car/'+c+'.glb')
 a('carTop',K+'car/sedan-sports.glb',ry=0,p=89);a('bus',K+'city-roads/x.glb') if 0 else None
 for n in 'fence_simple fence_planks campfire_logs tree_default'.split():a(n,K+'nature/'+n+'.glb',ry=0 if 'fence' in n else -28)
-a('tram',M+'classic-streetcar-tram.glb');a('rocket',K+'space/rocket_finsA.glb',ry=-20,stack=[K+'space/rocket_fuelA.glb',K+'space/rocket_sidesA.glb',K+'space/rocket_topA.glb'])
+a('boat',M+'pirate-rowboat.glb',ry=90,p=30);a('tram',M+'classic-streetcar-tram.glb');a('rocket',K+'space/rocket_finsA.glb',ry=-20,stack=[K+'space/rocket_fuelA.glb',K+'space/rocket_sidesA.glb',K+'space/rocket_topA.glb'])
 for n,o in dict(egg=dict(make='egg',p=8),iron=dict(make='iron'),sun=dict(make='sun',ry=-12,p=0),moon=dict(make='moon',ry=-12,p=0),cloud=dict(make='cloud',ry=0,p=5),candle=dict(make='candle'),candleL=dict(make='candle',lit=1),match=dict(make='match',ry=0,p=0),matchL=dict(make='match',lit=1),flame=dict(make='flame',p=0),btnR=dict(make='button',col='#d8402e',p=38),btnRd=dict(make='button',col='#d8402e',down=1,p=38),btnB=dict(make='button',col='#2f6fb5',p=38)).items():L.append(dict(name=n,**o))
 L=[i for i in L if 'make' in i or os.path.exists('/home/claude'+i['url']) or print('no',i['name'],i['url'])]
 if __name__=='__main__':

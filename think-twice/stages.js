@@ -1,122 +1,120 @@
 'use strict';
 /* q:問題文 h:ヒント a:答え w:正解したときの説明 set:舞台 */
 const ST=[
-{q:'いちばん大きい動物はどれ？',h:'本物が目の前にいたら、と考えてみて。',a:'小さくかかれたゾウをタップ。',w:'大きいのは絵だけ。本物なら、ゾウがいちばん大きい。',set(S){
- [['chick',112,120,176],['elephant',300,72,58],['dog',84,322,120],['bee',250,276,140]].forEach(([n,x,y,w])=>S.img(n,x,y,w,{tap:b=>n==='elephant'?S.win(b):S.miss('大きいのは絵だけ',b)}))}},
-{q:'リンゴが5こある。\nあなたは3こ取った。\nあなたのリンゴは何こ？',h:'聞かれているのは「残り」かな？',a:'3こ。',w:'残りは2こ。でも、あなたが取ったのは3こだから、持っているのは3こ。',set(S){
- [70,125,180,235,290].forEach((x,i)=>S.img('apple',x,i%2?96:140,74));S.pad(3,{unit:'こ',miss:{2:'それは残ったほう'}})}},
-{q:'リンゴはぜんぶで何こ？',h:'見えているものが全部とはかぎらない。',a:'スイカを動かすと、うしろに1こ。ぜんぶで6こ。',w:'スイカのうしろに、1こかくれていた。',set(S){
- S.img('apple',214,128,54,{z:1});[[52,70],[110,160],[60,176],[310,64],[318,170]].forEach(p=>S.img('apple',p[0],p[1],64));
- S.img('watermelon',210,118,140,{drag:1});S.pad(6,{unit:'こ',miss:{5:'ほんとうに、それで全部？'}})}},
-{q:'赤いボタンを\nぜったいに押さないで',h:'問題文のとおりにするだけ。',a:'何もさわらずに、6秒くらい待つ。',w:'何もしないのが正解。待つのも立派な答え。',set(S){
- let t;const arm=()=>{clearTimeout(t);t=S.in(()=>S.win(b),6500)};
- const b=S.img('btnR',180,210,220,{tap:x=>{x.set('btnRd');S.miss('押さないでって言ったのに',x);S.in(()=>x.set('btnR'),500);arm()}});arm();S.in(()=>!S.over&&b.fx('wob'),2600)}},
-{q:'冷蔵庫に、ゾウを入れよう',h:'まずドアを開ける。入れたあとも、わすれずに。',a:'冷蔵庫をタップして開け、ゾウを入れて、もう一度タップして閉める。',w:'1. ドアを開ける　2. ゾウを入れる　3. ドアを閉める。かんたん。',set(S){fridge(S,{inn:null,out:'elephant',name:'ゾウ'})}},
-{q:'冷蔵庫に、キリンを入れよう',h:'さっき、中に何を入れた？',a:'冷蔵庫を開け、ゾウを出してから、キリンを入れて閉める。',w:'さっき入れたゾウを出すのが先。冷蔵庫はつながっている。',set(S){fridge(S,{inn:'elephant',out:'giraffe',name:'キリン',inName:'ゾウ'})}},
-{q:'動物みんなの集まりに、\n1匹だけ来ていない。だれ？',h:'ひとつ前の問題で、何をした？',a:'キリン。まだ冷蔵庫の中。',w:'キリンは、さっきあなたが冷蔵庫に入れた。',set(S){
- [['lion',180,76,96],['elephant',66,96,86],['monkey',292,96,76],['panda',110,186,80],['pig',250,186,80],['bunny',180,206,64]].forEach(a=>S.img(...a));
- S.choice(['ニワトリ','キリン','カメ','シマウマ'],1,298,['その子も来ていないけど…','','のんびり向かっている','しま模様を直している'])}},
-{q:'重いのは、どっち？',h:'有名な問題とは、少しちがう。数字をよく見て。',a:'2kgのまくら。',w:'「鉄もまくらも同じ重さ」という問題に見せかけて、まくらは2kg。',set(S){
- S.img('iron',96,190,118,{tap:b=>S.miss('数字をよく見て',b),lb:'鉄の玉 1kg'});S.img('pillow',262,186,150,{tap:b=>S.win(b),lb:'まくら 2kg'});
- S.btn('どっちも同じ',180,350,220,b=>S.miss('その問題、知ってるつもり？',b.c))}},
-{q:'パンはパンでも、\n食べられるパンはどれ？',h:'なぞなぞの答えを、先に言おうとしていない？',a:'ふつうの食パン。',w:'「食べられないパン」なら、フライパン。これは「食べられるパン」。',set(S){
- S.img('panF',98,112,160,{tap:b=>S.miss('それは食べられない',b)});S.img('panda',262,130,120,{tap:b=>S.miss('食べないで',b)});S.img('loaf',180,310,150,{tap:b=>S.win(b)})}},
-{q:'ウサギにニンジンを\n食べさせてあげて',h:'ウサギは柵をこえられない。では、ニンジンは？',a:'ニンジンのほうを、ウサギまで引っぱる。',w:'動かすのはウサギじゃなくて、ニンジン。',set(S){
- for(let i=0;i<3;i++)S.img('fence_simple',196,120+i*88,150,{flat:1,r:90});
- let said=0;const r=S.img('bunny',84,230,104,{drag:1,move:(x,y,b)=>{if(x>124){if(!said){said=1;S.say('柵があって通れない',b);S.in(()=>said=0,1900)}return[124,y]}}});
- const c=S.img('carrot',300,210,48,{drag:1,drop:b=>{if(S.near(b,r,80)){b.show(false);r.fx('hop');S.win(r,350)}}})}},
-
-{q:'夜にしてください',h:'明るいのは、だれのせい？',a:'太陽を画面の外まで引っぱる。',w:'太陽がしずめば、夜になる。',set(S){
- S.img('house',110,300,170);S.img('tree',268,290,100);const n=S.bg('linear-gradient(#16203f,#27345f)',0);
- S.img('sun',250,90,130,{drag:1,flat:1,lim:[-150,-200,510,600],drop:b=>{if(b.x<-12||b.x>372||b.y<-28||b.y>395||(b.y>270&&S.near(b,{x:110,y:300,w:1},50))){n.style.opacity=1;S.qEl.style.color='#fff6e4';const m=S.img('moon',260,90,84,{flat:1});m.size(.2);void m.el.offsetWidth;m.go(260,84,500).size(1);b.show(false);S.win(m,700)}else S.say('まだ明るい',b)}})}},
-{q:'かけっこで、2位の子を\n追いぬいた。いま何位？',h:'ぬいた相手が、いた場所を考えて。',a:'2位。',w:'2位の子がいた場所に入るだけ。1位はまだ前にいる。',set(S){
- S.add('<div style="height:8px;border-radius:8px;background:currentColor;opacity:.25"></div>',180,190,350,{z:0});
- S.img('bunny',304,120,72);S.img('dog',196,130,84);S.img('cat',76,130,82);S.pad(2,{unit:'位',miss:{1:'1位の子は、まだ前にいる'}})}},
-{q:'赤い文字をタップしよう',h:'読むのではなく、色を見る。',a:'赤い色で書かれた「みどり」。',w:'「あか」と書いてあっても、色は青。色を見るのが正解。',set(S){
- [['あか','#2b62b0',96,100],['みどり','#d8351f',264,100],['きいろ','#2c8a4e',96,290],['あお','#b98300',264,290]].forEach(([t,c,x,y])=>S.add(`<div class="card" style="height:140px;font-size:${t.length>2?40:48}px;color:${c}">${t}</div>`,x,y,150,{h:140,tap:b=>t==='みどり'?S.win(b):S.miss('文字の色は？',b)}))}},
-{q:'[[cat|ネコ]]をさがして',h:'部屋の中には、いないかもしれない。文字なら見えているのに。',a:'問題文の「ネコ」をタップ。',w:'「ネコ」は、ずっと問題文の中にいた。',set(S){
+{q:'リンゴはぜんぶで何こ？',h:'見えているものが全部とはかぎらない。さわれるものは、全部さわってみて。',a:'7こ。スイカのうしろに1こ、はこの中に1こ。',w:'見えていたのは5こ。スイカのうしろと、はこの中に1こずつ。',set(S){
+ S.img('apple',186,150,46,{z:1});[[42,70],[92,160],[44,176],[322,62],[262,186]].forEach(p=>S.img('apple',p[0],p[1],58));S.img('watermelon',186,116,126,{drag:1});
+ S.img('cardboardBoxClosed',312,150,78,{z:4,tap:b=>{if(b.k)return;b.k=1;se('open');b.set('cardboardBoxOpen');const o=S.img('apple',312,142,46);o.go(312,104,300)}});S.pad(7,{unit:'こ'})}},
+{q:'赤いボタンを\n10回押して',h:'「赤い」ボタンを押す。文は、とちゅうで変わることもある。',a:'青くなったら、赤にもどるまで待つ。9回めのあと文が変わったら、何も押さずに待つ。',w:'色も、問題文も、さいごまで見つづけた人の勝ち。',set(S){
+ let n=0,blue=0,t;const c=S.text('0 / 10',180,58,30);const stop=new Set([3,4,7]);const reset=()=>{n=0;clearTimeout(t);S.ask('赤いボタンを\n10回押して');c.textContent='0 / 10'};
+ S.img('btnR',180,220,220,{tap:b=>{if(blue){S.miss('それは青い',b);return reset()}if(n===9){S.miss('文が変わったのに',b);return reset()}n++;se('key',1+n*.05);c.textContent=n+' / 10';
+  if(n===9){S.in(()=>S.ask('やっぱり、\nもう押さないで'),90);t=S.in(()=>S.win(b),4800)}else if(stop.has(n)){S.in(()=>{blue=1;b.set('btnB')},70);S.in(()=>{blue=0;b.set('btnR')},1300+Math.random()*1300)}}})}},
+{q:'[[cat|ネコ]]をさがして',h:'部屋の中とは、だれも言っていない。',a:'問題文の「ネコ」をタップ。',w:'「ネコ」は、ずっと問題文の中にいた。',set(S){
  S.img('loungeSofa',122,220,200,{drag:1});S.img('pottedPlant',300,180,62,{drag:1});S.img('lampRoundTable',290,60,56,{drag:1});
  const bx=(x,y,w,a,t)=>S.img('cardboardBoxClosed',x,y,w,{tap:b=>{if(b.done)return;b.done=1;se('open');b.set('cardboardBoxOpen');const o=S.img(a,x,y-6,w*.52,{flat:1});o.go(x,y-w*.62,350);S.say(t,o)}});bx(90,350,112,'dog','イヌだった');bx(254,340,130,'fish','サカナだった');
  S.word('cat',()=>{const r=S.qEl.querySelector('[data-w]').getBoundingClientRect(),p=S.pt({clientX:r.left+r.width/2,clientY:r.top+r.height/2});S.win({x:p.x,y:p.y,w:90,h:60})})}},
-{q:'28日がある月は、\n1年に何回ある？',h:'「28日まで」とは書いていない。',a:'12回。',w:'28日はどの月にもある。だから12回。',set(S){
- S.add('<div class="card" style="height:176px;overflow:hidden;grid-template-rows:44px 1fr"><div style="background:var(--red);width:100%;height:100%"></div><div style="font:400 82px/1 Head">28</div></div>',180,116,176,{h:176});S.pad(12,{unit:'回',miss:{1:'ほかの月にも28日はある'}})}},
-{q:'大人の牛が、いつも\n飲んでいるのは？',h:'牛乳を飲むのは、だれ？',a:'水。',w:'牛乳は牛が「出す」もの。大人の牛は水を飲む。',set(S){
- S.img('cow',180,96,140);S.img('carton',100,290,76,{tap:b=>S.miss('それは牛が出すほう',b),lb:'牛乳'});S.img('glass',262,292,72,{tap:b=>S.win(b),lb:'水'})}},
-{q:'「8」をつくって',h:'同じ形を2つ、重ねると？',a:'「0」を、もうひとつの「0」のすぐ上に重ねる。',w:'0の上に0を重ねると、8になる。',set(S){
- const N=[];const f=b=>{for(const o of N)if(o!==b&&b.t==='0'&&o.t==='0'&&Math.abs(b.x-o.x)<34&&Math.abs(b.y-o.y)<100&&Math.abs(b.y-o.y)>14){const u=b.y<o.y?b:o,d=u===b?o:b;b.go(b===u?d.x:u.x,b===u?d.y-61:u.y+61,160);S.win({x:d.x,y:d.y-30,w:80,h:150},220);return}};
- [['3',70,90],['0',250,110],['5',110,290],['0',290,300],['1',190,200]].forEach(([t,x,y])=>{const b=S.add(`<div style="font:400 86px/76px Head;text-align:center;height:76px">${t}</div>`,x,y,66,{h:76,drag:1,drop:f});b.t=t;N.push(b)})}},
-{q:'雪だるまをとかそう',h:'空があやしい。',a:'雲をどかして、太陽を出す。',w:'雲がどけば、太陽が顔を出す。',set(S){
- S.img('sun',270,84,112,{flat:1});const m=S.img('snowman',130,270,150,{tap:b=>S.say('つめたい！',b)});
- S.img('cloud',262,92,176,{drag:1,flat:1,lim:[-120,-120,480,440],drop:b=>{if(Math.hypot(b.x-270,b.y-84)>100){S.over=true;m.el.style.cssText+=';transition:transform 1.3s ease-in,opacity 1.3s;transform-origin:50% 100%';m.el.style.transform='translate(-50%,-50%) scale(1.25,.12)';m.el.style.opacity=.55;se('rub',.7);S.in(()=>{S.over=false;S.win({x:130,y:350,w:130,h:70})},1300)}else S.say('まだ、かくれている',b)}})}},
-{q:'まっくらな部屋に、マッチが1本。\n最初に火をつけるのはどれ？',h:'火をつけるために、まず必要なことは？',a:'マッチ。',w:'マッチに火をつけないと、ほかの何にもつけられない。',set(S){
- S.bg('#1c2b2c',.72);S.img('candle',84,120,44,{tap:b=>S.miss('その火はどこから？',b),lb:'ロウソク'});S.img('lampRoundTable',268,112,74,{tap:b=>S.miss('その火はどこから？',b),lb:'ランプ'});S.img('campfire_logs',96,310,140,{tap:b=>S.miss('その火はどこから？',b),lb:'まき'});
- const m=S.img('match',268,306,14,{tap:b=>{b.set('matchL');S.win(b,250)},lb:'マッチ'})}},
-{q:'これを計算すると？',h:'かけ算が先。',a:'5。',w:'1×0だけが0になる。1+1+1+1+0+1で5。',set(S){
- S.add('<div class="card" style="height:130px;font:400 31px Head">1+1+1+1+1×0+1</div>',180,130,326,{h:130});S.pad(5,{miss:{0:'0になるのは一か所だけ',1:'0になるのは一か所だけ',6:'かけ算をわすれている'}})}},
-
-{q:'2つのボタンを\n同時に押して',h:'指が1本でも、押せるようにできる。',a:'2本の指で押す。または、片方をもう片方に重ねて押す。',w:'2本の指で押しても、重ねて押しても正解。',set(S){
+{q:'冷蔵庫に、キリンを入れよう',h:'まず開けてみる。中は、空とはかぎらない。',a:'冷蔵庫を開け、ゾウを出してから、キリンを入れて閉める。',w:'先客のゾウには、出てもらった。キリンのことは、おぼえておこう。',set(S){fridge(S,{inn:'elephant',out:'giraffe',name:'キリン',inName:'ゾウ'})}},
+{q:'文字の色が赤でも青でもなく、\n文字の意味が「みどり」でもない\nカードをタップしよう',h:'条件は3つ。1まいずつ、消していく。',a:'緑色で書かれた「あか」。',w:'色が緑で、意味は「あか」。条件に合うのはこれだけ。',set(S){
+ const R='#d8351f',B='#2b62b0',G='#2c8a4e',Y='#b98300';[['きいろ',B],['みどり',Y],['あお',R],['みどり',G],['あか',G],['あか',R]].forEach(([t,c],i)=>S.add(`<div class="card" style="height:112px;font-size:${t.length>2?38:44}px;color:${c}">${t}</div>`,98+i%2*164,66+Math.floor(i/2)*128,150,{h:112,tap:b=>i===4?S.win(b):S.miss('条件に合わない',b)}))}},
+{q:'ケーキとリンゴで、1100円。\nケーキは、リンゴより1000円高い。\nリンゴはいくら？',h:'リンゴが100円だとすると、ケーキは1100円になってしまう。',a:'50円。',w:'リンゴ50円、ケーキ1050円。差がちょうど1000円になる。',set(S){S.img('cake',122,116,170);S.img('apple',282,140,84);S.pad(50,{unit:'円',miss:{100:'それだと差が1000円にならない'}})}},
+{q:'2つのボタンを\n同時に押して',h:'ボタンは、動かせる。',a:'2本の指で押す。または、片方をもう片方に重ねて押す。',w:'2本の指で押しても、重ねて押しても正解。',set(S){
  const dn=new Set();let a,c;const P=(b,v)=>{const nm=b===a?'btnR':'btnB';if(v){dn.add(b);if(dn.size===2){a.set('btnRd');S.win({x:(a.x+c.x)/2,y:(a.y+c.y)/2,w:160,h:120})}}else dn.delete(b)};
  const T=b=>Math.hypot(a.x-c.x,a.y-c.y)<62?S.win(b):S.miss('片方しか押せていない',b);
  a=S.img('btnR',96,210,132,{drag:1,press:P,tap:T});c=S.img('btnB',264,210,132,{drag:1,press:P,tap:T})}},
-{q:'この中で、いちばん\n遠くにあるものは？',h:'小さく見えるものが遠い、とはかぎらない。',a:'太陽。',w:'太陽まで、およそ1億5000万キロ。',set(S){
- S.bg('rgba(30,10,0,.17)').style.top='216px';const f=t=>b=>S.miss(t,b);
- S.img('sun',84,74,112,{flat:1,tap:b=>S.win(b)});S.img('cloud',252,84,120,{flat:1,tap:f('雲は数キロ先')});S.img('house2',300,206,46,{tap:f('歩いて行ける')});S.img('tree',206,214,26,{tap:f('小さくても、近い')});S.img('dog',110,320,110,{tap:f('目の前にいる')})}},
-{q:'あなたは、からっぽの電車の運転士。\n5人乗って、2人おりて、4人乗った。\nいま、電車に何人いる？',h:'お客さんだけを数えていない？',a:'8人。お客さん7人と、運転士のあなた。',w:'お客さんは7人。運転しているあなたを入れて8人。',set(S){
- S.img('tram',180,122,146);S.pad(8,{unit:'人',miss:{7:'だれか、わすれていない？'}})}},
-{q:'サルに[[b|バナナ]]を\n5本あげて',h:'4本しかない。もう1本は、文字の中に。',a:'4本のバナナと、問題文の「バナナ」をサルにわたす。',w:'5本めは、問題文の「バナナ」。',set(S){
+{q:'「8」をつくって',h:'1つで8になる数字はない。',a:'「0」を、もうひとつの「0」のすぐ上に重ねる。',w:'0の上に0を重ねると、8になる。',set(S){
+ const N=[];const f=b=>{for(const o of N)if(o!==b&&b.t==='0'&&o.t==='0'&&Math.abs(b.x-o.x)<34&&Math.abs(b.y-o.y)<100&&Math.abs(b.y-o.y)>14){const u=b.y<o.y?b:o,d=u===b?o:b;b.go(b===u?d.x:u.x,b===u?d.y-61:u.y+61,160);S.win({x:d.x,y:d.y-30,w:80,h:150},220);return}};
+ [['3',70,90],['0',250,110],['5',110,290],['0',290,300],['1',190,200]].forEach(([t,x,y])=>{const b=S.add(`<div style="font:400 86px/76px Head;text-align:center;height:76px">${t}</div>`,x,y,66,{h:76,drag:1,drop:f});b.t=t;N.push(b)})}},
+{q:'だれがいるか、\nしっかりおぼえて',h:'「おぼえた」を押すと、ならび順が変わって、1匹ふえる。',a:'あとから1匹だけ加わる。「やりなおす」で、もう一度おぼえなおせる。',w:'9匹の中から、よく見やぶった。',set(S){
+ const sh=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};const P=sh('fox tiger penguin pig deer monkey dog panda koala bunny cow lion'.split(' ')).slice(0,9),nw=P[8],p=i=>[66+i%3*114,62+Math.floor(i/3)*112];let O=P.slice(0,8).map((n,i)=>S.img(n,...p(i),78));
+ const b=S.btn('おぼえた',180,390,200,()=>{b.remove();const c=S.add('<div style="height:430px;border-radius:24px;background:#7c2a1c;box-shadow:inset 0 0 0 8px rgba(255,255,255,.12)"></div>',180,-300,350,{h:430,z:50});c.go(180,205,400);
+  S.in(()=>{O.forEach(o=>o.el.remove());sh(P.slice()).forEach((n,i)=>S.img(n,...p(i),78,{tap:x=>{if(n===nw)S.win(x);else S.miss('さっきもいた',x)}}).nw=n===nw);S.ask('さっき、いなかったのは\nだれ？');c.go(180,-400,500);S.in(()=>c.el.remove(),550)},900)},52)}},
+{q:'みんなを、向こう岸へ運ぼう。\n舟にのせられるのは1つ。\n目をはなすと、キツネはウサギを、\nウサギはニンジンを食べてしまう。',h:'一度運んだものを、つれて帰ってもいい。',a:'ウサギを運ぶ→もどる→キツネを運ぶ→ウサギをつれて帰る→ニンジンを運ぶ→もどる→ウサギを運ぶ。',w:'つれて帰る、という一手に気づけるかどうか。',set(S){
+ S.add('<div style="height:176px;background:#4f8fb8"></div>',180,190,1600,{h:176,z:0});let side=0,on=null,mv=0;const Y=[322,64],BY=[238,136];const boat=S.img('boat',180,238,124,{flat:1,z:2}),dog=S.img('dog',154,224,50,{flat:1,z:3});const I=[];
+ const put=(b,m=250)=>{b.el.style.zIndex=4;if(on===b)b.go(206,BY[side]-12,m);else b.go(b.X,Y[b.s],m)};
+ const tap=b=>{if(mv)return;if(on===b){on=null;b.s=side;put(b);se('drop');if(I.every(x=>x.s===1&&x!==on))S.win({x:180,y:64,w:160,h:80},300)}else if(b.s!==side)S.say('舟が向こう側にある',b);else if(on)S.say('舟はもういっぱい',boat);else{on=b;put(b);se('pick')}};
+ [['fox',76,66],['bunny',180,58],['carrot',284,28]].forEach(([n,x,w])=>{const b=S.img(n,x,322,w,{tap});b.X=x;b.s=0;I.push(b)});
+ const reset=()=>{side=0;on=null;boat.go(180,238,300);dog.go(154,224,300);I.forEach(b=>{b.s=0;b.show(true);put(b,300)});mv=0};
+ S.btn('舟を出す',180,394,190,()=>{if(mv)return;mv=1;const from=side;side=1-side;if(on)on.s=side;boat.go(180,BY[side],600);dog.go(154,BY[side]-14,600);if(on)on.go(206,BY[side]-12,600);const[f,r,c]=I,at=b=>b!==on&&b.s===from;
+  S.in(()=>{const e=at(f)&&at(r)?r:at(r)&&at(c)?c:null;if(e){e.show(false);S.miss(e===r?'ウサギが食べられた':'ニンジンが食べられた',{x:e.X,y:Y[from],w:60,h:60});S.in(reset,1300)}else mv=0},640)},52)}},
+{q:'3枚のカードをならべて、\nいちばん大きい数をつくろう',h:'カードは入れかえるだけじゃない。タップしてみて。',a:'6をタップして9にし、「952」とならべる。',w:'6をひっくり返すと9。だから952。',set(S){
+ const X=[72,180,288],C=[];const pos=(b,i,m)=>{b.i=i;b.go(X[i],150,m)};
+ ['2','6','5'].forEach((t,i)=>{const b=S.add(`<div class="card" style="height:136px;font:400 84px/1 Head">${t}</div>`,X[i],150,98,{h:136,drag:1,tap:b=>{b.f=!b.f;b.el.classList.add('go');b.el.style.setProperty('--t','.25s');b.rot(b.f?180:0);se('tap');S.in(()=>b.el.classList.remove('go'),280)},drop:b=>{let j=X.reduce((m,x,k)=>Math.abs(x-b.x)<Math.abs(X[m]-b.x)?k:m,0);const o=C.find(c=>c!==b&&c.i===j);if(o)pos(o,b.i,220);pos(b,j,180)}});b.t=t;b.i=i;C.push(b)});
+ S.btn('これで決定',180,320,220,b=>{const v=[...C].sort((a,c)=>a.i-c.i).map(c=>c.f&&c.t==='6'?'9':c.t).join('');v==='952'?S.win({x:180,y:150,w:300,h:140}):S.miss(v==='652'?v+'より大きくできる':v+'より大きくできる',b.c)},60)}},
+{q:'丸いケーキを、同じ大きさの\n8つに切り分けたい。\n包丁は最低で何回？',h:'上から切るだけが、切り方じゃない。',a:'3回。十字に2回、横から1回。',w:'上から十字に2回、横からまっぷたつに1回。これで8つ。',set(S){
+ S.img('cake',180,116,200);S.pad(3,{unit:'回',miss:{4:'もっと少なくできる'}})}},
+{q:'このドアを開けて',h:'押しても引いても開かないドアは、日本によくある。',a:'ドアを横に引っぱる。',w:'引き戸だった。取っ手にだまされてはいけない。',set(S){
+ S.add('<div style="height:324px;background:#1b2338;border-radius:3px"></div>',180,199,146,{h:324,z:1});S.img('cat',180,300,104,{z:2,flat:1});S.img('doorframe',180,200,166,{z:3,flat:1});let k=0;
+ S.img('door',180,200,166,{flat:1,drag:1,z:4,tap:b=>S.say(['カギはかかっていない','押してもだめ','引いてもだめ'][k++%3],{x:180,y:200,h:120}),move:x=>[Math.max(20,Math.min(340,x)),200],drop:b=>{if(Math.abs(b.x-180)>70){b.go(b.x<180?20:340,200,250);S.win({x:180,y:300,w:110,h:110},250)}else b.go(180,200,200)}})}},
+{q:'37匹で、かけっこの勝ちぬき戦。\n1対1で、負けたらおしまい。\n優勝が決まるまで、何試合？',h:'試合の数より、負ける子の数を数えてみて。',a:'36試合。',w:'1試合で1匹が負ける。優勝の1匹をのぞく36匹が負けるまで、36試合。',set(S){[['fox',66,130],['bunny',142,92],['dog',218,130],['tiger',294,92]].forEach(a=>S.img(...a,82));S.pad(36,{unit:'試合'})}},
+{q:'10本のロウソクに火をつけた。\n3本だけ吹き消して、朝まで待った。\n残っているロウソクは何本？',h:'火がついたままのロウソクは、朝までにどうなる？',a:'3本。',w:'火がついた7本は、燃えつきてなくなる。消した3本だけが残る。',set(S){
+ for(let i=0;i<10;i++){const off=[2,5,6].includes(i),x=42+i%5*69,y=i<5?66:172;S.img(off?'candle':'candleL',x,y+(off?9:0),off?21:18.6)}S.pad(3,{unit:'本',miss:{7:'朝まで燃えつづけたら？',10:'朝まで燃えつづけたら？',0:'消したロウソクは？'}})}},
+{q:'光る順番を\nおぼえて',h:'さいごの1匹から、さかのぼる。声に出しておぼえるのがコツ。',a:'はねた順番の、逆の順にタップする。まちがえると、新しい順番でもう一度。',w:'逆からでも思い出せるなら、本物。',set(S){
+ let q=[],k=0,go=0;const A=['pig','penguin','fox','koala','chick','cow'].map((n,i)=>S.img(n,66+i%3*114,120+Math.floor(i/3)*150,88,{tap:b=>{if(!go)return;b.fx('hop');if(b===q[q.length-1-k]){se('key',1+k*.1);if(++k===q.length)S.win(b,250)}else{go=0;S.miss('ちがう順番',b);S.in(run,1500)}}}));
+ const run=()=>{go=0;k=0;q=[];S.ask('光る順番を\nおぼえて');while(q.length<5){const b=A[Math.floor(Math.random()*6)];if(b!==q[q.length-1])q.push(b)}q.forEach((b,i)=>S.in(()=>{se('key',1+i*.08);b.el.animate([{filter:'brightness(1)',translate:'0 0'},{filter:'brightness(1.5)',translate:'0 -20px'},{filter:'brightness(1)',translate:'0 0'}],480)},700+i*640));S.in(()=>{go=1;S.ask('では、逆の順番で\nタップして')},900+q.length*640)};run()}},
+{q:'「？」に入る数は？',h:'さいごの行の絵は、上の行とまったく同じ？ かけ算の順番にも注意。',a:'22。リンゴ10、バナナ4、イチゴ2、半分のリンゴは5。',w:'半分のリンゴは5。2+5×4で、22。',set(S){
+ const i=(n,h=34)=>`<img src="img/${n}.webp" alt="" style="height:${h}px;vertical-align:middle;margin:0 5px">`,a=i('apple'),b=i('banana',28),s=i('strawberry'),r=t=>`<div style="height:51px;display:flex;align-items:center;justify-content:center">${t}</div>`;
+ S.add(`<div class="card" style="height:222px;font:400 25px Head"><div>${r(a+'+'+a+'+'+a+' = 30')}${r(a+'+'+b+'+'+b+' = 18')}${r(b+'−'+s+' = 2')}${r(s+'+'+i('appleHalf')+'×'+b+' = ？')}</div></div>`,180,112,300,{h:222});S.pad(22,{y:244,miss:{42:'さいごの行の絵を、よく見て',28:'かけ算が先',48:'さいごの行の絵を、よく見て'}})}},
+{q:'まっくらで見えない。\n明かりをつけて',h:'画面をなぞると、まわりが見える。物は、引っぱって動かせる。',a:'右下の箱をどかすと、うしろにランプがある。それをタップ。',w:'ランプが見つかって、ひと安心。',set(S){
+ const L=S.img('lampRoundTable',288,342,46,{tap:b=>{d.style.transition='opacity .5s';d.style.opacity=0;se('open');S.win(b,500)}});
+ S.img('loungeSofa',110,300,170,{drag:1,tap:b=>S.say('ソファだった',b)});S.img('pottedPlant',70,110,54,{drag:1,tap:b=>S.say('植木ばちだった',b)});S.img('candle',300,120,26,{tap:b=>S.say('火がない',b)});S.img('cardboardBoxClosed',288,338,104,{drag:1,tap:b=>S.say('はこだった',b)});S.img('cardboardBoxClosed',190,150,92,{drag:1,tap:b=>S.say('はこだった',b)});S.img('koala',196,376,58,{tap:b=>S.say('ねむい…',b)});
+ const d=document.createElement('div');d.className='bgfx';d.style.zIndex=30;S.el.append(d);const lit=(x,y)=>{const r=d.getBoundingClientRect(),s=S.el.getBoundingClientRect();const X=(s.left-r.left)/S.k+x,Y=(s.top-r.top)/S.k+y;d.style.background=`radial-gradient(circle at ${X}px ${Y}px,rgba(12,10,20,.05) 0,rgba(12,10,20,.45) 24px,#0f0d18 54px)`};lit(180,30);
+ const f=e=>{const p=S.pt(e);lit(p.x,p.y)};S.area.addEventListener('pointermove',f);S.area.addEventListener('pointerdown',f);}},
+{q:'いま、冷蔵庫の中に\nいるのは、だれ？',h:'第4問で、あなたは何をした？',a:'キリン。第4問で入れたまま。',w:'第4問で入れたきり、だれも出していない。',set(S){S.img('fridgeC',180,120,132,{tap:b=>S.miss('開けて見るのは、なし',b)});S.choice(['ゾウ','キリン','ペンギン','だれもいない'],1,300,['もう出ていった','','まだ入っていない','ほんとうに？'])}},
+{q:'深さ10メートルの井戸の底に、イモムシ。\n昼に3メートル登り、夜に2メートルすべる。\n外に出られるのは、何日め？',h:'さいごの日だけは、すべり落ちない。',a:'8日め。',w:'7日で7メートル。8日めの昼に3メートル登って、外に出る。',set(S){
+ S.add('<div style="height:214px;background:rgba(20,10,0,.32);border-left:16px solid #a58a78;border-right:16px solid #a58a78"></div>',180,116,150,{h:214});S.img('caterpillar',180,178,76);S.pad(8,{unit:'日め',miss:{10:'さいごの日は、どうなる？'}})}},
+{q:'サルに[[b|バナナ]]を\n5本あげて',h:'もう1本も、画面の中に見えている。',a:'4本のバナナと、問題文の「バナナ」をサルにわたす。',w:'5本めは、問題文の「バナナ」。',set(S){
  let n=0;const m=S.img('monkey',180,120,140,{});const c=S.text('0 / 5',180,226,26);
  const eat=b=>{if(!S.near(b,m,110))return false;b.show&&b.show(false);n++;c.textContent=n+' / 5';se('key',1+n*.12);m.fx('hop');if(n===5)S.win(m,300);else if(n===4)S.say('もう1本たべたい',m);return true};
  [[56,320],[138,350],[222,350],[304,320]].forEach(p=>S.img('banana',p[0],p[1],82,{drag:1,drop:eat}));
  let used=0;S.word('b',(e,w)=>{if(used)return;e.preventDefault();used=1;const p=S.pt(e);w.style.opacity=.25;se('pick');const g=S.add('<div style="font-size:26px;color:var(--fg);text-align:center">バナナ</div>',p.x,p.y,110,{h:36,z:60});
   const mv=ev=>{if(ev.pointerId===e.pointerId){const q=S.pt(ev);g.at(q.x,q.y)}},up=ev=>{if(ev.pointerId!==e.pointerId)return;off();if(!S.dead&&!eat(g)){g.show(false);w.style.opacity='';used=0}};
   const off=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);S.T.push(off)})}},
-{q:'ペンギンが暑がっている。\nすずしくしてあげて',h:'冷蔵庫がある。でも、中にはだれかいたような。',a:'冷蔵庫を開け、キリンを出してから、ペンギンを入れて閉める。',w:'キリン、まだ入っていた。',set(S){fridge(S,{inn:'giraffe',out:'penguin',name:'ペンギン',inName:'キリン',ice:1})}},
-{q:'3枚のカードをならべて、\nいちばん大きい数をつくろう',h:'カードは入れかえるだけじゃない。タップしてみて。',a:'6をタップして9にし、「952」とならべる。',w:'6をひっくり返すと9。だから952。',set(S){
- const X=[72,180,288],C=[];const pos=(b,i,m)=>{b.i=i;b.go(X[i],150,m)};
- ['2','6','5'].forEach((t,i)=>{const b=S.add(`<div class="card" style="height:136px;font:400 84px/1 Head">${t}</div>`,X[i],150,98,{h:136,drag:1,tap:b=>{b.f=!b.f;b.el.classList.add('go');b.el.style.setProperty('--t','.25s');b.rot(b.f?180:0);se('tap');S.in(()=>b.el.classList.remove('go'),280)},drop:b=>{let j=X.reduce((m,x,k)=>Math.abs(x-b.x)<Math.abs(X[m]-b.x)?k:m,0);const o=C.find(c=>c!==b&&c.i===j);if(o)pos(o,b.i,220);pos(b,j,180)}});b.t=t;b.i=i;C.push(b)});
- S.btn('これで決定',180,320,220,b=>{const v=[...C].sort((a,c)=>a.i-c.i).map(c=>c.f&&c.t==='6'?'9':c.t).join('');v==='952'?S.win({x:180,y:150,w:300,h:140}):S.miss(v==='652'?'まだ大きくできる':v+'より大きくできる',b.c)},60)}},
-{q:'10本のロウソクに火をつけた。\n3本だけ吹き消して、朝まで待った。\n残っているロウソクは何本？',h:'火がついたままのロウソクは、朝までにどうなる？',a:'3本。',w:'火がついた7本は、燃えつきてなくなる。消した3本だけが残る。',set(S){
- for(let i=0;i<10;i++){const off=[2,5,6].includes(i),x=42+i%5*69,y=i<5?66:172;S.img(off?'candle':'candleL',x,y+(off?9:0),off?21:18.6)}S.pad(3,{unit:'本',miss:{7:'朝まで燃えつづけたら？',10:'朝まで燃えつづけたら？',0:'消したロウソクは？'}})}},
-{q:'このドアを開けて',h:'押しても引いても開かないドアは、日本によくある。',a:'ドアを横に引っぱる。',w:'引き戸だった。取っ手にだまされてはいけない。',set(S){
- S.add('<div style="height:324px;background:#1b2338;border-radius:3px"></div>',180,199,146,{h:324,z:1});S.img('cat',180,300,104,{z:2,flat:1});S.img('doorframe',180,200,166,{z:3,flat:1});let k=0;
- S.img('door',180,200,166,{flat:1,drag:1,z:4,tap:b=>S.say(['カギはかかっていない','押してもだめ','引いてもだめ'][k++%3],{x:180,y:200,h:120}),move:x=>[Math.max(20,Math.min(340,x)),200],drop:b=>{if(Math.abs(b.x-180)>70){b.go(b.x<180?20:340,200,250);S.win({x:180,y:300,w:110,h:110},250)}else b.go(180,200,200)}})}},
-{q:'通りすぎるブタを、\nぜんぶ数えて',h:'ブタだけ見ていると、足をすくわれる。もう一度見て、ほかの子も数えておこう。',a:'ヒヨコは4わ。',w:'数えていないものを聞かれるのが、いちばん困る。',set(S){
- let P=[];const run=()=>{S.ask('通りすぎるブタを、\nぜんぶ数えて');P.forEach(e=>e.remove());P=[];const L='pig chick dog pig pig cow chick pig chick bunny pig chick dog pig'.split(' ');
-  L.forEach((n,i)=>S.in(()=>{const b=S.img(n,-60,200+(i%3-1)*46,n==='chick'?64:86);b.el.style.zIndex=10+i%3;const a=b.el.animate([{left:'-60px'},{left:'430px'}],{duration:2700,easing:'linear'});$('img',b.el).animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:330,iterations:9});b.el.style.left='500px';S.in(()=>b.el.remove(),2750)},300+i*560));
-  S.in(()=>{S.ask('では、ヒヨコは\n何わいた？');const t=S.btn('もう一度見る',180,140,210,()=>run());P=[S.pad(4,{unit:'わ',miss:{6:'それはブタの数'}}),t]},300+14*560+2500)};
+{q:'3つの箱の名札は、ぜんぶまちがい。\n1つの箱から、くだものを1こだけ見て、\n3つとも中身を当てたい。どの箱から？',h:'「リンゴとバナナ」の箱の本当の中身は、2種類にしぼれる。',a:'「リンゴとバナナ」の箱。',w:'この箱は名札がうそだから、中身は1種類だけ。1こ見れば、のこりも全部決まる。',set(S){
+ [['リンゴ',90,110],['バナナ',270,110],['リンゴとバナナ',180,310]].forEach(([t,x,y],i)=>S.img('cardboardBoxClosed',x,y,132,{lb:t,tap:b=>i===2?S.win(b):S.miss('それだと決まらないことがある',b)}))}},
+{q:'車がとまっている場所の番号は？',h:'運転する人の向きから見てみよう。',a:'87。番号は、さかさまに書かれている。',w:'さかさまに見ると、86・87・88・89・90・91とならんでいる。',set(S){
+ S.add('<div style="height:196px;border-radius:14px;background:#2b2f38"></div>',180,112,352,{h:196,z:0});['16','06','68','88','','98'].forEach((t,i)=>{const x=36+i*57.600;if(i)S.add('<div style="height:170px;background:#fff6e4;border-radius:3px"></div>',x-28.800,106,4,{h:170,z:1});if(t)S.text(t,x,150,24,{css:{color:'#fff6e4'}});else S.img('carTop',x,104,48,{flat:1})});S.pad(87,{miss:{78:'おしい。向きがさかさま',97:'さかさまに見てみて'}})}},
+{q:'ロウソクを、ぜんぶつけよう',h:'タップすると、その上下左右も入れかわる。同じ場所は、2回押すと元にもどる。',a:'左上、右上、まん中、下のまん中を1回ずつ。順番は自由。',w:'9本ぜんぶに火がついた。',set(S){
+ const st=Array(9).fill(1),nb=i=>[i,i%3?i-1:-1,i%3<2?i+1:-1,i-3,i+3].filter(j=>j>=0&&j<9);const E=[];const dr=()=>E.forEach((b,i)=>{b.el.children[0].style.display=st[i]?'none':'';b.el.children[1].style.display=st[i]?'':'none'});
+ for(let i=0;i<9;i++)E.push(S.add('<img src="img/candle.webp" alt="" style="position:absolute;bottom:4px;left:37px;width:30px"><img src="img/candleL.webp" alt="" style="position:absolute;bottom:4px;left:39px;width:26px">',68+i%3*112,72+Math.floor(i/3)*138,104,{h:128,tap:()=>{nb(i).forEach(j=>st[j]^=1);dr();se(st[i]?'open':'close');if(st.every(x=>x))S.win({x:180,y:210,w:160,h:160},250)}}));
+ [0,2,4,7].forEach(i=>nb(i).forEach(j=>st[j]^=1));dr()}},
+{q:'ペンギンが暑がっている。\nすずしくしてあげて',h:'冷蔵庫の中には、まだだれかいたはず。',a:'冷蔵庫を開け、キリンを出してから、ペンギンを入れて閉める。',w:'キリン、まだ入っていた。',set(S){fridge(S,{inn:'giraffe',out:'penguin',name:'ペンギン',inName:'キリン',ice:1})}},
+{q:'5匹のネコが、5分で、魚を5匹食べる。\n100分で、魚を100匹食べるには、\nネコは何匹いればいい？',h:'ネコ1匹が、魚1匹を食べるのに何分かかる？',a:'5匹。',w:'1匹のネコが5分で1匹食べる。100分なら20匹。だから5匹でたりる。',set(S){
+ [44,112,180,248,316].forEach((x,i)=>{S.img('cat',x,74,58);S.img('fish',x,172,48)});S.pad(5,{unit:'匹',miss:{100:'時間もふえている'}})}},
+{q:'通りすぎるブタを、\nぜんぶ数えて',h:'ブタだけ見ていると、足をすくわれる。聞かれるのは、毎回ちがう。',a:'聞かれる動物は、毎回変わる。ブタ以外の、ヒヨコ・イヌ・ウサギも同時に数えておく。',w:'数えていないものを聞かれるのが、いちばん困る。',set(S){
+ let P=[];const run=()=>{S.ask('通りすぎるブタを、\nぜんぶ数えて');P.forEach(e=>e.remove());P=[];const L='pig chick dog pig bunny pig cow chick dog pig chick bunny pig dog chick pig bunny chick pig'.split(' ');
+  L.forEach((n,i)=>S.in(()=>{const b=S.img(n,-60,200+(i%3-1)*46,n==='chick'?64:86);b.el.style.zIndex=10+i%3;const a=b.el.animate([{left:'-60px'},{left:'430px'}],{duration:2300,easing:'linear'});$('img',b.el).animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:330,iterations:9});b.el.style.left='500px';S.in(()=>b.el.remove(),2350)},300+i*430));
+  S.in(()=>{const[nm,un,an]=[['ヒヨコ','わ',5],['イヌ','匹',3],['ウサギ','匹',3]][Math.floor(Math.random()*3)];S.ans=an;S.ask('では、'+nm+'は\n何'+un+'いた？');const t=S.btn('もう一度見る',180,140,210,()=>run());P=[S.pad(an,{unit:un,miss:{7:'それはブタの数'}}),t]},300+19*430+2500)};
  P=[S.btn('スタート',180,210,200,()=>run(),64)]}},
-{q:'これを計算すると？',h:'「½でわる」と「2でわる」は、ちがう。',a:'70。',w:'½でわると、2倍になる。30÷½は60。10をたして70。',set(S){
- S.add('<div class="card" style="height:130px;font:400 48px Head"><span style="display:flex;align-items:center;gap:12px">30 ÷ <span style="font-size:28px;line-height:1.1;text-align:center"><span style="display:block;border-bottom:4px solid">1</span>2</span> + 10</span></div>',180,130,310,{h:130});S.pad(70,{miss:{25:'½でわると、ふえる'}})}},
-
-{q:'まっくらで見えない。\n明かりをつけて',h:'画面を指でなぞると、まわりが少し見える。',a:'暗い中でランプを見つけて、タップ。右下にある。',w:'ランプが見つかって、ひと安心。',set(S){
- const L=S.img('lampRoundTable',290,338,64,{tap:b=>{d.style.transition='opacity .5s';d.style.opacity=0;se('open');S.win(b,500)}});
- S.img('loungeSofa',110,300,170,{tap:b=>S.say('ソファだった',b)});S.img('pottedPlant',70,110,54,{tap:b=>S.say('植木ばちだった',b)});S.img('candle',300,120,26,{tap:b=>S.say('火がない',b)});S.img('cardboardBoxClosed',190,150,92,{tap:b=>S.say('はこだった',b)});S.img('koala',206,346,62,{tap:b=>S.say('ねむい…',b)});
- const d=document.createElement('div');d.className='bgfx';d.style.zIndex=30;S.el.append(d);const lit=(x,y)=>{const r=d.getBoundingClientRect(),s=S.el.getBoundingClientRect();const X=(s.left-r.left)/S.k+x,Y=(s.top-r.top)/S.k+y;d.style.background=`radial-gradient(circle at ${X}px ${Y}px,rgba(12,10,20,.05) 0,rgba(12,10,20,.35) 34px,#0f0d18 74px)`};lit(180,30);
- const f=e=>{const p=S.pt(e);lit(p.x,p.y)};S.area.addEventListener('pointermove',f);S.area.addEventListener('pointerdown',f);}},
-{q:'だれがいるか、\nしっかりおぼえて',h:'「おぼえた」を押すと、メンバーが変わる。',a:'コアラ。あとから1匹だけ加わる。',w:'コアラがこっそり加わっていた。',set(S){
- const A=['fox','tiger','penguin','pig','deer'],p=[[80,90],[280,90],[180,190],[80,290],[280,290]];let O=A.map((n,i)=>S.img(n,p[i][0],p[i][1],94));
- const b=S.btn('おぼえた',180,384,200,()=>{b.remove();const c=S.add('<div style="height:430px;border-radius:24px;background:#7c2a1c;box-shadow:inset 0 0 0 8px rgba(255,255,255,.12)"></div>',180,-300,350,{h:430,z:50});c.go(180,205,400);
-  S.in(()=>{O.forEach(o=>o.el.remove());const q=[[72,80],[180,80],[288,80],[72,230],[180,230],[288,230]];['deer','pig','koala','fox','penguin','tiger'].forEach((n,i)=>S.img(n,q[i][0],q[i][1],88,{tap:x=>n==='koala'?S.win(x):S.miss('さっきもいた',x)}));S.ask('さっき、いなかったのは\nだれ？');c.go(180,-400,500);S.in(()=>c.el.remove(),550)},900)})}},
-{q:'「？」に入る数は？',h:'いちばん上の行を、もう一度よく見て。',a:'1。',w:'1行めに「1=5」とある。だから5=1。',set(S){
- S.add('<div class="card" style="height:226px;font:400 28px/1.5 Head"><span>1 = 5<br>2 = 15<br>3 = 215<br>4 = 3215<br>5 = ？</span></div>',180,112,240,{h:226});S.pad(1,{y:244,miss:{43215:'1行めを見て'}})}},
-{q:'タマゴを割って',h:'かたいなら、落としてみる？',a:'タマゴを画面の上のほうまで持ち上げて、はなす。',w:'高いところから落とせば、ぱかっと割れる。',set(S){
- S.img('egg',180,320,96,{drag:1,tap:b=>{S.say('かたくて割れない',b);b.fx('shake')},drop:b=>{const h=b.y;b.lock=1;const t=Math.max(120,Math.sqrt(Math.max(0,320-h))*24);b.el.animate([{top:h+'px'},{top:'320px'}],{duration:t,easing:'cubic-bezier(.5,0,.9,.5)'});b.at(b.x,320);S.in(()=>{b.lock=0;if(h<150){se('glass');b.set('eggHalf');S.win(b,350)}else{se('drop');b.fx('shake');if(h<300)S.say('もっと高く！',b)}},t)}})}},
-{q:'ちょうど10秒で止めて',h:'数字は3秒で消える。心の中で数えて。',a:'スタートのあと10秒で止める。前後0.7秒までは正解。',w:'体内時計、ばっちり。',set(S){
- const t=S.text('0.0',180,130,92,{css:{fontVariantNumeric:'tabular-nums'}});let s=0,iv;const b=S.btn('スタート',180,310,230,()=>{if(!s){s=performance.now();b.textContent='ストップ';iv=S.every(()=>{const v=(performance.now()-s)/1000;t.textContent=v<3?v.toFixed(1):'？'},50)}else{const v=(performance.now()-s)/1000;iv();s=0;t.textContent=v.toFixed(2);b.textContent='もう一度';Math.abs(v-10)<=.7?S.win({x:180,y:130,w:170,h:120}):S.miss(v<10?'早すぎた':'おそすぎた',b.c)}},74)}},
-{q:'丸いケーキを、同じ大きさの\n8つに切り分けたい。\n包丁は最低で何回？',h:'上から切るだけが、切り方じゃない。',a:'3回。十字に2回、横から1回。',w:'上から十字に2回、横からまっぷたつに1回。これで8つ。',set(S){
- S.img('cake',180,116,200);S.pad(3,{unit:'回',miss:{4:'もっと少なくできる',7:'もっと少なくできる',8:'もっと少なくできる'}})}},
-{q:'影がまちがっているのは、だれ？',h:'耳の形をくらべてみて。',a:'下の段のまん中、キツネ。影がネコになっている。',w:'キツネの影だけ、しっぽの立ったネコだった。',set(S){
- [['bunny'],['deer'],['elephant'],['monkey'],['fox','cat'],['bee']].forEach(([n,s],i)=>{const x=66+i%3*114,y=66+Math.floor(i/3)*204;const w=84;S.add(`<img src="img/${s||n}.webp" alt="" style="filter:brightness(0);opacity:.36">`,x,y+92,w,{z:1});S.img(n,x,y,w,{flat:1,tap:b=>s?S.win(b):S.miss('それは合っている',b)})})}},
-{q:'リンゴが入った箱を、\n目で追って',h:'まばたきはがまん。見失ったら、もう一度見られる。',a:'リンゴの入った箱を目で追ってタップ。まちがえると、どこにあったか見せてくれる。',w:'すばらしい集中力。',set(S){
- const X=[66,180,294];let B=[],go=0,ap;const start=()=>{go=0;B.forEach(b=>b.el.remove());ap&&ap.el.remove();B=X.map((x,i)=>{const b=S.img('present',x,250,96,{tap:pick});b.i=i;return b});const w=Math.floor(Math.random()*3);B[w].win=1;ap=S.img('apple',X[w],110,62,{flat:1});S.in(()=>{ap.go(X[w],240,450);S.in(()=>{ap.show(false);se('drop');sh(0)},480)},900)};
- const sh=n=>{if(n>=9){go=1;S.say('リンゴはどれ？',null,130);return}const ms=Math.max(210,420-n*26);let a=Math.floor(Math.random()*3),c=(a+1+Math.floor(Math.random()*2))%3;const p=B.find(b=>b.i===a),q=B.find(b=>b.i===c);p.i=c;q.i=a;p.top();[[p,X[c],-1],[q,X[a],1]].forEach(([b,x,d])=>{b.el.animate([{left:b.x+'px',top:'250px'},{top:250+d*46+'px',offset:.5},{left:x+'px',top:'250px'}],{duration:ms,easing:'ease-in-out'});b.at(x,250)});se('tick');S.in(()=>sh(n+1),ms+50)};
- const pick=b=>{if(!go)return;go=0;const w=B.find(x=>x.win);ap.at(w.x,240).show(true).top().go(w.x,120,350);if(b===w)S.win({x:w.x,y:120,w:80,h:80},380);else{S.miss('こっちだった',{x:w.x,y:120,h:70,w:60});S.in(start,2000)}};start()}},
-{q:'これに1つだけたして、\n「6」にしよう',h:'ローマ数字にこだわらない。英語で6は？',a:'「S」を前につけて「SIX」。',w:'SIX。英語の6になった。',set(S){
+{q:'正方形は、\nぜんぶでいくつ？',h:'小さい正方形が集まっても、正方形。',a:'30こ。1マスが16、2×2が9、3×3が4、全体が1。',w:'16+9+4+1で、30こ。',set(S){S.add('<svg viewBox="-4 -4 208 208" style="width:206px;display:block" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square"><path d="M0 0H200V200H0ZM50 0V200M100 0V200M150 0V200M0 50H200M0 100H200M0 150H200"/></svg>',180,116,206,{h:206});S.pad(30,{unit:'こ',miss:{16:'大きい正方形もある',17:'まだある'}})}},
+{q:'これに1つだけたして、\n「6」にしよう',h:'ローマ数字とはかぎらない。',a:'「S」を前につけて「SIX」。',w:'SIX。英語の6になった。',set(S){
  S.add('<div class="card" style="height:150px;font:400 96px/1 Head;letter-spacing:.04em"><span id="ix">IX</span></div>',180,110,280,{h:150});[['I',60],['S',140],['V',220],['+',300]].forEach(([t,x])=>S.add(`<div class="card" style="height:76px;font:400 48px/1 Head">${t}</div>`,x,310,68,{h:76,drag:1,drop:b=>{if(Math.abs(b.y-110)<80&&b.x>30&&b.x<330){if(t==='S'){b.show(false);$('#ix').textContent='SIX';S.win({x:180,y:110,w:200,h:120},260)}else{S.miss('6にならない',b);b.go(x,310,300)}}else b.go(x,310,300)}}))}},
+{q:'3リットルと5リットルの入れ物で、\nちょうど4リットルをはかろう',h:'5から3へうつすと、2リットルのこる。その2を、とっておく。',a:'5に入れる→3へうつす→3をすてる→3へうつす→5に入れる→3へうつす。',w:'5リットルの入れ物に、ぴったり4リットル。',set(S){
+ const v=[0,0],M=[3,5],u=34;const J=M.map((m,i)=>S.add(`<div style="position:relative;height:${m*u+8}px;border:5px solid var(--paper);border-top:0;border-radius:4px 4px 16px 16px;overflow:hidden;background:repeating-linear-gradient(to top,transparent 0 ${u-2}px,rgba(255,246,228,.35) ${u-2}px ${u}px)"><div style="position:absolute;left:0;right:0;bottom:0;height:0;background:#8fd0ec;opacity:.85;transition:height .35s"></div></div>`,i?270:90,196-(m*u+8)/2,104,{h:m*u+8}));
+ const L=[0,1].map(i=>S.text('',i?270:90,220,20,{css:{fontFamily:'Body'}}));const dr=()=>{v.forEach((x,i)=>{J[i].el.firstChild.firstChild.style.height=x*u+'px';L[i].textContent=x+' / '+M[i]+' リットル'});se('rub',1.3);if(v[1]===4)S.win(J[1],400)};
+ const mv=(a,b)=>{const t=Math.min(v[a],M[b]-v[b]);v[a]-=t;v[b]+=t;dr()};[0,1].forEach(i=>{const x=i?270:90;S.btn('入れる',x,270,152,()=>{v[i]=M[i];dr()},50);S.btn(i?'3へうつす':'5へうつす',x,328,152,()=>mv(i,1-i),50);S.btn('すてる',x,386,152,()=>{v[i]=0;dr()},50)});dr()}},
+{q:'赤い手ぶくろが5組、青い手ぶくろが5組。\nまっくらな中で、かならず同じ色の\n左右をそろえるには、最低何枚取る？',h:'手ぶくろには右と左がある。いちばん運が悪いと、どうなる？',a:'11枚。',w:'運が悪いと、左ばかり10枚。次の1枚は右だから、かならずそろう。',set(S){
+ const g=(c,f)=>`<svg viewBox="0 0 60 72" style="width:100%;display:block;${f?'transform:scaleX(-1)':''}"><path fill="${c}" d="M14 50V20a5 5 0 0 1 10 0V8a5 5 0 0 1 10 0V7a5 5 0 0 1 10 0V12a5 5 0 0 1 9 2V50Z"/><path fill="${c}" d="M18 52L3 36a5 5 0 0 1 8-7L24 42Z"/><rect x="13" y="50" width="41" height="17" rx="5" fill="#fff6e4"/></svg>`;
+ for(let i=0;i<10;i++)for(let k=0;k<2;k++)S.add(g(i<5?'#d8351f':'#8fc0ea',k),40+i%5*70+(k?17:-17),64+Math.floor(i/5)*100,33,{h:40});S.pad(11,{unit:'枚',miss:{3:'左が2枚かもしれない',10:'おしい'}})}},
+{q:'1匹だけ、なかまはずれ',h:'色も大きさも同じ。向きは？',a:'1匹だけ、左右が反対のネコがいる。',w:'36匹の中から、よく見つけた。',set(S){const z=Math.floor(Math.random()*36);for(let i=0;i<36;i++){const b=S.img('cat',35+i%6*58,42+Math.floor(i/6)*68,46,{tap:b=>i===z?S.win(b):S.miss('みんなと同じ',b)});if(i===z)$('img',b.el).style.transform='scaleX(-1)'}}},
+{q:'「？」に入る数は？',h:'2つの数で、ひき算とたし算をしてみて。',a:'410。',w:'前の部分は、ひき算。うしろは、たし算。7−3=4、7+3=10で、410。',set(S){S.add('<div class="card" style="height:216px;font:400 32px/1.5 Head"><span>5 + 3 = 28<br>9 + 1 = 810<br>8 + 6 = 214<br>7 + 3 = ？</span></div>',180,112,260,{h:216});S.pad(410,{y:244,miss:{10:'ふつうの計算ではない'}})}},
 {q:'下のボタンを押せば、クリア',h:'追いかけるほど、にげる。',a:'3秒ほど何もせず、ボタンがねむるのを待ってから押す。',w:'追わなければ、つかまる。',set(S){
  let last=performance.now(),sl=0;const b=S.add('<div class="card" style="height:70px;font-size:24px;background:var(--red);color:#fff">クリア</div>',180,320,170,{h:70,press:(b,v)=>{if(!v)return;if(sl){S.win(b);return}last=performance.now();let x,y;do{x=90+Math.random()*180;y=50+Math.random()*320}while(Math.hypot(x-b.x,y-b.y)<130);se('pick',1.3);b.go(x,y,170)}});b.el.style.cursor='pointer';
  S.area.addEventListener('pointerdown',()=>{if(!sl)last=performance.now()});S.every(()=>{if(!sl&&performance.now()-last>3200){sl=1;b.el.firstChild.textContent='すや…';b.el.firstChild.style.background='#7a6a58';b.go(180,200,700)}},100)}},
-
+{q:'ちょうど10秒で止めて',h:'数字は1秒で消える。心の中で数えて。',a:'スタートのあと10秒で止める。前後0.4秒までは正解。',w:'体内時計、ばっちり。',set(S){
+ const t=S.text('0.0',180,130,92,{css:{fontVariantNumeric:'tabular-nums'}});let s=0,iv;const b=S.btn('スタート',180,310,230,()=>{if(!s){s=performance.now();b.textContent='ストップ';iv=S.every(()=>{const v=(performance.now()-s)/1000;t.textContent=v<1?v.toFixed(1):'？'},50)}else{const v=(performance.now()-s)/1000;iv();s=0;t.textContent=v.toFixed(2);b.textContent='もう一度';Math.abs(v-10)<=.4?S.win({x:180,y:130,w:170,h:120}):S.miss(v<10?'早すぎた':'おそすぎた',b.c)}},74)}},
+{q:'毎日、ちょうど2倍にふえる草。\n1株だと、30日で池がいっぱいになる。\n2株から始めると、何日かかる？',h:'1株は、1日たつと何株になる？',a:'29日。',w:'2株は「1株の1日後」と同じ。早くなるのは、たった1日。',set(S){S.add('<div style="height:180px;border-radius:50%;background:#6fb3d6;box-shadow:inset 0 10px 0 rgba(0,20,40,.2)"></div>',180,122,330,{h:180});[[138,120],[222,138]].forEach(p=>{const b=S.img('pottedPlant',p[0],p[1],50,{flat:1});$('img',b.el).style.clipPath='inset(0 0 43% 0)'});S.pad(29,{unit:'日',miss:{15:'半分にはならない'}})}},
+{q:'影がまちがっているのは、だれ？',h:'形は合っている。では、向きは？',a:'上の段のまん中、シカ。影だけ左右が反対。',w:'シカの影だけ、左右が反対だった。',set(S){
+ [['bunny'],['deer',1],['elephant'],['monkey'],['fox'],['bee']].forEach(([n,s],i)=>{const x=66+i%3*114,y=66+Math.floor(i/3)*204;const w=84;S.add(`<img src="img/${n}.webp" alt="" style="filter:brightness(0);opacity:.36;${s?'transform:scaleX(-1)':''}">`,x,y+92,w,{z:1});S.img(n,x,y,w,{flat:1,tap:b=>s?S.win(b):S.miss('それは合っている',b)})})}},
+{q:'リンゴが入った箱を、\n目で追って',h:'まばたきはがまん。見失ったら、もう一度見られる。',a:'リンゴの入った箱を目で追ってタップ。まちがえると、どこにあったか見せてくれる。',w:'すばらしい集中力。',set(S){
+ const X=[66,180,294];let B=[],go=0,ap;const start=()=>{go=0;B.forEach(b=>b.el.remove());ap&&ap.el.remove();B=X.map((x,i)=>{const b=S.img('present',x,250,96,{tap:pick});b.i=i;return b});const w=Math.floor(Math.random()*3);B[w].win=1;ap=S.img('apple',X[w],110,62,{flat:1});S.in(()=>{ap.go(X[w],240,450);S.in(()=>{ap.show(false);se('drop');sh(0)},480)},900)};
+ const sh=n=>{if(n>=15){go=1;S.say('リンゴはどれ？',null,130);return}const ms=Math.max(190,360-n*20);let a=Math.floor(Math.random()*3),c=(a+1+Math.floor(Math.random()*2))%3;const p=B.find(b=>b.i===a),q=B.find(b=>b.i===c);p.i=c;q.i=a;p.top();[[p,X[c],-1],[q,X[a],1]].forEach(([b,x,d])=>{b.el.animate([{left:b.x+'px',top:'250px'},{top:250+d*46+'px',offset:.5},{left:x+'px',top:'250px'}],{duration:ms,easing:'ease-in-out'});b.at(x,250)});se('tick');S.in(()=>sh(n+1),ms+50)};
+ const pick=b=>{if(!go)return;go=0;const w=B.find(x=>x.win);ap.at(w.x,240).show(true).top().go(w.x,120,350);if(b===w)S.win({x:w.x,y:120,w:80,h:80},380);else{S.miss('こっちだった',{x:w.x,y:120,h:70,w:60});S.in(start,2000)}};start()}},
+{q:'「おととい、わたしは8さいだった。\n来年、11さいになる」\nうそではない。今日は何月何日？',h:'おとといから来年までに、誕生日が3回ある。',a:'1月1日。誕生日は12月31日。',w:'誕生日は12月31日。きのう9さい、今年の終わりに10さい、来年11さい。',set(S){S.img('bunny',180,100,124);S.choice(['1月1日','12月31日','2月29日','4月1日'],0,270,['','おしい。あと1日','うるう年は関係ない','うそではない'])}},
+{q:'1本も動かさずに、\n正しい式にしよう',h:'マッチを動かさないなら、紙を動かせばいい。',a:'紙を指でぐるっと回して、さかさまにする。',w:'さかさまにすると X = I + IX。10 = 1 + 9 で正しい。',set(S){
+ const m=(x,y,l,r)=>`<img src="img/match.webp" style="position:absolute;height:${l}px;left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${r}deg)">`,H=75;
+ const X=x=>m(x,H,96,32)+m(x,H,96,-32),I=x=>m(x,H,88,0);const b=S.add(`<div class="card" style="height:150px;position:relative">${X(48)}${I(98)}${m(140,H,40,90)}${m(140,H,40,0)}${I(182)}${m(226,H-11,42,90)}${m(226,H+11,42,90)}${X(286)}</div>`,180,205,334,{h:150,press:()=>{}});
+ b.el.style.cursor='grab';let a0=null,r=0;const ang=e=>{const p=S.pt(e);return Math.atan2(p.y-205,p.x-180)*180/Math.PI};
+ b.el.addEventListener('pointerdown',e=>{a0=ang(e)});b.el.addEventListener('pointermove',e=>{if(a0===null||S.over)return;const a=ang(e);let d=a-a0;if(d>180)d-=360;if(d<-180)d+=360;a0=a;r+=d;b.rot(r)});
+ const up=()=>{if(a0===null||S.over)return;a0=null;const t=((r%360)+360)%360;b.el.classList.add('go');b.el.style.setProperty('--t','.3s');if(t>140&&t<220){b.rot(Math.round((r-180)/360)*360+180);S.win({x:180,y:205,w:150,h:150},350)}else{r=Math.round(r/360)*360;b.rot(r);S.say('ななめのままだと読みにくい',{x:180,y:205,h:160})}S.in(()=>b.el.classList.remove('go'),320)};b.el.addEventListener('pointerup',up);b.el.addEventListener('pointercancel',up)}},
 {q:'文の中のまちがいを、\nぜんぶタップしよう',h:'まちがいは2つ見つかるはず。でも、文には何と書いてある？',a:'「分」「がが」「三つ」。',w:'「分」と「がが」で2つ。だから「三つ」と書いてあるのも、まちがい。',set(S){
  S.add('<div class="card" style="height:210px"></div>',180,190,340,{h:210,z:1});let n=0;const T=(t,x,y,k)=>S.add(`<div style="font-size:31px;line-height:44px;color:var(--ink);white-space:nowrap">${t}</div>`,x,y,t.length*31,{h:44,z:5,tap:b=>{if(b.k)return;if(!k){S.miss('そこは合っている',b);return}b.k=1;n++;se('key',1+n*.15);S.el.append(S.mark('o',{x:b.x,y:b.y,w:k,h:44}));if(n===3)S.win({x:180,y:190,w:150,h:150},300);else if(n===2)S.say('ほんとうに、それだけ？',null,70)}});
  T('この',75,130);T('分',121.5,130,40);T('には、',183.5,130);T('まちがい',106,190);T('がが',199,190,56);T('三つ',75,250,56);T('あります。',183.5,250)}},
@@ -124,31 +122,18 @@ const ST=[
  S.add(`<svg viewBox="0 0 340 230" style="width:340px;display:block;overflow:visible" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"><path stroke="#fff6e4" d="M75 50H265"/><path class="fin" d="M45 22L75 50L45 78M295 22L265 50L295 78"/><path stroke="#fff6e4" d="M63 180H277"/><path class="fin" d="M93 152L63 180L93 208M247 152L277 180L247 208"/></svg>`,180,125,340,{h:230});
  S.text('上',20,58,20);S.text('下',20,188,20);const f=g=>b=>{S.el.querySelectorAll('.fin').forEach(p=>{p.style.transition='opacity .5s';p.style.opacity=g?0:1});g?S.win(b.c,500):S.miss(b.textContent==='上'?'矢印にだまされている':'ほんとうに？ よく見て',b.c)};
  S.btn('上',66,326,104,f(0));S.btn('同じ',180,326,104,f(0));S.btn('下',294,326,104,f(1))}},
-{q:'車がとまっている場所の番号は？',h:'運転する人の向きから見てみよう。',a:'87。番号は、さかさまに書かれている。',w:'さかさまに見ると、86・87・88・89・90・91とならんでいる。',set(S){
- S.add('<div style="height:196px;border-radius:14px;background:#2b2f38"></div>',180,112,352,{h:196,z:0});['16','06','68','88','','98'].forEach((t,i)=>{const x=36+i*57.600;if(i)S.add('<div style="height:170px;background:#fff6e4;border-radius:3px"></div>',x-28.800,106,4,{h:170,z:1});if(t)S.text(t,x,150,24,{css:{color:'#fff6e4'}});else S.img('carTop',x,104,48,{flat:1})});S.pad(87,{miss:{78:'おしい。向きがさかさま',97:'さかさまに見てみて'}})}},
-{q:'お父さんが2人と、息子が2人。\nみんなにリンゴを1つずつ。\nリンゴは最低でいくついる？',h:'お父さんにも、お父さんがいる。',a:'3つ。おじいさん、お父さん、息子の3人。',w:'おじいさん、お父さん、息子。3人だけで「お父さん2人と息子2人」になる。',set(S){
- [96,180,264].forEach((x,i)=>S.img('apple',x,i===1?92:140,86));S.pad(3,{unit:'こ',miss:{4:'もっと少なくできる'}})}},
-{q:'くもりガラスのむこうに\nいるのは、だれ？',h:'くもったガラスは、指でふける。',a:'トラ。',w:'しましま模様は、トラのしるし。',set(S){
- S.add('<div style="height:250px;border-radius:14px;background:#8fc0d8;overflow:hidden"></div>',180,132,320,{h:250,z:1});S.img('tiger',196,146,170,{z:2,flat:1});S.img('tree',62,150,90,{z:2,flat:1});
- const c=document.createElement('canvas');c.width=640;c.height=500;c.style.cssText='width:320px;height:250px;border-radius:14px;display:block;touch-action:none;cursor:pointer';const w=S.add('',180,132,320,{h:250,z:3});w.el.append(c);w.el.style.pointerEvents='auto';const g=c.getContext('2d'),G=g.createLinearGradient(0,0,640,500);G.addColorStop(0,'#dfe9ec');G.addColorStop(1,'#bfd0d6');g.fillStyle=G;g.fillRect(0,0,640,500);g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<500;i++){g.beginPath();g.arc(Math.random()*640,Math.random()*500,Math.random()*5+1,0,7);g.fill()}g.globalCompositeOperation='destination-out';g.lineCap='round';g.lineWidth=58;let p=null,k=0;
- const f=e=>{const q=S.pt(e),x=(q.x-20)*2,y=(q.y-7)*2;if(p){g.beginPath();g.moveTo(...p);g.lineTo(x,y);g.stroke();if(++k%14===0)se('rub',.9+Math.random()*.2)}p=[x,y]};c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}p=null;f(e);f(e)};c.onpointermove=e=>{if(p)f(e)};c.onpointerup=c.onpointercancel=()=>p=null;
- S.add('<div style="height:266px;border:9px solid #fff6e4;border-radius:20px"></div>',180,132,336,{h:266,z:4});S.choice(['キツネ','ライオン','トラ'],2,340,['もっとふいてみて','たてがみがない'])}},
-{q:'おとといの、あさっての、\nあしたは、いつ？',h:'ひとつずつ動かす。おとといの2日あとは？',a:'あした。',w:'おとといの2日あとは、きょう。そのあしただから、あした。',set(S){
- S.img('koala',180,104,150);S.choice(['きのう','きょう','あした','あさって'],2,260,['もどりすぎ','あと1日','','進みすぎ'])}},
-{q:'いちばん速いものを\nタップしよう',h:'乗り物とはかぎらない。',a:'懐中電灯の光。',w:'光は1秒で地球を7周半。ロケットでも追いつけない。',set(S){
- const f=b=>S.miss('もっと速いものがある',b);S.bg('#14233d',.45);
- S.add('<div style="height:120px;background:linear-gradient(90deg,rgba(255,238,170,.95),rgba(255,238,170,0));clip-path:polygon(0 38%,100% 0,100% 100%,0 62%)"></div>',250,80,210,{h:120,tap:b=>S.win(b)});S.img('flash',88,80,130,{flat:1,tap:b=>S.win({x:190,y:80,w:170,h:120})});
- S.img('shinkansen',96,220,130,{tap:f});S.img('rocket',286,256,62,{tap:f});S.img('c_race',120,350,140,{tap:f})}},
-{q:'1本も動かさずに、\n正しい式にしよう',h:'マッチを動かさないなら、紙を動かせばいい。',a:'紙を指でぐるっと回して、さかさまにする。',w:'さかさまにすると X = I + IX。10 = 1 + 9 で正しい。',set(S){
- const m=(x,y,l,r)=>`<img src="img/match.webp" style="position:absolute;height:${l}px;left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${r}deg)">`,H=75;
- const X=x=>m(x,H,96,32)+m(x,H,96,-32),I=x=>m(x,H,88,0);const b=S.add(`<div class="card" style="height:150px;position:relative">${X(48)}${I(98)}${m(140,H,40,90)}${m(140,H,40,0)}${I(182)}${m(226,H-11,42,90)}${m(226,H+11,42,90)}${X(286)}</div>`,180,205,334,{h:150,press:()=>{}});
- b.el.style.cursor='grab';let a0=null,r=0;const ang=e=>{const p=S.pt(e);return Math.atan2(p.y-205,p.x-180)*180/Math.PI};
- b.el.addEventListener('pointerdown',e=>{a0=ang(e)});b.el.addEventListener('pointermove',e=>{if(a0===null||S.over)return;const a=ang(e);let d=a-a0;if(d>180)d-=360;if(d<-180)d+=360;a0=a;r+=d;b.rot(r)});
- const up=()=>{if(a0===null||S.over)return;a0=null;const t=((r%360)+360)%360;b.el.classList.add('go');b.el.style.setProperty('--t','.3s');if(t>140&&t<220){b.rot(Math.round((r-180)/360)*360+180);S.win({x:180,y:205,w:150,h:150},350)}else{r=Math.round(r/360)*360;b.rot(r);S.say('ななめのままだと読みにくい',{x:180,y:205,h:160})}S.in(()=>b.el.classList.remove('go'),320)};b.el.addEventListener('pointerup',up);b.el.addEventListener('pointercancel',up)}},
+{q:'時計の長い針と短い針は、\n1日に何回重なる？',h:'12時間のあいだに、何回重なるか数えてみて。11時台は？',a:'22回。',w:'11時台には重ならず、次は12時ちょうど。12時間で11回、1日で22回。',set(S){
+ let t='';for(let i=0;i<12;i++)t+=`<path d="M100 14V${i%3?24:32}" transform="rotate(${i*30} 100 100)"/>`;S.add(`<svg viewBox="0 0 200 200" style="width:210px;display:block" stroke="#2b1a0e" stroke-linecap="round"><circle cx="100" cy="100" r="95" fill="#fff6e4" stroke="#2b1a0e" stroke-width="8"/><g stroke-width="6">${t}</g><path d="M100 100V52" stroke-width="11" transform="rotate(33 100 100)"/><path d="M100 100V30" stroke-width="7" stroke="#d8351f" transform="rotate(33 100 100)"/><circle cx="100" cy="100" r="8" fill="#2b1a0e"/></svg>`,180,116,210,{h:210});S.pad(22,{unit:'回',miss:{24:'11時台は？',23:'おしい',12:'1日は24時間'}})}},
+{q:'「？」に入る数は？',h:'計算ではない。数字の形を見て。',a:'2。数字の中にある「あな」の数。',w:'8にはあなが2つ、0と6と9には1つ。2581なら、8の2つだけ。',set(S){S.add('<div class="card" style="height:216px;font:400 26px/1.75 Head"><span>8809=6　7111=0<br>2172=0　6666=4<br>9313=1　0000=4<br>8193=3　2581=？</span></div>',180,112,344,{h:216});S.pad(2,{y:244})}},
+{q:'1から100まで書くと、\n数字の「9」は何回出てくる？',h:'一の位だけでなく、十の位にも9がある。',a:'20回。',w:'一の位に10回、十の位に10回。99は2回と数えて、20回。',set(S){S.add('<div class="card" style="height:170px;font:400 44px Head"><span>1 〜 100</span></div>',180,122,290,{h:170});S.pad(20,{unit:'回',miss:{10:'十の位にもある',11:'十の位にもある',19:'99には、9がいくつ？'}})}},
+{q:'夜の橋を、4匹でわたる。\n一度にわたれるのは2匹まで。\n明かりは1つ。わたるときは必ず持ち、\n2匹なら、おそい子に合わせる。\n全員がわたるのに、最短で何分？',h:'おそい2匹を、いっしょにわたらせる。',a:'17分。1と2が行く→1がもどる→5と10が行く→2がもどる→1と2が行く。',w:'2+1+10+2+2で、17分。いちばん速い子に全部まかせると19分。',set(S){
+ [['bunny',48,'1分'],['fox',136,'2分'],['pig',224,'5分'],['koala',312,'10分']].forEach(([n,x,t])=>S.img(n,x,116,76,{lb:t}));S.pad(17,{unit:'分',miss:{19:'もう少し速くできる',18:'もう少し速くできる'}})}},
 {q:'ケーキを食べたのは1匹だけ。\n3匹のうち、ほんとうのことを\n言っているのも1匹だけ。犯人は？',h:'「もしネコが犯人なら…」と、順番にためしてみて。',a:'サル。',w:'サルが犯人なら、ネコとサルがうそつきで、正直なのはイヌだけ。ぴったり合う。',set(S){
  [['cat','ネコ','食べたのはイヌだよ'],['dog','イヌ','ぼくは食べていない'],['monkey','サル','わたしは食べていない']].forEach(([n,t,s],i)=>{const y=72+i*132;S.add(`<div class="card" style="height:84px;font-size:18px;line-height:1.5"><span><small style="color:var(--red)">${t}</small><br>${s}</span></div>`,232,y,232,{h:84});S.img(n,60,y,96,{tap:b=>n==='monkey'?S.win(b):S.miss(n==='cat'?'正直者が2匹になってしまう':'正直者が2匹になってしまう',b)})})}},
-{q:'さいごの問題。\n1. ぜんぶ読んでから始める。\n2. リンゴを押す。\n3. バナナを2回押す。\n4. 2と3はやらずに、イチゴを押す。',h:'さいごの行まで、ちゃんと読んだ？',a:'イチゴだけを押す。',w:'さいごまで読む。それが、ひっかからない一番のコツ。',set(S){
- S.img('apple',90,120,118,{tap:b=>S.miss('さいごまで読んだ？',b)});S.img('banana',262,130,140,{tap:b=>S.miss('さいごまで読んだ？',b)});S.img('strawberry',180,300,110,{tap:b=>S.win(b)})}}
+{q:'8この玉のうち、1こだけ重い。\nてんびんを使って、かならず見つけるには、\n最低で何回はかればいい？',h:'半分ずつではなく、3つのグループに分けてみて。',a:'2回。3こと3こをくらべて、つぎは1こと1こ。',w:'3対3ではかる。重いほうの3こか、のこりの2こから、もう1回で決まる。',set(S){for(let i=0;i<8;i++)S.img('iron',54+i%4*84,72+Math.floor(i/4)*92,64);S.pad(2,{unit:'回',miss:{3:'もっと少なくできる'}})}},
+{q:'このゲームの名前は、\nアルファベットで何文字？',h:'ホーム画面を見に行ってもいい。',a:'10文字。THINKで5、TWICEで5。',w:'THINK TWICE。毎回見ていたのに、意外と出てこない。',set(S){S.img('apple',180,116,160);S.pad(10,{unit:'文字'})}},
+{q:'1. この5つのうち、奇数の番号だけを守る。\n2. リンゴを押す。\n3. バナナを2回押す。\n4. イチゴを押す。\n5. さいごに、リンゴを1回押す。',h:'守るのは、1と3と5。',a:'バナナを2回、そのあとリンゴを1回。',w:'さいごまで読んで、もう一度考える。それがTHINK TWICE。',set(S){
+ let s='';[['apple',90,120,118,'a'],['banana',262,130,140,'b'],['strawberry',180,300,100,'c']].forEach(([n,x,y,w,k])=>S.img(n,x,y,w,{tap:b=>{s+=k;if(!'bba'.startsWith(s)){s='';S.miss('さいしょから',b)}else if(s==='bba')S.win(b);else{se('key',1+s.length*.12);b.fx('hop')}}}))}}
 ];
 const OPEN=1.37;
 function fridge(S,o){

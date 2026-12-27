@@ -3,6 +3,7 @@ const $=(s,r=document)=>r.querySelector(s),app=$('#app'),sheet=$('#sheet');
 const KEY='think-twice-1';
 const DEF={done:[],seen:0,cur:0,music:55,se:80,song:'fair',vib:true,calm:false,big:false};
 let D={...DEF};try{D={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+if(D.v!==2){D.v=2;D.done=[];D.seen=D.cur=0}/* 問題を入れかえたので記録だけ新しくする */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const CH=[['#f2ad22','#2b1a0e'],['#2f7d75','#fff6e4'],['#c9523d','#fff6e4'],['#3c67a3','#fff6e4'],['#5a762d','#fff6e4']];
 const IC={
@@ -28,6 +29,9 @@ const buzz=p=>{if(D.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 addEventListener('pointerdown',audioOn,true);addEventListener('pointerup',audioOn,true);
 document.addEventListener('visibilitychange',()=>{if(!A.el)return;if(document.hidden){A.el.pause()}else vol()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
+/* ダブルタップや2本指での拡大を止める */
+for(const t of['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* ---------- 問題の舞台 ---------- */
 class Stage{
