@@ -12,9 +12,9 @@ def art(i):
 def aseg(a,minr=14):
     # 筆あとをならしてから分ける
     s=cv2.resize(a,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
-    s=cv2.pyrMeanShiftFiltering(s,14,26,maxLevel=1); s=cv2.medianBlur(s,11)
+    s=cv2.pyrMeanShiftFiltering(s,8,16,maxLevel=1); s=cv2.medianBlur(s,5)
     b=cv2.resize(s,(a.shape[1],a.shape[0]),interpolation=cv2.INTER_CUBIC)
-    r=seg(b,24,minr,9,painting=True); r['a']=a; return r
+    r=seg(b,40,minr,6.5,painting=True); r['a']=a; return r
 def go(i):
     mr=13
     while True:

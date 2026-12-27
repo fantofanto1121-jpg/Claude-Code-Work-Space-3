@@ -84,6 +84,12 @@ def seg(a,K=16,minr=8.5,merge=13,painting=False):
         if c==0: continue
         if ar[i]<260: continue
         regs.append((i,c,int(ar[i])))
+    # 小さすぎて番号を付けない切れ端は、となりの塗る場所に含める
+    ok=np.zeros(len(info),bool); ok[[g[0] for g in regs]]=True
+    drop=(ar<260)&(np.array([0]+[x[0] for x in info[1:]])!=0); drop[0]=False
+    if drop.any() and ok.any():
+        sd=ok[cc]; ds,li=cv2.distanceTransformWithLabels((~sd).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+        mp=np.zeros(li.max()+1,np.int32); mp[li[sd]]=cc[sd]; q=drop[cc]&(ds<40); cc=cc.copy(); cc[q]=mp[li][q]
     return dict(a=a,cc=cc,regs=regs,cen=cen,ink=inkm,white=lab3==0)
 def preview(r,size=300):
     a,cc=r['a'],r['cc']; g=cv2.morphologyEx(cc.astype(np.float32),cv2.MORPH_GRADIENT,np.ones((3,3),np.uint8))>0

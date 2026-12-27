@@ -25,14 +25,14 @@ def path(m,x0,y0,eps=.75):
         s+=' '.join(f'{a} {b}' for a,b in d).replace(' -','-')+'z'
     return s
 def go(j):
-    kind,i,name,cat=j; key=f'{kind}{i}'
+    kind,i,name,cat=j; key=f'{kind}{i}'.replace('a','b')
     if kind=='c': r=seg(load(fs[i]),minr=10)
     else:
-        mr=10
+        mr=5.5
         while True:
             r=aseg(art(i),mr)
-            if len(r['regs'])<=300 or mr>26: break
-            mr*=1.15
+            if len(r['regs'])<=520 or mr>26: break
+            mr*=1.13
     a,cc=r['a'],r['cc']; H,W=cc.shape
     cols=sorted({x[1] for x in r['regs']},key=lambda c:-sum(x[2] for x in r['regs'] if x[1]==c))
     pal=[]
@@ -63,8 +63,8 @@ def go(j):
     return [key,name,cat,len(regs),len(pal),by]
 if __name__=='__main__':
     for d in 'dat': os.makedirs(f'{O}/{d}',exist_ok=True)
-    if len(sys.argv)>1: JOB=[j for j in JOB if j[0]=='c']; old=[r for r in json.load(open('meta.json')) if r[0][0]=='a']
+    if len(sys.argv)>1: JOB=[j for j in JOB if j[0]=='a']; old=[r for r in json.load(open('meta.json')) if r[0][0]=='c']
     with Pool(2) as p: res=p.map(go,JOB,2)
     print(len(res),min(r[3] for r in res),max(r[3] for r in res)); print([r[:5] for r in res if r[3]<12 or r[4]<4 or r[3]>200])
-    if len(sys.argv)>1: res+=old
+    if len(sys.argv)>1: res=old+res
     json.dump(res,open('meta.json','w'),ensure_ascii=False)
