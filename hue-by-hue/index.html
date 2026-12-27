@@ -48,13 +48,21 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 #cats button[aria-pressed=true]{background:var(--ink);color:#fff}
 #grid{max-width:1080px;margin:auto;padding:4px 16px calc(40px + var(--sb));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
 @media(min-width:620px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:900px){#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.pic{display:block;text-align:left}
-.pic .im{display:block;position:relative;aspect-ratio:1;border-radius:8px;background:#fff 0 0/200% 100% no-repeat;box-shadow:0 2px 0 var(--sky2),0 10px 18px -8px rgba(28,43,71,.3);overflow:hidden;transition:transform .12s}
-.pic:active .im{transform:scale(.97)}
-.pic.done .im{background-position:100% 0}.pic.mid .im{background-size:cover}
-.pic b{display:block;margin-top:8px;font-size:15px;line-height:1.35}.pic small{display:block;font-size:13px;color:var(--soft);line-height:1.4}
+.pic{position:relative}.tile{display:block;width:100%;text-align:left}
+.tile .im{display:block;position:relative;aspect-ratio:1;border-radius:8px;background:#fff 0 0/200% 100% no-repeat;box-shadow:0 2px 0 var(--sky2),0 10px 18px -8px rgba(28,43,71,.3);overflow:hidden;transition:transform .12s}
+.tile:active .im{transform:scale(.97)}
+.pic.full .im{background-size:contain;background-position:50%}.pic.done .im{background-position:100% 0}.pic.mid .im{background-size:cover}
+.tile b{display:block;margin-top:8px;font-size:15px;line-height:1.35}.tile small{display:block;font-size:13px;color:var(--soft);line-height:1.4}
 .pr{position:absolute;left:10px;right:10px;bottom:10px;height:7px;border-radius:5px;background:#dfe8ec;overflow:hidden}.pr i{display:block;height:100%;background:var(--red)}
 .ok{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}.ok svg{width:18px;height:18px;stroke-width:3.4}
+.fav{position:absolute;left:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;color:#8b98a8}.fav svg{width:24px;height:24px;fill:#fff}.fav[aria-pressed=true]{color:var(--red)}.fav[aria-pressed=true] svg{fill:var(--red)}
+#lv{display:flex;gap:4px;max-width:1080px;margin:auto;padding:0 16px 10px}#lv button{flex:1;max-width:110px;min-height:40px;font-weight:700;font-size:14px;color:var(--soft);border-bottom:3px solid transparent}#lv button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+#myst{grid-column:1/-1;display:flex;align-items:center;gap:16px;text-align:left;background:var(--ink);color:#fff;border-radius:14px;padding:14px 18px;min-height:84px}#myst b{display:block;font-size:18px;line-height:1.3}#myst small{font-size:14px;color:#c9d6e6}
+.q{flex:none;width:56px;height:56px;border-radius:8px;background:#fff;color:var(--ink);display:grid;place-items:center;font:400 30px/1 "Bowlby One",sans-serif;transform:rotate(-5deg)}
+#pkI{width:min(100%,42dvh);aspect-ratio:1;margin:12px auto 14px;background:#fff 0 0/200% 100% no-repeat;border-radius:10px;box-shadow:0 2px 0 var(--sky2),0 12px 22px -8px rgba(28,43,71,.3)}
+#pkC{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}#pkC span{background:#dcebf0;border-radius:8px;padding:3px 10px;font-size:14px;font-weight:700}
+#pkM{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#dcebf0;border-radius:14px;padding:4px}#pkM button{min-height:46px;border-radius:11px;font-weight:700}#pkM button[aria-pressed=true]{background:var(--ink);color:#fff}
+#pkN{font-size:14px;color:var(--soft);margin:8px 2px 16px;min-height:22px}
 #none{max-width:420px;margin:60px auto;padding:0 24px;text-align:center}
 .src{max-width:1080px;margin:auto;padding:0 20px calc(40px + var(--sb));font-size:13px;color:var(--soft)}
 /* 塗る画面 */
@@ -68,9 +76,9 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 #pal{position:absolute;left:0;right:0;bottom:0;height:calc(98px + var(--sb));padding:12px 12px var(--sb);background:var(--sky);display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;align-items:flex-start}#pal::-webkit-scrollbar{display:none}
 #pal::before,#pal::after{content:"";margin:auto}
 .sw{flex:none;width:58px;height:72px;position:relative;transition:width .3s,opacity .3s,margin .3s}
-.sw em{position:absolute;left:3px;top:3px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 "Zen Kaku Gothic New",sans-serif;box-shadow:inset 0 0 0 1.5px rgba(28,43,71,.22);transition:transform .15s;background:conic-gradient(var(--c) 0 0)}
-.sw i{position:absolute;left:9px;right:9px;bottom:0;height:6px;border-radius:4px;background:#fff;overflow:hidden}.sw i::after{content:"";display:block;height:100%;width:var(--p);background:var(--ink);transition:width .25s}
-.sw[aria-pressed=true] em{transform:scale(1.02);box-shadow:0 0 0 3px var(--sky),0 0 0 6px var(--ink)}
+.sw em{position:absolute;left:3px;top:9px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 19px/1 "Zen Kaku Gothic New",sans-serif;transition:transform .16s ease-out;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(28,43,71,.2)}
+.sw::before{content:"";position:absolute;left:-1px;top:5px;width:60px;height:60px;border-radius:50%;background:conic-gradient(var(--ink) var(--p),#fff 0);transition:transform .16s ease-out}
+.sw[aria-pressed=true] em,.sw[aria-pressed=true]::before{transform:translateY(-3px) scale(1.17)}.sw[aria-pressed=true]{margin:0 6px;z-index:1}
 .sw.end{width:0;opacity:0;margin-right:-9px;pointer-events:none}
 #toast{position:absolute;left:50%;top:calc(68px + var(--st));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:12px;font-size:15px;font-weight:700;white-space:nowrap;transition:opacity .25s;opacity:0;pointer-events:none}
 #win{position:absolute;left:0;right:0;bottom:0;background:var(--sky);padding:20px 20px calc(22px + var(--sb));animation:u .35s ease-out}#win>div{max-width:480px;margin:auto;display:grid;gap:14px}#win h2{font-size:25px}
@@ -96,8 +104,8 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 <div id="sheet"><canvas id="hc" role="img" aria-label="番号のついた線画に少しずつ色が入っていく見本"></canvas></div>
 <div class="btns"><button class="go" id="cont" hidden></button><button class="go" id="toGal">絵をえらぶ</button><div class="two"><button class="sub" id="toMine">自分の作品</button><button class="sub" id="hSet">設定</button></div></div>
 </main>
-<section id="gal" hidden><div class="bar"><div class="hd"><button class="ic" data-home aria-label="ホームへもどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gt">絵をえらぶ</h2><button class="ic" id="gSet" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div><div id="cats"></div></div>
-<div id="grid"></div><div id="none" hidden><p style="font-weight:700;margin-bottom:18px">まだ塗った絵がありません。</p><button class="go" id="noneGo">絵をえらぶ</button></div></section>
+<section id="gal" hidden><div class="bar"><div class="hd"><button class="ic" data-home aria-label="ホームへもどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gt">絵をえらぶ</h2><button class="ic" id="gSet" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div><div id="cats"></div><div id="lv" role="group" aria-label="塗る場所の多さ"></div></div>
+<div id="grid"></div><div id="none" hidden><p id="noneT" style="font-weight:700;margin-bottom:18px"></p><button class="go" id="noneGo">絵をえらぶ</button></div></section>
 <section id="set" hidden><div class="bar"><div class="hd"><button class="ic" id="sBack" aria-label="もどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>設定</h2><span class="ic"></span></div></div>
 <div class="list"><h3>音と振動</h3><div class="grp" id="o1"></div><h3>塗りかた</h3><div class="grp" id="o2"></div><h3>データ</h3><div class="grp"><button class="opt del" id="wipe"><span>塗った記録をすべて消す</span></button></div>
 <p class="src">イラストは Open Clip Art Library のパブリックドメイン作品、名画はすべてパブリックドメインです。BGMはサティ「ジムノペディ第1番」(ロビン・アルチアトーレ)、バッハ「前奏曲 ハ長調」(石坂キミコ)と「ゴルトベルク変奏曲 アリア」で、いずれもパブリックドメインまたは CC0 の録音です。効果音は Kenney の CC0 素材です。</p></div></section>
@@ -106,6 +114,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 <div class="fl" id="fl"><button id="bHint" aria-label="まだ塗っていない場所を探す"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg></button><button id="bFit" aria-label="全体を表示"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div id="pal"></div><div id="toast" role="status"></div>
 <div id="win" hidden><div><h2 id="wt"></h2><button class="go" id="wNext">次の絵へ</button><div class="two"><button class="sub" id="wPlay">塗った順に見る</button><button class="sub" id="wSave">画像を保存</button></div></div></div></section>
+<div class="veil" id="pick" hidden><div class="box"><div class="row"><h2 id="pkT"></h2><button class="ic" id="pkX" aria-label="とじる"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="pkI"></div><div id="pkC"></div><div id="pkM" role="group" aria-label="塗りかた"><button data-m="">通常</button><button data-m="reveal">リビール</button></div><p id="pkN"></p><div style="display:grid;gap:14px"><button class="go" id="pkG"></button><button class="sub" id="pkV">完成した絵を見る</button></div></div></div>
 <div class="veil" id="ask" hidden><div class="box"><h2 id="at"></h2><p id="ap" style="margin:10px 0 18px"></p><div style="display:grid;gap:14px"><button class="go" id="aY"></button><button class="sub" id="aN">やめる</button></div></div></div>
 <script src="pics.js"></script><script src="app.js"></script>
 </body></html>
