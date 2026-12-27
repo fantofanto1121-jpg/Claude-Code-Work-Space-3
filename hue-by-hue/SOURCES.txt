@@ -24,7 +24,6 @@ c198	冬眠するクマ	Open Clip Art Library 0.18	Public domain	animals/mammals
 c212	歩くトラ	Open Clip Art Library 0.18	Public domain	animals/mammals/big_cats/color_tiger_susan_park_01.svg
 c215	ねそべるライオン	Open Clip Art Library 0.18	Public domain	animals/mammals/big_cats/leone_02_architetto_fran_01.svg
 c217	トラの顔	Open Clip Art Library 0.18	Public domain	animals/mammals/big_cats/tiger_graig_ryan_smith_-_01.svg
-c218	立ち止まるトラ	Open Clip Art Library 0.18	Public domain	animals/mammals/big_cats/tigre01_architetto_franc_01.svg
 c220	走るトラ	Open Clip Art Library 0.18	Public domain	animals/mammals/big_cats/tigre03_architetto_franc_01.svg
 c226	まどろむネコ	Open Clip Art Library 0.18	Public domain	animals/mammals/housecats/gatto_cat_architetto_fra_01.svg
 c228	しっぽの長いネコ	Open Clip Art Library 0.18	Public domain	animals/mammals/housecats/gatto_cat_architetto_fra_03.svg
@@ -34,7 +33,6 @@ c237	ブルドッグ	Open Clip Art Library 0.18	Public domain	animals/mammals/do
 c239	子犬	Open Clip Art Library 0.18	Public domain	animals/mammals/dogs/bulldog_puppy_ganson.svg
 c9	ロブスター	Open Clip Art Library 0.18	Public domain	animals/crawfish1_ganson.svg
 c250	黄色い小鳥	Open Clip Art Library 0.18	Public domain	animals/birds/bird_of_peace_mauro_oliv_01.svg
-c254	白鳥	Open Clip Art Library 0.18	Public domain	animals/birds/cigno_di_spalle_architet_01.svg
 c264	フラミンゴ	Open Clip Art Library 0.18	Public domain	animals/birds/flamand_jean-victor_bali_01.svg
 c265	水辺のカモメ	Open Clip Art Library 0.18	Public domain	animals/birds/gabbiano_architetto_fran_01.svg
 c266	おんどり	Open Clip Art Library 0.18	Public domain	animals/birds/gallo_di_profilo_archite_01.svg
@@ -77,7 +75,6 @@ c781	桜	Open Clip Art Library 0.18	Public domain	plants/sakura_dave_pena_01.svg
 c785	青空のひまわり	Open Clip Art Library 0.18	Public domain	plants/sun_flower_ganson.svg
 c810	花びん	Open Clip Art Library 0.18	Public domain	plants/flowers/bouquet_of_flowers_01.svg
 c829	ゼラニウム	Open Clip Art Library 0.18	Public domain	plants/flowers/geranium_ganson.svg
-c830	ハスの花	Open Clip Art Library 0.18	Public domain	plants/flowers/lotas_yogesh_kanitkar_01.svg
 c833	色とりどりの花	Open Clip Art Library 0.18	Public domain	plants/flowers/mazzo_di_fiori_architett_01.svg
 c835	バラ	Open Clip Art Library 0.18	Public domain	plants/flowers/pink-rose_tess_brady_01.svg
 c838	オレンジの花	Open Clip Art Library 0.18	Public domain	plants/flowers/red_flower_raphael_seban_01.svg
@@ -90,8 +87,6 @@ c404	フライドポテト	Open Clip Art Library 0.18	Public domain	food/french_
 c412	オレンジジュース	Open Clip Art Library 0.18	Public domain	food/juice_glass_andremarcel._01.svg
 c420	ホットドッグの昼食	Open Clip Art Library 0.18	Public domain	food/menu_example1.svg
 c421	スパゲッティ	Open Clip Art Library 0.18	Public domain	food/menu_example2.svg
-c422	パンケーキの朝食	Open Clip Art Library 0.18	Public domain	food/menu_example3.svg
-c424	目玉焼きの朝食	Open Clip Art Library 0.18	Public domain	food/menu_example5.svg
 c425	パイとコーヒー	Open Clip Art Library 0.18	Public domain	food/menu_example6.svg
 c426	ハンバーガーセット	Open Clip Art Library 0.18	Public domain	food/menu_example_.svg
 c433	ピザ	Open Clip Art Library 0.18	Public domain	food/pizza_4_stagioni_archite_01.svg
@@ -99,7 +94,6 @@ c436	きのこのピザ	Open Clip Art Library 0.18	Public domain	food/pizza_pepp
 c456	スイカ	Open Clip Art Library 0.18	Public domain	food/watermelon_james_kilfige_01.svg
 c458	りんご	Open Clip Art Library 0.18	Public domain	food/fruit/an_apple_01.svg
 c474	バナナ	Open Clip Art Library 0.18	Public domain	food/fruit/bananas_nicu_buculei_01.svg
-c483	むらさきのぶどう	Open Clip Art Library 0.18	Public domain	food/fruit/grapes_01.svg
 c408	マスカット	Open Clip Art Library 0.18	Public domain	food/grapes_leif_lodahl_02.svg
 c492	プラム	Open Clip Art Library 0.18	Public domain	food/fruit/la_prugna_architetto_fra_01.svg
 c526	桃	Open Clip Art Library 0.18	Public domain	food/fruit/pesca_architetto_frances_01.svg

@@ -28,11 +28,11 @@ async function load(id){
   const R=d.regs.map((g,i)=>({i,c:g[0],x:g[1],y:g[2],r:g[3],b:g.slice(4,8),p:new Path2D(g[8]),s:g[8],on:false}));
   const L=mk(d.w,d.h),g=L.getContext('2d');const pat=g.createPattern(img,'no-repeat');
   const o={id,w:d.w,h:d.h,pal:d.pal,R,L,g,pat,img,ink:d.ink?new Path2D(d.ink):null};borders(o);clear(o);return o}
-function clear(o){const g=o.g;g.clearRect(0,0,o.w,o.h);g.lineJoin='round';g.fillStyle=g.strokeStyle=o.pat;g.lineWidth=2.4;if(o.ink){g.fill(o.ink,'evenodd');g.stroke(o.ink)}for(const r of o.R)r.on=false}
+function clear(o){const g=o.g;g.clearRect(0,0,o.w,o.h);g.lineJoin='round';g.fillStyle=g.strokeStyle=o.pat;g.lineWidth=4.4;if(o.ink){g.fill(o.ink,'evenodd');g.stroke(o.ink)}for(const r of o.R)r.on=false}
 // 塗る色は、下に並ぶ番号の色とまったく同じにする
 const paint=(o,r)=>{o.g.fillStyle=o.g.strokeStyle='#'+o.pal[r.c];o.g.fill(r.p,'evenodd');o.g.stroke(r.p)};
 // 塗る途中:タップした点から色が広がる
-const spread=(o,r,g,x,y,k)=>{const R=Math.max(...[[r.b[0],r.b[1]],[r.b[2],r.b[1]],[r.b[0],r.b[3]],[r.b[2],r.b[3]]].map(p=>Math.hypot(p[0]-x,p[1]-y)))+4;g.save();g.beginPath();g.arc(x,y,R*Math.max(0,k),0,TAU);g.clip();g.fillStyle=g.strokeStyle='#'+o.pal[r.c];g.lineWidth=2.4;g.lineJoin='round';g.fill(r.p,'evenodd');g.stroke(r.p);g.restore()};
+const spread=(o,r,g,x,y,k)=>{const R=Math.max(...[[r.b[0],r.b[1]],[r.b[2],r.b[1]],[r.b[0],r.b[3]],[r.b[2],r.b[3]]].map(p=>Math.hypot(p[0]-x,p[1]-y)))+4;g.save();g.beginPath();g.arc(x,y,R*Math.max(0,k),0,TAU);g.clip();g.fillStyle=g.strokeStyle='#'+o.pal[r.c];g.lineWidth=4.4;g.lineJoin='round';g.fill(r.p,'evenodd');g.stroke(r.p);g.restore()};
 // 境目の線を、となりの場所ごとに分けておく。両方とも塗っていない境目だけに線を引く
 function borders(o){const c=mk(o.w,o.h),g=c.getContext('2d',{willReadFrequently:true}),INKN=o.R.length+1,put=(p,n)=>{g.fillStyle=`rgb(${n>>8},${n&255},255)`;g.fill(p,'evenodd')};
   if(o.ink)put(o.ink,INKN);o.R.forEach((r,i)=>put(r.p,i+1));const D=g.getImageData(0,0,o.w,o.h).data;
@@ -95,7 +95,7 @@ function gallery(c,top){if(c!=cat||top)galY=0;cat=c;$('gt').textContent=c=='自�
   let l=c=='すべて'?MIX:c=='自分の作品'?PICS.map(p=>[p,prog(p.id)]).filter(x=>x[1]).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).map(x=>x[0]):PICS.filter(p=>p.cat==c);
   seen.disconnect();const g=$('grid');g.textContent='';$('none').hidden=l.length>0;
   for(const p of l){const s=prog(p.id),b=document.createElement('button');b.className='pic'+(s?.done?' done':s?' mid':'');
-    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?2`;
+    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?3`;
     if(s&&!s.done){const t=db.get('t:'+p.id);if(t)src=t;else b.className='pic';im.innerHTML=`<span class="pr"><i style="width:${s.f.length/p.n*100}%"></i></span>`}
     if(s?.done)im.innerHTML='<span class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     im.dataset.s=src;b.children[1].textContent=p.name;b.children[2].textContent=(p.by?p.by+' / ':'')+`${lvl(p.n)} ${p.c}色`;

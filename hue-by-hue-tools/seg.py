@@ -29,6 +29,29 @@ def comps(lab,n):
         out+=np.where(cc>0,cc+k,0).astype(np.int32)
         info+= [(c,int(st[i,4])) for i in range(1,nn)]; k+=nn-1
     return out,info
+def clean(cc,ok,ink):
+    # 色と色の間に残る細い線と白いすき間を、となりの色に含める(太い輪郭線は残す)
+    E=lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
+    R=ok[cc].astype(np.uint8); I=ink.astype(np.uint8)
+    dt=cv2.distanceTransform(I,cv2.DIST_L2,5); ridge=(dt>0)&(dt>=cv2.dilate(dt,np.ones((3,3)))-1e-4)
+    n,lc=cv2.connectedComponents(I,connectivity=8); wide=np.zeros(n,bool)
+    ry=lc[ridge]; rv=dt[ridge]; od=np.argsort(ry,kind='stable'); ry,rv=ry[od],rv[od]
+    ids,st=np.unique(ry,return_index=True)
+    for i,p in zip(ids,np.split(rv,st[1:])): wide[i]=np.median(p)*2>=9.5
+    thin=(I>0)&(cv2.morphologyEx(I,cv2.MORPH_OPEN,E(11))==0)&~wide[lc]
+    # 白いすき間:両側から塗る場所にはさまれた細い所だけ
+    base=((R>0)|thin).astype(np.uint8)
+    pad=cv2.copyMakeBorder(base,20,20,20,20,cv2.BORDER_CONSTANT,value=0)
+    cl=cv2.morphologyEx(pad,cv2.MORPH_CLOSE,E(13))[20:-20,20:-20]
+    gap=(cl>0)&(base==0)&(I==0)
+    q=thin|gap
+    d,li=cv2.distanceTransformWithLabels((R==0).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+    mp=np.zeros(li.max()+1,np.int32); mp[li[R>0]]=cc[R>0]; q&=d<14
+    cc=cc.copy(); cc[q]=mp[li][q]; ink=ink&~q
+    # 取り残された小さな点も消す
+    n,lc,st,_=cv2.connectedComponentsWithStats(ink.astype(np.uint8),connectivity=8); R=ok[cc]
+    near=cv2.dilate(R.astype(np.uint8),E(9))>0; sm=st[:,4]<160; sm[0]=False; z=sm[lc]&near&ink
+    cc[z]=mp[li][z]; return cc,ink&~z
 def seg(a,K=16,minr=8.5,merge=13,painting=False):
     H,W=a.shape[:2]
     f=cv2.medianBlur(a,5); f=cv2.bilateralFilter(f,7,28,5)
@@ -90,6 +113,7 @@ def seg(a,K=16,minr=8.5,merge=13,painting=False):
     if drop.any() and ok.any():
         sd=ok[cc]; ds,li=cv2.distanceTransformWithLabels((~sd).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
         mp=np.zeros(li.max()+1,np.int32); mp[li[sd]]=cc[sd]; q=drop[cc]&(ds<40); cc=cc.copy(); cc[q]=mp[li][q]
+    if not painting and ok.any(): cc,inkm=clean(cc,ok,inkm)
     return dict(a=a,cc=cc,regs=regs,cen=cen,ink=inkm,white=lab3==0)
 def preview(r,size=300):
     a,cc=r['a'],r['cc']; g=cv2.morphologyEx(cc.astype(np.float32),cv2.MORPH_GRADIENT,np.ones((3,3),np.uint8))>0

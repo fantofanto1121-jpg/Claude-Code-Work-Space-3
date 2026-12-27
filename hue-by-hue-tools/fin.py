@@ -15,6 +15,6 @@ ids={m[0] for m in M}
 import glob,os
 for f in glob.glob('site/[adt]/*'):
     if os.path.basename(f).split('.')[0] not in ids: os.unlink(f)
-for f in('site/index.html',): s=open(f).read().replace('246枚',f'{len(M)}枚'); open(f,'w').write(s)
+for f in('site/index.html',): s=open(f).read().replace('245枚',f'{len(M)}枚'); open(f,'w').write(s)
 ic=[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]
 json.dump({"name":"HALF PAINTED","short_name":"Half Painted","description":f"番号の色をタップして塗る、{len(M)}枚の塗り絵","lang":"ja","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#222c45","theme_color":"#c9e3ea","icons":ic},open('site/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
