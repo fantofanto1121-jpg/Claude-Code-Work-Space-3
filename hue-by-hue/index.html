@@ -72,7 +72,6 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 .sw i{position:absolute;left:9px;right:9px;bottom:0;height:6px;border-radius:4px;background:#fff;overflow:hidden}.sw i::after{content:"";display:block;height:100%;width:var(--p);background:var(--ink);transition:width .25s}
 .sw[aria-pressed=true] em{transform:scale(1.02);box-shadow:0 0 0 3px var(--sky),0 0 0 6px var(--ink)}
 .sw.end{width:0;opacity:0;margin-right:-9px;pointer-events:none}
-.sw.no em{animation:shake .3s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #toast{position:absolute;left:50%;top:calc(68px + var(--st));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:12px;font-size:15px;font-weight:700;white-space:nowrap;transition:opacity .25s;opacity:0;pointer-events:none}
 #win{position:absolute;left:0;right:0;bottom:0;background:var(--sky);padding:20px 20px calc(22px + var(--sb));animation:u .35s ease-out}#win>div{max-width:480px;margin:auto;display:grid;gap:14px}#win h2{font-size:25px}
 @keyframes u{from{transform:translateY(60%);opacity:0}}@keyframes f{from{opacity:0}}

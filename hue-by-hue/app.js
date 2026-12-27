@@ -25,15 +25,25 @@ document.addEventListener('visibilitychange',()=>{music();if(document.hidden)sav
 /* ---- 絵のデータ ---- */
 async function load(id){
   const [d,img]=await Promise.all([fetch(`d/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),loadImg(`a/${id}.webp`)]);
-  const R=d.regs.map((g,i)=>({i,c:g[0],x:g[1],y:g[2],r:g[3],b:g.slice(4,8),p:new Path2D(g[8]),on:false}));
+  const R=d.regs.map((g,i)=>({i,c:g[0],x:g[1],y:g[2],r:g[3],b:g.slice(4,8),p:new Path2D(g[8]),s:g[8],on:false}));
   const L=mk(d.w,d.h),g=L.getContext('2d');const pat=g.createPattern(img,'no-repeat');
-  const o={id,w:d.w,h:d.h,pal:d.pal,R,L,g,pat,img,ink:d.ink?new Path2D(d.ink):null};clear(o);return o}
+  const o={id,w:d.w,h:d.h,pal:d.pal,R,L,g,pat,img,ink:d.ink?new Path2D(d.ink):null};borders(o);clear(o);return o}
 function clear(o){const g=o.g;g.clearRect(0,0,o.w,o.h);g.lineJoin='round';g.fillStyle=g.strokeStyle=o.pat;g.lineWidth=2.4;if(o.ink){g.fill(o.ink,'evenodd');g.stroke(o.ink)}for(const r of o.R)r.on=false}
 // 塗る色は、下に並ぶ番号の色とまったく同じにする
 const paint=(o,r)=>{o.g.fillStyle=o.g.strokeStyle='#'+o.pal[r.c];o.g.fill(r.p,'evenodd');o.g.stroke(r.p)};
 // 塗る途中:タップした点から色が広がる
 const spread=(o,r,g,x,y,k)=>{const R=Math.max(...[[r.b[0],r.b[1]],[r.b[2],r.b[1]],[r.b[0],r.b[3]],[r.b[2],r.b[3]]].map(p=>Math.hypot(p[0]-x,p[1]-y)))+4;g.save();g.beginPath();g.arc(x,y,R*Math.max(0,k),0,TAU);g.clip();g.fillStyle=g.strokeStyle='#'+o.pal[r.c];g.lineWidth=2.4;g.lineJoin='round';g.fill(r.p,'evenodd');g.stroke(r.p);g.restore()};
-const outline=o=>{const p=new Path2D;for(const r of o.R)if(!r.on)p.addPath(r.p);return p};
+// 境目の線を、となりの場所ごとに分けておく。両方とも塗っていない境目だけに線を引く
+function borders(o){const c=mk(o.w,o.h),g=c.getContext('2d',{willReadFrequently:true}),INKN=o.R.length+1,put=(p,n)=>{g.fillStyle=`rgb(${n>>8},${n&255},255)`;g.fill(p,'evenodd')};
+  if(o.ink)put(o.ink,INKN);o.R.forEach((r,i)=>put(r.p,i+1));const D=g.getImageData(0,0,o.w,o.h).data;
+  const at=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=o.w||y>=o.h)return 0;const k=(y*o.w+x)*4;return D[k+3]==255&&D[k+2]==255?D[k]*256+D[k+1]:-1};
+  o.R.forEach((r,i)=>{const N=new Map,me=i+1;for(const q of r.s.split('M')){if(!q)continue;const v=q.match(/-?\d+/g).map(Number),P=[[v[0],v[1]]];for(let k=2;k+1<v.length;k+=2){const l=P[P.length-1];P.push([l[0]+v[k],l[1]+v[k+1]])}P.push(P[0]);
+      for(let k=1;k<P.length;k++){const [ax,ay]=P[k-1],[bx,by]=P[k],L=Math.hypot(bx-ax,by-ay);if(!L)continue;const m=Math.ceil(L/14),nx=(by-ay)/L,ny=(ax-bx)/L;
+        for(let j=0;j<m;j++){const x0=ax+(bx-ax)*j/m,y0=ay+(by-ay)*j/m,x1=ax+(bx-ax)*(j+1)/m,y1=ay+(by-ay)*(j+1)/m,mx=(x0+x1)/2,my=(y0+y1)/2;let n=0;
+          for(const d of[2,-2,3.5,-3.5]){const t=at(mx+nx*d,my+ny*d);if(t>0&&t!=me){n=t;break}}
+          if(n==INKN||n&&n<me)continue;let p=N.get(n);if(!p)N.set(n,p=new Path2D);p.moveTo(x0,y0);p.lineTo(x1,y1)}}}
+    r.nb=[...N];delete r.s})}
+const outline=o=>{const p=new Path2D;for(const r of o.R)if(!r.on)for(const [n,q] of r.nb)if(!n||!o.R[n-1].on)p.addPath(q);return p};
 const thumb=(o,S=300)=>{const c=mk(S,S),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);const z=S/Math.max(o.w,o.h);g.translate((S-o.w*z)/2,(S-o.h*z)/2);g.scale(z,z);g.drawImage(o.L,0,0);g.lineWidth=5;g.strokeStyle='#8b97a5';g.stroke(outline(o));return c.toDataURL('image/webp',.6)};
 
 /* ---- 画面の切りかえ ---- */
@@ -59,7 +69,7 @@ function hframe(t){hraf=0;if(!hrun||!H)return;if(!H.t0)H.t0=t+500;const e=t-H.t0
   H.a=H.a.filter(([r,s])=>{if(t-s>=420){paint(H,r);return false}return true});
   const c=$('hc'),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.setTransform(H.z,0,0,H.z,0,0);g.drawImage(H.L,0,0);
   for(const [r,s] of H.a)spread(H,r,g,r.x,r.y,1-(1-(t-s)/420)**2);
-  if(H.line==null)H.line=outline(H);g.lineWidth=Math.max(2,1.1/H.z);g.strokeStyle='#7c8a9b';g.stroke(H.line);
+  if(H.line==null)H.line=outline(H);g.lineWidth=Math.max(2,1.1/H.z);g.strokeStyle='#7c8a9b';g.lineCap='round';g.stroke(H.line);
   for(const r of H.R)if(!r.on&&r.r*H.z>11)num(g,r,H.z,Math.min(r.r*H.z*.8,30),'#5b6b80');
   if(H.k>=H.q.length&&!H.a.length){hwait=setTimeout(async()=>{await hnext();if(hrun&&!hraf)hraf=requestAnimationFrame(hframe)},3200);return}
   if(!still)hraf=requestAnimationFrame(hframe)}
@@ -131,7 +141,7 @@ function hit(px,py){const X=(px-V.x)/V.s,Y=(py-V.y)/V.s;const inb=(r,m)=>X>=r.b[
     if(best)return[best,X,Y]}
   return[h,X,Y]}
 function tap(px,py){if(!G||G.done)return;x.setTransform(1,0,0,1,0,0);const [r,X,Y]=hit(px,py);if(!r||r.on)return;
-  if(r.c!=G.col){snd('no');const b=G.sw[r.c];b.classList.remove('no');void b.offsetWidth;b.classList.add('no');toast(`ここは ${r.c+1} 番の色`);return}
+  if(r.c!=G.col){snd('no');return}
   r.on=true;G.f.push(r.i);G.hl=null;G.left[r.c]--;G.line=outline(G);G.an.push({r,x:cl(X,r.b[0],r.b[2]),y:cl(Y,r.b[1],r.b[3]),t:performance.now()});meter();swp(r.c);snd('fill');buzz(12);
   if(!G.left[r.c]){G.sw[r.c].classList.add('end');if(G.left.some(n=>n)){snd('color');if(opt.next){let n=r.c;do n=(n+1)%G.pal.length;while(!G.left[n]);setTimeout(()=>G&&!G.done&&!G.left[G.col]&&sel(n),260)}}}
   if(G.f.length==G.R.length)finish();else save();need()}
@@ -148,7 +158,7 @@ function frame(t){raf=0;if(!G||cur!='game')return;let more=false;
   const vis=r=>r.b[2]*V.s+V.x>0&&r.b[0]*V.s+V.x<VW&&r.b[3]*V.s+V.y>0&&r.b[1]*V.s+V.y<VH;
   if(!G.done&&opt.mark){const p=x.createPattern(hatch,'repeat');p.setTransform?.(new DOMMatrix().scale(D*.8/z));x.fillStyle=p;for(const r of G.R)if(!r.on&&r.c==G.col&&vis(r))x.fill(r.p,'evenodd')}
   for(const a of G.an)spread(G,a.r,x,a.x,a.y,1-(1-(t-a.t)/300)**2);if(G.an.length)more=true;
-  if(!G.done){x.lineWidth=1.15*D/z;x.strokeStyle='#718093';x.lineJoin='round';x.stroke(G.line);
+  if(!G.done){x.lineWidth=1.15*D/z;x.strokeStyle='#718093';x.lineCap=x.lineJoin='round';x.stroke(G.line);
     const K=[.8,1,1.3][opt.num],mn=7.5*K;for(const r of G.R){if(r.on)continue;const R=r.r*V.s,px=cl(R*1.05*K,0,22*K);if(px<mn||!vis(r))continue;num(x,r,z,px*D,r.c==G.col?INK:'#66768a')}
     if(G.hl&&!G.hl.on){const r=G.hl,k=(t-G.ht)/900;if(k<3){x.strokeStyle='#d9472b';x.lineWidth=3.5*D/z;x.beginPath();x.arc(r.x,r.y,Math.max(r.r,10/V.s)+(8+6*Math.sin(k*TAU))/V.s,0,TAU);x.stroke();more=true}else G.hl=null}}
   x.restore();if(more||G.an.length)need()}
