@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>囲碁</title>
+<meta name="description" content="9路・13路・19路で打てる囲碁。">
+<meta name="theme-color" content="#0d0f10">
+<meta property="og:title" content="囲碁"><meta property="og:description" content="9路・13路・19路で打てる囲碁。"><meta property="og:image" content="https://board-game-taisen.onrender.com/go/img/og.jpg"><meta property="og:type" content="website">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ボードゲーム"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="font/ui-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="go">
+<div id="splash"><img src="img/lapbit.png" alt="Lapbit"></div>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<script>window.HUB="../"</script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
