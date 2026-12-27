@@ -24,7 +24,7 @@ document.addEventListener('visibilitychange',()=>{music();if(document.hidden)sav
 
 /* ---- 絵のデータ ---- */
 async function load(id){
-  const d=await fetch(`d/${id}.json?6`).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const d=await fetch(`d/${id}.json?7`).then(r=>{if(!r.ok)throw 0;return r.json()});
   const R=d.regs.map((g,i)=>({i,c:g[0],x:g[1],y:g[2],r:g[3],b:g.slice(4,8),p:new Path2D(g[8]),t:g[9],on:false}));
   const L=mk(d.w,d.h),g=L.getContext('2d'),o={id,w:d.w,h:d.h,pal:d.pal,R,L,g,ink:d.ink.map(([c,p])=>['#'+c,new Path2D(p)])};clear(o);o.B=blanks(o);return o}
 function clear(o){const g=o.g;g.globalCompositeOperation='source-over';g.clearRect(0,0,o.w,o.h);g.lineJoin='round';g.lineWidth=1.6;for(const [c,p] of o.ink){g.fillStyle=g.strokeStyle=c;g.fill(p,'evenodd');g.stroke(p)}for(const r of o.R)r.on=false;
@@ -89,7 +89,7 @@ function gallery(c,top){if(c!=cat||top)galY=0;cat=c;$('gt').textContent=c=='自�
   let l=c=='すべて'?MIX:c=='自分の作品'?PICS.map(p=>[p,prog(p.id)]).filter(x=>x[1]).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).map(x=>x[0]):PICS.filter(p=>p.cat==c);
   seen.disconnect();const g=$('grid');g.textContent='';$('none').hidden=l.length>0;
   for(const p of l){const s=prog(p.id),b=document.createElement('button');b.className='pic'+(s?.done?' done':s?' mid':'');
-    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?6`;
+    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?7`;
     if(s&&!s.done){const t=db.get('t:'+p.id);if(t)src=t;else b.className='pic';im.innerHTML=`<span class="pr"><i style="width:${s.f.length/p.n*100}%"></i></span>`}
     if(s?.done)im.innerHTML='<span class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     im.dataset.s=src;b.children[1].textContent=p.name;b.children[2].textContent=(p.by?p.by+' / ':'')+`${lvl(p.n)} ${p.c}色`;
