@@ -37,13 +37,13 @@ async function createDocs(u,name,icon,settings,img){
   await b.commit();
 }
 export async function register(name,icon,email,pw,settings,img){
-  name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);email=mail(email);
+  name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);email=mail(email);pw=pw.trim();
   // 登録済みの人が会員登録の画面から入れたときは、パスワードが合えばそのままログインする
-  const again=async t=>{try{return await enter((await signInWithEmailAndPassword(auth,email,pw)).user)}catch(e){if(e?.code==='auth/network-request-failed')throw e;throw fail(t)}};
+  const again=async t=>{try{return await enter((await signInWithEmailAndPassword(auth,email,pw)).user)}catch(e){if(!['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(e?.code))throw e;throw fail(t)}};
   registering=true;
   try{
     if((await getDoc(D('usernames',name.toLowerCase()))).exists())return await again('このユーザー名はすでに使われています。前に登録した方は、上の「ログイン」から入ってください');
-    let c;try{c=await createUserWithEmailAndPassword(auth,email,pw)}catch(e){if(e?.code!=='auth/email-already-in-use')throw e;return await again('このメールアドレスは登録済みです。上の「ログイン」から入ってください。パスワードが分からないときは、そこで再設定できます')}
+    let c;try{c=await createUserWithEmailAndPassword(auth,email,pw)}catch(e){if(e?.code!=='auth/email-already-in-use')throw e;return await again('このメールアドレスは登録済みです(将棋・リバーシ・チェス・囲碁は共通です)。上の「ログイン」を押し、最初に登録したときのパスワードで入ってください。分からないときは、そこで決め直せます')}
     try{await createDocs(c.user,name,icon,settings,img)}catch(e){await deleteUser(c.user).catch(()=>{});throw e}
     return await enter(c.user)}finally{registering=false}
 }
@@ -62,7 +62,7 @@ export async function avatar(uid){const d=await getDoc(D('avatars',uid));return 
 export async function setIcon(icon,img){
   const b=writeBatch(db);if(icon==='custom')b.set(D('avatars',me.uid),{data:img,at:serverTimestamp()});else if(me.icon==='custom')b.delete(D('avatars',me.uid));b.update(D('profiles',me.uid),{icon,iconAt:serverTimestamp()});b.update(D('users',me.uid),{icon,updatedAt:serverTimestamp()});await b.commit();Object.assign(me,await profile(me.uid));
 }
-export async function login(email,pw){const was=auth.currentUser?.uid,c=await signInWithEmailAndPassword(auth,mail(email),pw);if(was===c.user.uid)tell(await enter(c.user))}
+export async function login(email,pw){const was=auth.currentUser?.uid,m=mail(email),c=await signInWithEmailAndPassword(auth,m,pw).catch(e=>{if(e?.code==='auth/invalid-credential'&&pw!==pw.trim())return signInWithEmailAndPassword(auth,m,pw.trim());throw e});if(was===c.user.uid)tell(await enter(c.user))}
 export const logout=()=>signOut(auth);
 export const resetPw=async email=>sendPasswordResetEmail(auth,mail(email));
 export const saveSettings=s=>me&&!me.incomplete?updateDoc(D('users',me.uid),{settings:s,updatedAt:serverTimestamp()}):null;
