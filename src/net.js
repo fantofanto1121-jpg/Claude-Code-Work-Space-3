@@ -39,12 +39,15 @@ async function createDocs(u,name,icon,settings,img){
   await b.commit();
 }
 export async function register(name,icon,email,pw,settings,img){
-  name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);
-  if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');
-  email=mail(email);registering=true;
-  try{const c=await createUserWithEmailAndPassword(auth,email,pw);
+  name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);email=mail(email);
+  // 登録済みの人が会員登録の画面から入れたときは、パスワードが合えばそのままログインする
+  const again=async t=>{try{return await enter((await signInWithEmailAndPassword(auth,email,pw)).user)}catch(e){if(e?.code==='auth/network-request-failed')throw e;throw fail(t)}};
+  registering=true;
+  try{
+    if((await getDoc(D('usernames',name.toLowerCase()))).exists())return await again('このユーザー名はすでに使われています。前に登録した方は、上の「ログイン」から入ってください');
+    let c;try{c=await createUserWithEmailAndPassword(auth,email,pw)}catch(e){if(e?.code!=='auth/email-already-in-use')throw e;return await again('このメールアドレスは登録済みです。上の「ログイン」から入ってください。パスワードが分からないときは、そこで再設定できます')}
     try{await createDocs(c.user,name,icon,settings,img)}catch(e){await deleteUser(c.user).catch(()=>{});throw e}
-    return await load(c.user)}finally{registering=false}
+    return await enter(c.user)}finally{registering=false}
 }
 export async function completeProfile(name,icon,settings,img){name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');await createDocs(auth.currentUser,name,icon,settings,img);return load(auth.currentUser)}
 // 名前とアイコンの変更(それぞれ30日に1回。サーバーのルールでも同じ制限をかけている)
