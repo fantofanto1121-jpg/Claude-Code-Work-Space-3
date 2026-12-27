@@ -14,7 +14,9 @@ export function init(onUser){const em=location.hostname==='localhost'&&new URLSe
   if(em){sessionStorage.emu=1;connectAuthEmulator(auth,'http://localhost:9099',{disableWarnings:true});connectFirestoreEmulator(db,'localhost',8080)}
   onAuthStateChanged(auth,async u=>{if(registering)return;if(!u){me=null;onUser(null);return}try{onUser(await load(u))}catch(e){onUser(null,e)}})}
 async function load(u){const[a,p]=await Promise.all([getDoc(D('users',u.uid)),getDoc(D('profiles',u.uid))]);if(!p.exists()||!a.exists()){me={uid:u.uid,email:u.email,incomplete:true};return me}
-  me={uid:u.uid,email:u.email,settings:a.data()[SK]||{},...pub(p.data())};me.st=await statsOf(u.uid);updateDoc(D('users',u.uid),{lastLoginAt:serverTimestamp()}).catch(()=>{});return me}
+  me={uid:u.uid,email:u.email,settings:merge(a.data()),...pub(p.data())};me.st=await statsOf(u.uid);updateDoc(D('users',u.uid),{lastLoginAt:serverTimestamp()}).catch(()=>{});return me}
+const OWN={billiards:['aimGuide','billiardView','clothColor'],hockey:['hockeyGoal'],pong:['pongGoal','tableColor','assist']};
+function merge(d){if(Object.keys(d[SK]||{}).length)return d[SK];const r={};for(const g of GAMES)Object.assign(r,d['settings_'+g]);for(const g in OWN)for(const k of OWN[g]){const v=d['settings_'+g]?.[k];if(v!==undefined)r[k]=v}return r}
 const pub=({username,key,icon,nameAt,iconAt,lastSeen})=>({username,key,icon,nameAt,iconAt,lastSeen});
 export async function statsOf(uid){const r={};await Promise.all(GAMES.map(async g=>{let s=null;try{s=await getDoc(SD(g,'stats',uid))}catch{}r[g]={...ZERO,...(s?.exists()?s.data():{})}}));return r}
 export const user=()=>me;
