@@ -45,7 +45,7 @@ export async function register(name,icon,email,pw,settings,img){
   registering=true;
   try{
     if((await getDoc(D('usernames',name.toLowerCase()))).exists())return await again('このユーザー名はすでに使われています。前に登録した方は、上の「ログイン」から入ってください');
-    let c;try{c=await createUserWithEmailAndPassword(auth,email,pw)}catch(e){if(e?.code!=='auth/email-already-in-use')throw e;return await again('このメールアドレスは登録済みです(将棋・リバーシ・チェス・囲碁は共通です)。上の「ログイン」を押し、最初に登録したときのパスワードで入ってください。分からないときは、そこで決め直せます')}
+    let c;try{c=await createUserWithEmailAndPassword(auth,email,pw)}catch(e){if(e?.code!=='auth/email-already-in-use')throw e;return await again('このメールアドレスはLapBitアカウントに登録済みです(対応作品で共通です)。上の「ログイン」を押し、最初に登録したときのパスワードで入ってください。分からないときは、そこで決め直せます')}
     try{await createDocs(c.user,name,icon,settings,img)}catch(e){await deleteUser(c.user).catch(()=>{});throw e}
     return await enter(c.user)}finally{registering=false}
 }
