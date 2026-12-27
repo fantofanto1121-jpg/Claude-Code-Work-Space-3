@@ -11,7 +11,7 @@ for m in M:
     if m[0][0]=='e': o+=f"{m[0]}\t{m[1]}\tRen'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored\tMIT\thttps://github.com/renpy/renpy\n"; continue
     if m[0][0]=='m': o+=f'{m[0]}\t{m[1]}\tAlphonse Mucha (1860-1939); cropped\tPublic domain\thttps://github.com/kohlerryan/Alphonse_Mucha\n'; continue
     o+= f'{m[0]}\t{m[1]}\tOpen Clip Art Library 0.18\tPublic domain\t{fs[k].split("/svg/")[1]}\n' if m[0][0]=='c' else f'{m[0]}\t{m[1]}\t{m[5]}\tPublic domain\t{rows[k][4]}\n'
-o+='\n'.join('\t'.join(r) for r in rows if r[0] in('BGM','SE'))+'\n'
+o+='\n'.join('\t'.join(r) for r in rows if r[0]=='BGM')+'\nSE\tMarimba, Concert Harp, Glockenspiel (repitched)\tVCSL, Versilian Studios LLC\tCC0\thttps://github.com/sgossner/VCSL\n'
 o+='\n'+open('mit.txt').read()
 open('site/SOURCES.txt','w').write(o)
 ids={m[0] for m in M}

@@ -95,7 +95,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 .opt small{display:block;font-size:13px;font-weight:500;line-height:1.45;color:var(--soft)}
 .opt i{flex:none;width:52px;height:32px;border-radius:20px;background:#a9b9c4;position:relative;transition:background .15s}.opt i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 .opt[aria-checked=true] i{background:var(--red)}.opt[aria-checked=true] i::after{left:24px}
-.seg{display:flex;gap:6px;flex:none}.seg button{min-width:48px;min-height:44px;border-radius:10px;background:#e3eef2;font-weight:700}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg{display:flex;gap:6px;flex:none}.seg button{min-width:48px;padding:0 10px;white-space:nowrap;min-height:44px;border-radius:10px;background:#e3eef2;font-weight:700}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .list .src{padding:20px 4px 0}.del{color:var(--redd)}
 </style></head><body>
 <div id="splash"><img src="lapbit.png" alt="Lapbit GAMES &amp; APPS"></div>
@@ -108,7 +108,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stro
 <div id="grid"></div><div id="none" hidden><p id="noneT" style="font-weight:700;margin-bottom:18px"></p><button class="go" id="noneGo">絵をえらぶ</button></div></section>
 <section id="set" hidden><div class="bar"><div class="hd"><button class="ic" id="sBack" aria-label="もどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>設定</h2><span class="ic"></span></div></div>
 <div class="list"><h3>音と振動</h3><div class="grp" id="o1"></div><h3>塗りかた</h3><div class="grp" id="o2"></div><h3>データ</h3><div class="grp"><button class="opt del" id="wipe"><span>塗った記録をすべて消す</span></button></div>
-<p class="src">イラストは Open Clip Art Library のパブリックドメイン作品、名画とミュシャの絵はすべてパブリックドメインです。アニメの絵は Ren'Py のデモ用の絵(Deji、Mugenjohncel ほか、MITライセンス)を組み合わせて加工したものです。<a href="SOURCES.txt" style="color:inherit">出典とライセンスの一覧</a>BGMはサティ「ジムノペディ第1番」(ロビン・アルチアトーレ)、バッハ「前奏曲 ハ長調」(石坂キミコ)と「ゴルトベルク変奏曲 アリア」で、いずれもパブリックドメインまたは CC0 の録音です。効果音は Kenney の CC0 素材です。</p></div></section>
+<p class="src">イラストは Open Clip Art Library のパブリックドメイン作品、名画とミュシャの絵はすべてパブリックドメインです。アニメの絵は Ren'Py のデモ用の絵(Deji、Mugenjohncel ほか、MITライセンス)を組み合わせて加工したものです。<a href="SOURCES.txt" style="color:inherit">出典とライセンスの一覧</a>BGMはサティ「ジムノペディ第1番」(ロビン・アルチアトーレ)、バッハ「前奏曲 ハ長調」(石坂キミコ)と「ゴルトベルク変奏曲 アリア」で、いずれもパブリックドメインまたは CC0 の録音です。塗る音は、楽器の録音集 VCSL(Versilian Studios)の CC0 素材から作りました。</p></div></section>
 <section id="game" hidden><canvas id="cv"></canvas>
 <div class="top"><button class="ic" id="back" aria-label="絵をえらぶ画面へもどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="stat"><span id="nm"></span><div class="meter"><i id="mt"></i></div></div><button class="ic" id="gear" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
 <div class="fl" id="fl"><button id="bHint" aria-label="まだ塗っていない場所を探す"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg></button><button id="bFit" aria-label="全体を表示"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>

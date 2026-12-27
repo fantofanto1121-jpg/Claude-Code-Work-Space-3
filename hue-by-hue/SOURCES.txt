@@ -275,7 +275,7 @@ b296	プロヴァンスの農家	ゴッホ	Public domain	https://github.com/kyla
 BGM	Satie, Gymnopedie No. 1	Robin Alciatore (Musopen)	Public domain	https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg
 BGM	Bach, Prelude in C major	Kimiko Ishizaka	CC0	https://github.com/lemyx1997/mybaby (music/bach-prelude.ogg)
 BGM	Bach, Goldberg Variations: Aria	Musopen	CC0	https://github.com/lemyx1997/mybaby (music/goldberg-aria.ogg)
-SE	cardSlide1/2/5, cardPlace1, bookPlace1/2/3, jingles_STEEL10	Kenney (kenney.nl)	CC0	https://github.com/iwenzhou/kenney
+SE	Marimba, Concert Harp, Glockenspiel (repitched)	VCSL, Versilian Studios LLC	CC0	https://github.com/sgossner/VCSL
 
 Ren'Py demo artwork license (https://www.renpy.org/doc/html/license.html)
 Copyright 2004-2022 Tom Rothamel and the respective artists

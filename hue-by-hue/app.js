@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 const PICS=PICDATA.map(([id,name,cat,n,c,by,redo],i)=>({id,name,cat,n,c,by,redo,i})),byId=Object.fromEntries(PICS.map(p=>[p.id,p]));
 const db={get(k,d){try{return JSON.parse(localStorage.getItem('hue:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('hue:'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('hue:'+k)}catch{}}};
-const opt=Object.assign({snd:true,bgm:true,vib:true,mark:true,next:true,near:true,num:1},db.get('opt',{}));
+const opt=Object.assign({snd:true,bgm:true,vib:true,mark:true,next:true,near:true,num:1,tone:0},db.get('opt',{}));
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const loadImg=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
@@ -11,10 +11,17 @@ const lum=h=>{const n=parseInt(h,16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n
 const on=h=>lum(h)>.58?INK:'#fff';
 
 /* ---- 音 ---- */
-let ac;const raw={},bufs={},SF={fill:['s-lock1','s-lock2','s-lock3'],pick:['s-pick'],no:['s-drop'],color:['s-join'],win:['s-win']};
-const decode=()=>{for(const f of Object.values(SF).flat())if(!raw[f])raw[f]=fetch('s/'+f+'.wav').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>bufs[f]=d,()=>{})).catch(()=>{})};
-const wake=()=>{if(!opt.snd)return;try{if(!ac){ac=new(window.AudioContext||webkitAudioContext);decode()}if(ac.state=='suspended')ac.resume()}catch{}};
-const snd=k=>{if(!opt.snd||!ac)return;const l=SF[k],b=bufs[l[Math.random()*l.length|0]];if(!b)return;const s=ac.createBufferSource();s.buffer=b;if(k=='fill')s.playbackRate.value=1+Math.random()*.25;s.connect(ac.destination);s.start()};
+// 楽器の録音は VCSL (CC0)。塗るたびに五音音階を行き来して、続けて塗ると曲のように聞こえる
+const TONE=['marimba','harp','glock'];let ac,out,step=2;const raw={},bufs={};
+const decode=()=>{const k=TONE[opt.tone];for(let i=0;i<8;i++){const f=k+i;if(!raw[f])raw[f]=fetch('s/'+f+'.wav').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>bufs[f]=d,()=>{})).catch(()=>{delete raw[f]})}};
+const wake=()=>{if(!opt.snd)return;try{if(!ac){ac=new(window.AudioContext||webkitAudioContext);out=ac.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;out.connect(ac.destination)}decode();if(ac.state=='suspended')ac.resume()}catch{}};
+const note=(i,v,t=0)=>{const b=bufs[TONE[opt.tone]+i];if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(out);s.start(ac.currentTime+t)};
+const snd=k=>{if(!opt.snd||!ac)return;
+  if(k=='fill'){step+=[-2,-1,1,1,2][Math.random()*5|0];if(step<0)step=1+(Math.random()*2|0);if(step>7)step=5+(Math.random()*2|0);note(step,.75)}
+  else if(k=='color')[2,4,7].forEach((n,i)=>note(n,.6,.12+i*.09));
+  else if(k=='win')[0,2,3,5,7].forEach((n,i)=>note(n,.7,i*.12)),[2,5,7].forEach(n=>note(n,.5,.85));
+  else if(k=='pick')note(5,.22);
+  else if(k=='no')note(0,.3)};
 const buzz=t=>{if(opt.vib)try{navigator.vibrate?.(t)}catch{}};
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
 const BG=['satie','bach','aria'];let bgi=0,bg=null;
@@ -116,6 +123,7 @@ $('pick').onclick=e=>{if(e.target==$('pick'))$('pick').hidden=true};$('pkX').onc
 const OP=[['o1','snd','効果音'],['o1','bgm','BGM','ピアノ曲を3曲くり返します'],['o1','vib','振動','対応している機種だけ動きます'],['o2','mark','塗る場所に模様をつける','えらんだ色の場所が斜線で見えます'],['o2','near','近くのタップでも塗る','細かい場所から少しずれても塗れます'],['o2','next','次の色へ自動で進む','1色塗り終えると次の番号に変わります']];
 for(const [w,k,n,d] of OP){const b=document.createElement('button');b.className='opt';b.setAttribute('role','switch');b.innerHTML=`<span>${n}${d?`<small>${d}</small>`:''}</span><i></i>`;const u=()=>b.setAttribute('aria-checked',opt[k]);u();b.onclick=()=>{opt[k]=!opt[k];u();db.set('opt',opt);music();if(k=='vib')buzz(30);wake();snd('pick')};$(w).append(b)}
 {const d=document.createElement('div');d.className='opt';d.innerHTML='<span>番号の大きさ</span><div class="seg"></div>';['小','中','大'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{opt.num=i;db.set('opt',opt);u()};d.lastChild.append(b)});const u=()=>[...d.lastChild.children].forEach((b,i)=>b.setAttribute('aria-pressed',opt.num==i));u();$('o2').append(d)}
+{const d=document.createElement('div');d.className='opt';d.innerHTML='<span>塗る音</span><div class="seg"></div>';['マリンバ','ハープ','鉄琴'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{opt.tone=i;db.set('opt',opt);wake();u();const f=()=>snd('color');bufs[TONE[i]+7]?f():setTimeout(f,350)};d.lastChild.append(b)});const u=()=>[...d.lastChild.children].forEach((b,i)=>b.setAttribute('aria-pressed',opt.tone==i));u();$('o1').firstChild.after(d)}
 const ask=(t,p,y,f)=>{$('at').textContent=t;$('ap').textContent=p;$('aY').textContent=y;$('ask').hidden=false;$('aN').onclick=()=>$('ask').hidden=true;$('aY').onclick=()=>{$('ask').hidden=true;f()}};
 $('ask').onclick=e=>{if(e.target==$('ask'))$('ask').hidden=true};
 $('wipe').onclick=()=>ask('記録をすべて消しますか','塗りかけの絵と完成した絵が、すべて塗る前の状態にもどります。元にはもどせません。','すべて消す',()=>{for(const p of PICS){db.del('p:'+p.id);db.del('t:'+p.id)}db.del('last');G=null;$('wipe').firstChild.textContent='記録を消しました';setTimeout(()=>$('wipe').firstChild.textContent='塗った記録をすべて消す',2500)});
@@ -219,5 +227,5 @@ if(navigator.serviceWorker&&location.protocol=='https:')navigator.serviceWorker.
 const sp=$('splash'),im=sp.firstElementChild,skip=/nosplash/.test(location.hash);
 const end=()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),500);show('home')};
 if(skip)end();else{const go=()=>{im.style.opacity=1;setTimeout(end,1700)};im.complete?go():(im.onload=go,im.onerror=end)}
-if(skip)window.__t={get G(){return G},get V(){return V},open:(id,m)=>open(byId[id],m,true),tap,need,fr:frame};
+if(skip)window.__t={bufs,snd,get G(){return G},get V(){return V},open:(id,m)=>open(byId[id],m,true),tap,need,fr:frame};
 }
