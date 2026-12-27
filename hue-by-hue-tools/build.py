@@ -53,6 +53,19 @@ def go(j):
             if len(r['regs'])<=520 or mr>26: break
             mr*=1.13
     a,cc=r['a'],r['cc']; H,W=cc.shape
+    redo=0
+    if kind=='c':
+        # 太い輪郭の一部が塗る場所になって線がとぎれるのを防ぐ
+        keep=[]; ik=r['ink'].astype(np.uint8)
+        for g_ in r['regs']:
+            c=r['cen'][g_[1]]; q=(cc==g_[0])
+            if c[0]<32 and np.hypot(c[1],c[2])<34:
+                m=np.pad(q.astype(np.uint8),1); mx=cv2.distanceTransform(m,cv2.DIST_L2,5).max()
+                e=(cv2.dilate(m,np.ones((5,5),np.uint8))[1:-1,1:-1]>0)&~q; t=ik[e].mean() if e.any() else 0
+                if mx<25 and t>.12: r['ink'][q]=True; r['ink'][:]=r['ink']; cc[q]=0; redo+=1; continue
+            keep.append(g_)
+        if len(keep)<5: keep=r['regs']; r=seg(load(fs[i]),minr=10); a,cc=r['a'],r['cc']; keep=r['regs']; redo=0
+        r['regs']=keep
     cols=sorted({x[1] for x in r['regs']},key=lambda c:-sum(x[2] for x in r['regs'] if x[1]==c))
     pal=[]
     for c in cols:
@@ -67,22 +80,35 @@ def go(j):
         mx=d.max(); cy,cx=np.argwhere(m).mean(0); q=np.argwhere(d>=mx*.88); k=q[((q-[cy,cx])**2).sum(1).argmin()]
         regs.append([cols.index(c),int(k[1]+x0-1),int(k[0]+y0-1),int(d[k[0],k[1]]),int(x0),int(y0),int(x1),int(y1),path(m,x0-1,y0-1,WH=(W,H)),tt])
     regs.sort(key=lambda g:g[0])
-    # 線画は、かたまりごとに1色にそろえる(ふちのにじみを出さない)
+    # 最初から見せるのは黒い線だけ。ほかの色は小さくても番号を付けて塗る場所にする
     ink=[]; I=r['ink']
     if I.any():
-        g=cv2.cvtColor(a,cv2.COLOR_BGR2Lab); dk=I&(g[...,0]<86); G={}
-        for M_,con in((dk,1),(I&~dk,0)):
-            M_=M_.astype(np.uint8)
-            if not con: M_=cv2.morphologyEx(M_,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
-            n,lc,st,_=cv2.connectedComponentsWithStats(M_,connectivity=8)
-            for k in range(1,n):
-                if st[k,4]<(12 if con else 90): continue
-                x,y,w,h=st[k,:4]; q=lc[y:y+h,x:x+w]==k; v=np.median(a[y:y+h,x:x+w][q],axis=0).astype(int)
-                v=(20,20,20) if con and v.max()<62 else tuple(int(t)//12*12 for t in v)
-                G.setdefault(v,np.zeros(I.shape,np.uint8))[y:y+h,x:x+w][q]=1
-        if dk.any(): # 黒のまわりのにじみは黒に含める
-            K=max(G,key=lambda v:G[v].sum() if max(v)<62 else -1); un=I&~np.any([G[v]>0 for v in G],axis=0); G[K][un&(cv2.dilate(G[K],np.ones((9,9),np.uint8))>0)]=1
-        ink=[['%02x%02x%02x'%(v[2],v[1],v[0]),path(m,0,0,1.8,(W,H))] for v,m in G.items()]
+        g=cv2.cvtColor(a.astype(np.float32)/255,cv2.COLOR_BGR2Lab); f=cv2.GaussianBlur(g,(0,0),1.2); ch=np.hypot(f[...,1],f[...,2])
+        dk=I&((f[...,0]<22)|((f[...,0]<42)&(ch<46)))
+        # 細い濃い色は輪郭なので黒にそろえる。広い面だけ塗る場所にする
+        dk&=cv2.morphologyEx((dk&(f[...,0]>=12)&(ch>=16)).astype(np.uint8),cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(53,53)))==0; K=dk.astype(np.uint8); C_=(I&~dk).astype(np.uint8)
+        # 黒のふちのにじみは黒に含める
+        op=cv2.morphologyEx(C_,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5))); op=cv2.dilate(op,np.ones((3,3),np.uint8))&C_
+        nk=cv2.dilate(K,np.ones((9,9),np.uint8)); K|=(C_&(op==0)&nk); C_&=1-K
+        tm=np.full(cc.shape,-1,np.int8)
+        for (l,_,_),tt in zip(r['regs'],tn): tm[cc==l]=tt
+        P=[cv2.cvtColor(np.float32([[[int(h[4:6],16),int(h[2:4],16),int(h[:2],16)]]])/255,cv2.COLOR_BGR2Lab)[0,0] for h in pal]
+        n,lc,st_,_=cv2.connectedComponentsWithStats(C_,connectivity=4)
+        for k in range(1,n):
+            x,y,w,h,ar=st_[k]; q=lc[y:y+h,x:x+w]==k; m=np.pad(q.astype(np.uint8),1); d=cv2.distanceTransform(m,cv2.DIST_L2,5); mx=d.max()
+            Y0,X0=max(0,y-5),max(0,x-5); sl=(slice(Y0,y+h+5),slice(X0,x+w+5)); ring=(cv2.dilate((lc[sl]==k).astype(np.uint8),np.ones((9,9),np.uint8))>0)&(lc[sl]!=k)
+            if not((mx>=4 and ar>=130) or ar>=420):
+                if K[sl][ring].mean()>.25: K[y:y+h,x:x+w][q]=1
+                continue
+            v=np.median(a[y:y+h,x:x+w][q],axis=0); L=cv2.cvtColor(np.float32([[v]])/255,cv2.COLOR_BGR2Lab)[0,0]
+            if L[0]>95 and np.hypot(L[1],L[2])<6: continue
+            D=[np.linalg.norm(L-p) for p in P]; c=int(np.argmin(D))
+            if D[c]>20: c=len(pal); pal.append('%02x%02x%02x'%(int(v[2]),int(v[1]),int(v[0]))); P.append(L)
+            us=set(tm[sl][ring].tolist())-{-1}; tt=max(range(5),key=lambda t:(min([abs(t-u) for u in us] or [0]),t)); tm[y:y+h,x:x+w][q]=tt
+            cy,cx=np.unravel_index(d.argmax(),d.shape)
+            regs.append([c,int(cx+x-1),int(cy+y-1),max(3,int(mx)),int(x),int(y),int(x+w),int(y+h),path(m,x-1,y-1,1.6,(W,H)),tt])
+        regs=[g_ for g_ in regs if g_[8]]
+        if K.any(): ink=[['141414',path(K,0,0,1.8,(W,H))]]
     json.dump(dict(w=W,h=H,pal=pal,regs=regs,ink=ink),open(f'{O}/d/{key}.json','w'),separators=(',',':'))
     cv2.imwrite(f'{O}/a/{key}.webp',a,[cv2.IMWRITE_WEBP_QUALITY,84 if kind=='c' else 80])
     # 一覧用: 左=白抜き 右=完成
@@ -94,7 +120,7 @@ def go(j):
         z=(T-(24 if kind=='c' else 0))/max(H,W); x=cv2.resize(x,(round(W*z),round(H*z)),interpolation=cv2.INTER_AREA); y,xx=(T-x.shape[0])//2,(T-x.shape[1])//2; t[y:y+x.shape[0],n*T+xx:n*T+xx+x.shape[1]]=x
     cv2.imwrite(f'{O}/t/{key}.webp',t,[cv2.IMWRITE_WEBP_QUALITY,78])
     by='' if kind=='c' else rows[i][2]
-    return [key,name,cat,len(regs),len(pal),by]
+    return [key,name,cat,len(regs),len(pal),by]+([1] if redo else [])
 if __name__=='__main__':
     for d in 'dat': os.makedirs(f'{O}/{d}',exist_ok=True)
     if len(sys.argv)>1: JOB=[j for j in JOB if j[0]==sys.argv[1]]; old=[r for r in json.load(open('meta.json')) if (r[0][0]=='c')!=(sys.argv[1]=='c')]
