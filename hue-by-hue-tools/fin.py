@@ -17,13 +17,4 @@ for f in glob.glob('site/[adt]/*'):
     if os.path.basename(f).split('.')[0] not in ids: os.unlink(f)
 for f in('site/index.html',): s=open(f).read().replace('246枚',f'{len(M)}枚'); open(f,'w').write(s)
 ic=[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]
-json.dump({"name":"HUE BY HUE","short_name":"Hue by Hue","description":f"番号の色をタップして塗る、{len(M)}枚の塗り絵","lang":"ja","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#222c45","theme_color":"#c9e3ea","icons":ic},open('site/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
-# アイコン:塗りかけの花
-P=['#f5c044','#fff','#2f8f83','#f5c044','#fff','#2f8f83']; N={1:'2',4:'2'}
-g=''
-for i,c in enumerate(P):
-    g+=f'<path transform="rotate({i*60} 256 256)" d="M256 250C196 214 178 150 196 104C208 72 236 58 256 58C276 58 304 72 316 104C334 150 316 214 256 250Z" fill="{c}" stroke="#1c2b47" stroke-width="15" stroke-linejoin="round"/>'
-for i,n in N.items():
-    a=math.radians(i*60-90); g+=f'<text x="{256+132*math.cos(a):.0f}" y="{256+132*math.sin(a)+25:.0f}" font-family="Bowlby One" font-size="70" text-anchor="middle" fill="#1c2b47">{n}</text>'
-g+='<circle cx="256" cy="256" r="47" fill="#fff" stroke="#1c2b47" stroke-width="15"/>'
-open('icon.html','w').write(f'<style>@font-face{{font-family:"Bowlby One";src:url(site/bowlby.woff2)}}*{{margin:0}}</style><svg width=512 height=512 viewBox="0 0 512 512"><rect width=512 height=512 fill="#d9472b"/>{g}</svg>')
+json.dump({"name":"HALF PAINTED","short_name":"Half Painted","description":f"番号の色をタップして塗る、{len(M)}枚の塗り絵","lang":"ja","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#222c45","theme_color":"#c9e3ea","icons":ic},open('site/manifest.webmanifest','w'),ensure_ascii=False,indent=1)

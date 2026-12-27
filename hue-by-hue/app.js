@@ -42,10 +42,11 @@ addEventListener('scroll',()=>{if(cur=='gal')galY=scrollY},{passive:true});
 const prog=id=>db.get('p:'+id);
 
 /* ---- ホーム ---- */
-// 題字:塗り絵のように一文字ずつ色が入る
-const TT=[['H','#d9472b',0],['U','#f5c044',1],['E','#2f8f83',2],['B','#1c2b47',3.45],['Y','#d9472b',4.45],['H','#2f8f83',5.9],['U','#d9472b',6.9],['E','#f5c044',7.9]];
-function title(){const s=$('title');if(s.childElementCount)return;let h='';const W=640/8.9;TT.forEach(([c,f,x],k)=>{const X=(x+.5)*W+1;h+=`<text x="${X}" y="99" text-anchor="middle" font-family="'Bowlby One',sans-serif" font-size="84" fill="#fff" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke">${c}<animate attributeName="fill" from="#fff" to="${f}" begin="indefinite" dur=".35s" fill="freeze"/></text>`});s.innerHTML=h;
-  s.querySelectorAll('animate').forEach((a,k)=>{if(still)a.parentNode.setAttribute('fill',TT[k][1]);else setTimeout(()=>a.beginElement(),350+k*170)})}
+// 題字:線だけの文字に、星月夜の色が半分まで入る
+function title(){const s=$('title');if(s.childElementCount)return;const t=x=>`<text x="320" y="94" text-anchor="middle" textLength="624" lengthAdjust="spacingAndGlyphs" font-family="'Bowlby One',sans-serif" font-size="76" ${x}>HALF PAINTED</text>`;
+  const end='M250 128L390 0H1010L870 128Z',from='M650 128L790 0H1010L870 128Z';
+  s.innerHTML=`<defs><clipPath id="tc"><path d="${still?end:from}"><animate attributeName="d" from="${from}" to="${end}" begin="indefinite" dur="1.3s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/></path></clipPath><pattern id="tp" patternUnits="userSpaceOnUse" x="90" y="-60" width="540" height="390"><image href="title.webp" width="540" height="390" preserveAspectRatio="xMidYMid slice"/></pattern></defs>${t(`fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`)}<g clip-path="url(#tc)">${t('fill="url(#tp)"')}</g>`;
+  if(!still)setTimeout(()=>s.querySelector('animate').beginElement(),450)}
 let H=null,hraf=0,hrun=false,hwait=0;const HERO=['a2','c764','a85','c312','a196','c272','a153'];let hk=0;
 function hsize(){if(!H)return;const s=$('sheet').getBoundingClientRect(),z=Math.min((s.width-14)/H.w,(s.height-18)/H.h),c=$('hc'),d=Math.min(2.5,devicePixelRatio||1);c.style.width=H.w*z+'px';c.style.height=H.h*z+'px';c.width=H.w*z*d;c.height=H.h*z*d;H.z=z*d}
 async function hnext(){const id=HERO[hk++%HERO.length];try{H=await load(id)}catch{H=null;return}
