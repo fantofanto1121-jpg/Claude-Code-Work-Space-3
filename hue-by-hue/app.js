@@ -54,7 +54,7 @@ function title(){const s=$('title');if(s.childElementCount)return;const t=x=>`<t
   const end='M250 128L390 0H1010L870 128Z',from='M650 128L790 0H1010L870 128Z';
   s.innerHTML=`<defs><clipPath id="tc"><path d="${still?end:from}"><animate attributeName="d" from="${from}" to="${end}" begin="indefinite" dur="1.3s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/></path></clipPath><pattern id="tp" patternUnits="userSpaceOnUse" x="90" y="-60" width="540" height="390"><image href="title.webp" width="540" height="390" preserveAspectRatio="xMidYMid slice"/></pattern></defs>${t(`fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`)}<g clip-path="url(#tc)">${t('fill="url(#tp)"')}</g>`;
   if(!still)setTimeout(()=>s.querySelector('animate').beginElement(),450)}
-let H=null,hraf=0,hrun=false,hwait=0;const HERO=['b2','c764','b85','c312','b196','c272','b153'];let hk=0;
+let H=null,hraf=0,hrun=false,hwait=0;const HERO=['m19','b2','e1','c764','b85','c312','b196','c272','b153'];let hk=0;
 function hsize(){if(!H)return;const s=$('sheet').getBoundingClientRect(),z=Math.min((s.width-14)/H.w,(s.height-18)/H.h),c=$('hc'),d=Math.min(2.5,devicePixelRatio||1);c.style.width=H.w*z+'px';c.style.height=H.h*z+'px';c.width=H.w*z*d;c.height=H.h*z*d;H.z=z*d}
 async function hnext(){const id=HERO[hk++%HERO.length];try{H=await load(id)}catch{H=null;return}
   // 近い色ごとに、左から右へ塗り進める

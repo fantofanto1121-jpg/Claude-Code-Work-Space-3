@@ -1,4 +1,38 @@
 id	title	credit	license	source file
+e1	ノートを抱えた少女	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e2	並木道でほほえむ	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e3	春の校舎	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e4	講堂にて	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e5	雨上がりの道	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e6	びっくり	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e7	カーディガンの少女	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e8	放課後の並木道	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e9	めがねの少女	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e10	おこった少女	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e11	バンドのライブ	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e12	大きな講堂	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e13	校舎とヤシの木	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+e14	雲と一本道	Ren'Py demo artwork (Deji, Mugenjohncel and others); composited and recolored	MIT	https://github.com/renpy/renpy
+m0	ジスモンダ	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m1	ビスケットの広告	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m3	フラート	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m5	トスカ	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m6	香水ロド	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m7	ロレンザッチオ	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m8	サロン・デ・サン	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m9	クリスマスの表紙	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m10	椿姫	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m12	黄道十二宮	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m14	自転車パーフェクタ	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m16	果実	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m17	絵画	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m18	サロメ	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m19	ダンス	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m20	ウェイヴァリー自転車	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m22	ハムレット	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m23	レスリー・カーター	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m24	スラヴィア	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
+m25	ボヘミアの歌	Alphonse Mucha (1860-1939); cropped	Public domain	https://github.com/kohlerryan/Alphonse_Mucha
 c6	バイソン	Open Clip Art Library 0.18	Public domain	animals/bison_leif_lodahl_01.svg
 c14	コウテイペンギン	Open Clip Art Library 0.18	Public domain	animals/emperor_penguin_ralf_ste_01.svg
 c39	アザラシ	Open Clip Art Library 0.18	Public domain	animals/seal.svg
@@ -242,3 +276,12 @@ BGM	Satie, Gymnopedie No. 1	Robin Alciatore (Musopen)	Public domain	https://comm
 BGM	Bach, Prelude in C major	Kimiko Ishizaka	CC0	https://github.com/lemyx1997/mybaby (music/bach-prelude.ogg)
 BGM	Bach, Goldberg Variations: Aria	Musopen	CC0	https://github.com/lemyx1997/mybaby (music/goldberg-aria.ogg)
 SE	cardSlide1/2/5, cardPlace1, bookPlace1/2/3, jingles_STEEL10	Kenney (kenney.nl)	CC0	https://github.com/iwenzhou/kenney
+
+Ren'Py demo artwork license (https://www.renpy.org/doc/html/license.html)
+Copyright 2004-2022 Tom Rothamel and the respective artists
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
