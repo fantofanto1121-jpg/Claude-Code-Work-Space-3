@@ -62,7 +62,7 @@ export const ping=()=>me&&!me.incomplete?updateDoc(D('profiles',me.uid),{lastSee
 export async function removeAccount(pw){
   const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));
   const fs=await getDocs(query(collection(db,'friends'),where('users','array-contains',u.uid)));
-  const b=writeBatch(db);fs.forEach(f=>b.delete(f.ref));if(me.key)b.delete(D('usernames',me.key));b.delete(D('profiles',u.uid));if(me.icon==='custom')b.delete(D('avatars',u.uid));b.delete(D('users',u.uid));b.delete(D('queue',u.uid));await b.commit();await deleteUser(u);
+  const ar=writeBatch(db);['reversi','chess','go'].forEach(g=>{ar.delete(doc(db,'arena',g,'stats',u.uid));ar.delete(doc(db,'arena',g,'queue',u.uid))});await ar.commit().catch(()=>{});const b=writeBatch(db);fs.forEach(f=>b.delete(f.ref));if(me.key)b.delete(D('usernames',me.key));b.delete(D('profiles',u.uid));if(me.icon==='custom')b.delete(D('avatars',u.uid));b.delete(D('users',u.uid));b.delete(D('queue',u.uid));await b.commit();await deleteUser(u);
 }
 export async function profile(uid){const p=await getDoc(D('profiles',uid));return p.exists()?{uid,...p.data()}:{uid,username:'退会した人',icon:'',rating:0,gone:true}}
 // ---- フレンド
