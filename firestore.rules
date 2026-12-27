@@ -11,11 +11,11 @@ service cloud.firestore {
       allow get, delete: if signed() && me() == uid;
       allow create: if signed() && me() == uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.username is string
+        && request.resource.data.username == profAfter(uid).username
         && request.resource.data.settings is map;
       allow update: if signed() && me() == uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.username == resource.data.username
+        && request.resource.data.username == profAfter(uid).username
         && request.resource.data.settings is map
         && request.resource.data.settings.size() < 40;
     }
@@ -25,23 +25,44 @@ service cloud.firestore {
       allow get: if true;
       allow create: if signed() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
         && profAfter(me()).key == key;
-      allow delete: if signed() && resource.data.uid == me();
+      // 使っている名前は手放せない(名前を変えたときと退会のときだけ消せる)
+      allow delete: if signed() && resource.data.uid == me()
+        && (!existsAfter(/databases/$(db)/documents/profiles/$(me())) || profAfter(me()).key != key);
     }
 
     // 公開プロフィール(メールアドレスは入れない)
     match /profiles/{uid} {
       allow read: if true;
+      function nameOk(n, uid) {
+        return n.username is string && n.username.size() >= 2 && n.username.size() <= 12
+          && n.key == n.username.lower()
+          && getAfter(/databases/$(db)/documents/usernames/$(n.key)).data.uid == uid;
+      }
+      function iconOk(n) { return n.icon is string && n.icon.matches('^[a-z0-9]{2,12}$'); }
+      // 名前とアイコンの変更は、それぞれ30日に1回まで
+      function rename(uid) {
+        let n = request.resource.data;
+        let o = resource.data;
+        return n.diff(o).affectedKeys().hasOnly(['username','key','nameAt']) && n.username != o.username
+          && n.nameAt == request.time && request.time > o.get('nameAt', timestamp.value(0)) + duration.value(30, 'd')
+          && nameOk(n, uid)
+          && (n.key == o.key || !existsAfter(/databases/$(db)/documents/usernames/$(o.key)));
+      }
+      function reicon() {
+        let n = request.resource.data;
+        let o = resource.data;
+        return n.diff(o).affectedKeys().hasOnly(['icon','iconAt']) && iconOk(n)
+          && n.iconAt == request.time && request.time > o.get('iconAt', timestamp.value(0)) + duration.value(30, 'd');
+      }
       allow create: if signed() && me() == uid
-        && request.resource.data.keys().hasOnly(['username','key','rating','peak','wins','losses','draws','lastGame','lastSeen','createdAt'])
-        && request.resource.data.username is string
-        && request.resource.data.username.size() >= 2 && request.resource.data.username.size() <= 12
-        && request.resource.data.key == request.resource.data.username.lower()
-        && getAfter(/databases/$(db)/documents/usernames/$(request.resource.data.key)).data.uid == uid
+        && request.resource.data.keys().hasOnly(['username','key','icon','rating','peak','wins','losses','draws','lastGame','lastSeen','createdAt'])
+        && nameOk(request.resource.data, uid) && iconOk(request.resource.data)
         && request.resource.data.rating == 1500 && request.resource.data.peak == 1500
         && request.resource.data.wins == 0 && request.resource.data.losses == 0 && request.resource.data.draws == 0
         && request.resource.data.lastGame == '';
       allow update: if signed() && (
         (me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen']))
+        || (me() == uid && (rename(uid) || reicon()))
         || ratedResult(uid));
       allow delete: if signed() && me() == uid;
 

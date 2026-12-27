@@ -23,22 +23,35 @@ async function load(u){
 }
 export const user=()=>me;
 export function checkName(n){n=n.trim();if([...n].length<2||n.length>12)return 'ユーザー名は2〜12文字にしてください';if(/[\s\/\\.#$\[\]@<>"'`]|__/.test(n))return 'ユーザー名に使えない文字が入っています';return ''}
-async function createDocs(u,name,settings){
+async function createDocs(u,name,icon,settings){
   const key=name.toLowerCase(),b=writeBatch(db);
   b.set(D('usernames',key),{uid:u.uid});
-  b.set(D('profiles',u.uid),{username:name,key,rating:1500,peak:1500,wins:0,losses:0,draws:0,lastGame:'',lastSeen:serverTimestamp(),createdAt:serverTimestamp()});
-  b.set(D('users',u.uid),{username:name,email:u.email,settings,activeGame:'',createdAt:serverTimestamp(),lastLoginAt:serverTimestamp()});
+  b.set(D('profiles',u.uid),{username:name,key,icon,rating:1500,peak:1500,wins:0,losses:0,draws:0,lastGame:'',lastSeen:serverTimestamp(),createdAt:serverTimestamp()});
+  b.set(D('users',u.uid),{username:name,icon,email:u.email,settings,activeGame:'',createdAt:serverTimestamp(),lastLoginAt:serverTimestamp()});
   await b.commit();
 }
-export async function register(name,email,pw,settings){
+export async function register(name,icon,email,pw,settings){
   name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);
   if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');
   registering=true;
   try{const c=await createUserWithEmailAndPassword(auth,email.trim(),pw);
-    try{await createDocs(c.user,name,settings)}catch(e){await deleteUser(c.user).catch(()=>{});throw e}
+    try{await createDocs(c.user,name,icon,settings)}catch(e){await deleteUser(c.user).catch(()=>{});throw e}
     return await load(c.user)}finally{registering=false}
 }
-export async function completeProfile(name,settings){name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');await createDocs(auth.currentUser,name,settings);return load(auth.currentUser)}
+export async function completeProfile(name,icon,settings){name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');await createDocs(auth.currentUser,name,icon,settings);return load(auth.currentUser)}
+// 名前とアイコンの変更(それぞれ30日に1回。サーバーのルールでも同じ制限をかけている)
+export const DAYS=30;
+export const nextChange=(p,k)=>{const t=p[k]?.toMillis?.();return t&&t+DAYS*864e5>Date.now()?new Date(t+DAYS*864e5):null};
+export async function rename(name){
+  name=name.normalize('NFKC').trim();const bad=checkName(name);if(bad)throw fail(bad);if(name===me.username)throw fail('今と同じ名前です');
+  const key=name.toLowerCase();if(key!==me.key&&(await getDoc(D('usernames',key))).exists())throw fail('このユーザー名はすでに使われています');
+  const b=writeBatch(db);b.update(D('profiles',me.uid),{username:name,key,nameAt:serverTimestamp()});b.update(D('users',me.uid),{username:name,updatedAt:serverTimestamp()});
+  if(key!==me.key){b.set(D('usernames',key),{uid:me.uid});b.delete(D('usernames',me.key))}
+  await b.commit();Object.assign(me,await profile(me.uid));
+}
+export async function setIcon(icon){
+  const b=writeBatch(db);b.update(D('profiles',me.uid),{icon,iconAt:serverTimestamp()});b.update(D('users',me.uid),{icon,updatedAt:serverTimestamp()});await b.commit();Object.assign(me,await profile(me.uid));
+}
 export const login=(email,pw)=>signInWithEmailAndPassword(auth,email.trim(),pw);
 export const logout=()=>signOut(auth);
 export const resetPw=email=>sendPasswordResetEmail(auth,email.trim());
@@ -49,7 +62,7 @@ export async function removeAccount(pw){
   const fs=await getDocs(query(collection(db,'friends'),where('users','array-contains',u.uid)));
   const b=writeBatch(db);fs.forEach(f=>b.delete(f.ref));if(me.key)b.delete(D('usernames',me.key));b.delete(D('profiles',u.uid));b.delete(D('users',u.uid));b.delete(D('queue',u.uid));await b.commit();await deleteUser(u);
 }
-export async function profile(uid){const p=await getDoc(D('profiles',uid));return p.exists()?{uid,...p.data()}:{uid,username:'退会した人',rating:0,gone:true}}
+export async function profile(uid){const p=await getDoc(D('profiles',uid));return p.exists()?{uid,...p.data()}:{uid,username:'退会した人',icon:'',rating:0,gone:true}}
 // ---- フレンド
 export async function findUser(name){const k=await getDoc(D('usernames',name.normalize("NFKC").trim().toLowerCase()||'_'));return k.exists()?profile(k.data().uid):null}
 export function watchFriends(cb){return onSnapshot(query(collection(db,'friends'),where('users','array-contains',me.uid)),s=>cb(s.docs.map(d=>{const v=d.data();return {id:d.id,status:v.status,mine:v.from===me.uid,uid:v.users.find(u=>u!==me.uid)}})),()=>cb([]))}
