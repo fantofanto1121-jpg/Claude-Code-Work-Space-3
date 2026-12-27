@@ -140,3 +140,4 @@ input[type=range]{accent-color:var(--shu);width:min(210px,45vw);height:30px}
 .f-chess{--f:38px;--fh:32px}.f-chess .fb{margin-top:14px}.f-chess .lt{background:#e9b877}.f-chess .dk{background:#7d4d3c}.f-chess .pc{width:160%!important;height:calc(var(--f)*2.2)!important;left:-30%;top:calc(var(--fh)*.5 - var(--f)*1.42);z-index:2}.f-chess u{z-index:3;inset:30% 33%;background:rgba(24,74,46,.9);box-shadow:0 0 0 1.5px rgba(255,255,255,.4)}
 .dlg.hd2{width:min(720px,100%)}
 @media (max-width:480px){.fr:not(.seq){grid-template-columns:1fr 1fr;gap:18px 14px}.f-shogi{--f:31px;--fh:34px}.f-chess{--f:31px;--fh:26px}}
+.fld .pwb{position:relative;display:block;margin:0}.fld .pwb input{padding-right:76px}.pwb button{position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:8px 14px;font-size:14px;color:var(--wood)}
