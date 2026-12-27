@@ -1,0 +1,27 @@
+NEXT MOVE 次の一手  素材の出典とライセンス(すべて商用利用可)
+
+[画像]
+Poly Haven (https://polyhaven.com) CC0 1.0
+  木目テクスチャ: Bamboo Veneer / White Maple Veneer / Dark Wood
+  撮影環境: Brown Photostudio 02 / Photo Studio 01
+  盤・駒・背景・アイコンは、これらの木目と下記の書体を使って3Dで描き出したもの
+
+[効果音]
+Kenney (https://kenney.nl) CC0 1.0
+  Impact Sounds / Interface Sounds
+
+[音楽] OpenGameArt (https://opengameart.org) CC0 1.0
+  静かな琴    https://opengameart.org/content/rpjian
+  ゆらぐ琴    https://opengameart.org/content/lapsy-koto
+  谷あいの朝  https://opengameart.org/content/orient-peace-valley
+  終局の音    https://opengameart.org/content/koto-short
+  開始の音    https://opengameart.org/content/midi-pack-2-27-new-tunes
+
+[書体] SIL Open Font License 1.1 (https://openfontlicense.org)
+  Yuji Boku           Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)
+  Zen Kaku Gothic New Copyright 2022 The Zen Kaku Gothic Project Authors (https://github.com/googlefonts/zen-kakugothic)
+  Shippori Mincho     Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
+  いずれも必要な文字だけを抜き出して使用
+
+[プログラム]
+Firebase JavaScript SDK  Copyright Google LLC  Apache License 2.0

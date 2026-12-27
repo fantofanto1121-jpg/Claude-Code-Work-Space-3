@@ -1,0 +1,123 @@
+// Firebase(会員登録・フレンド・ランキング・オンライン対戦)
+import {initializeApp} from 'firebase/app';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from 'firebase/auth';
+import {getFirestore,doc,collection,getDoc,setDoc,updateDoc,deleteDoc,getDocs,query,where,orderBy,limit,onSnapshot,runTransaction,writeBatch,serverTimestamp,getCountFromServer} from 'firebase/firestore';
+import {FB} from './config.js';
+let auth,db,me=null;
+export const delta=(w,l)=>{const d=Math.floor(16.0+(l-w)*0.04);return d<1?1:d>31?31:d};
+const D=(c,i)=>doc(db,c,i),pairOf=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+const ERR={'auth/email-already-in-use':'このメールアドレスはすでに登録されています','auth/invalid-email':'メールアドレスの形が正しくありません','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-credential':'メールアドレスかパスワードが違います','auth/user-not-found':'メールアドレスかパスワードが違います','auth/wrong-password':'メールアドレスかパスワードが違います','auth/too-many-requests':'試行回数が多すぎます。しばらく待ってからもう一度どうぞ','auth/network-request-failed':'通信できませんでした。接続を確認してください','permission-denied':'この操作はできませんでした','unavailable':'通信できませんでした。接続を確認してください','resource-exhausted':'本日の利用上限に達しました。明日またお試しください','auth/password-does-not-meet-requirements':'パスワードをもう少し複雑にしてください'};
+export const msg=e=>ERR[e?.code]||e?.jp||'うまくいきませんでした。もう一度お試しください';
+const fail=t=>{const e=new Error(t);e.jp=t;return e};
+let registering=false;
+export function init(onUser){
+  const app=initializeApp(FB);auth=getAuth(app);db=getFirestore(app);
+  onAuthStateChanged(auth,async u=>{if(registering)return;if(!u){me=null;onUser(null);return}try{onUser(await load(u))}catch(e){onUser(null,e)}});
+}
+async function load(u){
+  const [a,p]=await Promise.all([getDoc(D('users',u.uid)),getDoc(D('profiles',u.uid))]);
+  if(!p.exists()||!a.exists()){me={uid:u.uid,email:u.email,incomplete:true};return me}
+  me={uid:u.uid,email:u.email,settings:a.data().settings||{},activeGame:a.data().activeGame||'',...p.data()};
+  updateDoc(D('users',u.uid),{lastLoginAt:serverTimestamp()}).catch(()=>{});
+  return me;
+}
+export const user=()=>me;
+export function checkName(n){n=n.trim();if([...n].length<2||n.length>12)return 'ユーザー名は2〜12文字にしてください';if(/[\s\/\\.#$\[\]@<>"'`]|__/.test(n))return 'ユーザー名に使えない文字が入っています';return ''}
+async function createDocs(u,name,settings){
+  const key=name.toLowerCase(),b=writeBatch(db);
+  b.set(D('usernames',key),{uid:u.uid});
+  b.set(D('profiles',u.uid),{username:name,key,rating:1500,peak:1500,wins:0,losses:0,draws:0,lastGame:'',lastSeen:serverTimestamp(),createdAt:serverTimestamp()});
+  b.set(D('users',u.uid),{username:name,email:u.email,settings,activeGame:'',createdAt:serverTimestamp(),lastLoginAt:serverTimestamp()});
+  await b.commit();
+}
+export async function register(name,email,pw,settings){
+  name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);
+  if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');
+  registering=true;
+  try{const c=await createUserWithEmailAndPassword(auth,email.trim(),pw);
+    try{await createDocs(c.user,name,settings)}catch(e){await deleteUser(c.user).catch(()=>{});throw e}
+    return await load(c.user)}finally{registering=false}
+}
+export async function completeProfile(name,settings){name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');await createDocs(auth.currentUser,name,settings);return load(auth.currentUser)}
+export const login=(email,pw)=>signInWithEmailAndPassword(auth,email.trim(),pw);
+export const logout=()=>signOut(auth);
+export const resetPw=email=>sendPasswordResetEmail(auth,email.trim());
+export const saveSettings=s=>me&&!me.incomplete?updateDoc(D('users',me.uid),{settings:s,updatedAt:serverTimestamp()}):null;
+export const ping=()=>me&&!me.incomplete?updateDoc(D('profiles',me.uid),{lastSeen:serverTimestamp()}).catch(()=>{}):null;
+export async function removeAccount(pw){
+  const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));
+  const fs=await getDocs(query(collection(db,'friends'),where('users','array-contains',u.uid)));
+  const b=writeBatch(db);fs.forEach(f=>b.delete(f.ref));if(me.key)b.delete(D('usernames',me.key));b.delete(D('profiles',u.uid));b.delete(D('users',u.uid));b.delete(D('queue',u.uid));await b.commit();await deleteUser(u);
+}
+export async function profile(uid){const p=await getDoc(D('profiles',uid));return p.exists()?{uid,...p.data()}:{uid,username:'退会した人',rating:0,gone:true}}
+// ---- フレンド
+export async function findUser(name){const k=await getDoc(D('usernames',name.normalize("NFKC").trim().toLowerCase()||'_'));return k.exists()?profile(k.data().uid):null}
+export function watchFriends(cb){return onSnapshot(query(collection(db,'friends'),where('users','array-contains',me.uid)),s=>cb(s.docs.map(d=>{const v=d.data();return {id:d.id,status:v.status,mine:v.from===me.uid,uid:v.users.find(u=>u!==me.uid)}})),()=>cb([]))}
+export const addFriend=uid=>setDoc(D('friends',pairOf(me.uid,uid)),{users:[me.uid,uid].sort((a,b)=>a<b?-1:1),from:me.uid,status:'pending',createdAt:serverTimestamp()});
+export const acceptFriend=id=>updateDoc(D('friends',id),{status:'accepted'});
+export const removeFriend=id=>deleteDoc(D('friends',id));
+// ---- ランキング
+export async function ranking(kind){
+  const s=await getDocs(query(collection(db,'profiles'),orderBy(kind,'desc'),limit(50)));
+  const list=s.docs.map(d=>({uid:d.id,...d.data()}));let rank=0;
+  if(me&&!me.incomplete){const i=list.findIndex(x=>x.uid===me.uid);const mine=await profile(me.uid);Object.assign(me,mine);const c=await getCountFromServer(query(collection(db,'profiles'),where(kind,'>',mine[kind])));rank=c.data().count+1}
+  return {list,rank};
+}
+// ---- 対局
+const conv=d=>({id:d.id,pending:d.metadata.hasPendingWrites,...d.data()});
+export const watchGame=(id,cb)=>onSnapshot(D('games',id),d=>cb(d.exists()?conv(d):null),()=>cb(null));
+const newGame=(players,profs,o)=>({players,names:profs.map(p=>p.username),ratings:profs.map(p=>p.rating),moves:[],turn:0,winner:-2,reason:'',drawB:false,drawW:false,host:me.uid,pair:'',lastMoveAt:serverTimestamp(),createdAt:serverTimestamp(),...o});
+export async function invite(uid,per,side){
+  const [a,b]=await Promise.all([profile(me.uid),profile(uid)]);if(side==='rand')side=Math.random()<.5?'b':'w';
+  const w=side==='w',ref=doc(collection(db,'games'));
+  await setDoc(ref,newGame(w?[uid,me.uid]:[me.uid,uid],w?[b,a]:[a,b],{kind:'friend',rated:false,per,status:'invited',pair:pairOf(me.uid,uid)}));return ref.id;
+}
+export function watchInvites(cb){return onSnapshot(query(collection(db,'games'),where('players','array-contains',me.uid),where('status','==','invited')),s=>cb(s.docs.map(conv).filter(g=>g.host!==me.uid)),()=>cb([]))}
+export const acceptInvite=id=>updateDoc(D('games',id),{status:'playing',lastMoveAt:serverTimestamp()});
+export const dropInvite=id=>deleteDoc(D('games',id));
+export const setActive=id=>me&&updateDoc(D('users',me.uid),{activeGame:id}).catch(()=>{});
+// レート戦の相手探し
+let seek=null;
+export function startSeek(cb,onErr){
+  stopSeek();const s=seek={on:true};const mine=D('queue',me.uid);
+  (async()=>{
+    await deleteDoc(mine);const p=await profile(me.uid);if(!s.on)return;
+    await setDoc(mine,{uid:me.uid,gameId:'',seen:serverTimestamp(),rating:p.rating});
+    if(!s.on){deleteDoc(mine).catch(()=>{});return}
+    s.un=onSnapshot(mine,d=>{const g=d.data()?.gameId;if(g&&s.on){s.on=false;clearInterval(s.t);s.un();deleteDoc(mine).catch(()=>{});cb(g)}},onErr);
+    const tick=async()=>{
+      if(!s.on||s.busy)return;s.busy=true;
+      try{
+        const q=await getDocs(query(collection(db,'queue'),orderBy('seen','desc'),limit(12)));const newest=q.docs.reduce((a,d)=>Math.max(a,d.data().seen?.toMillis()||0),0);
+        const c=q.docs.map(d=>d.data()).filter(d=>d.uid!==me.uid&&!d.gameId&&d.seen&&newest-d.seen.toMillis()<35000).sort((a,b)=>Math.abs(a.rating-p.rating)-Math.abs(b.rating-p.rating));
+        for(const o of c){if(!s.on)break;const id=await pairUp(o.uid,mine).catch(()=>null);if(id&&s.on){s.on=false;clearInterval(s.t);s.un();cb(id);return}}
+        if(s.on)await updateDoc(mine,{seen:serverTimestamp()}).catch(()=>{});
+      }catch(e){onErr(e)}finally{s.busy=false}
+    };
+    s.t=setInterval(tick,7000);tick();
+  })().catch(onErr);
+}
+async function pairUp(uid,mine){
+  const ref=doc(collection(db,'games')),oq=D('queue',uid);
+  await runTransaction(db,async t=>{
+    const [a,b,pa,pb]=[await t.get(mine),await t.get(oq),await t.get(D('profiles',me.uid)),await t.get(D('profiles',uid))];
+    if(!a.exists()||a.data().gameId||!b.exists()||b.data().gameId||!pb.exists())throw fail('');
+    const w=Math.random()<.5;
+    t.set(ref,newGame(w?[uid,me.uid]:[me.uid,uid],w?[pb.data(),pa.data()]:[pa.data(),pb.data()],{kind:'random',rated:true,per:60,status:'playing'}));
+    t.update(oq,{gameId:ref.id});t.delete(mine);
+  });
+  return ref.id;
+}
+export function stopSeek(){if(!seek)return;const s=seek;seek=null;if(!s.on)return;s.on=false;clearInterval(s.t);s.un?.();deleteDoc(D('queue',me.uid)).catch(()=>{})}
+export const sendMove=(g,usi)=>updateDoc(D('games',g.id),{moves:[...g.moves,usi],turn:1-g.turn,drawB:false,drawW:false,lastMoveAt:serverTimestamp()});
+export const flagDraw=(g,i)=>updateDoc(D('games',g.id),i?{drawW:true}:{drawB:true});
+export async function finish(id,winner,reason){
+  await runTransaction(db,async t=>{
+    const ref=D('games',id),g=(await t.get(ref)).data();if(!g||g.status!=='playing')return;
+    if(g.rated){const ps=[await t.get(D('profiles',g.players[0])),await t.get(D('profiles',g.players[1]))];
+      const d=winner===0?delta(g.ratings[0],g.ratings[1]):delta(g.ratings[1],g.ratings[0]);
+      ps.forEach((s,i)=>{const o=s.data(),r=winner===-1?o.rating:winner===i?o.rating+d:o.rating-d;
+        t.update(s.ref,{rating:r,peak:Math.max(o.peak,r),wins:o.wins+(winner===i?1:0),losses:o.losses+(winner===1-i?1:0),draws:o.draws+(winner===-1?1:0),lastGame:id})})}
+    t.update(ref,{status:'done',winner,reason});
+  });
+}
