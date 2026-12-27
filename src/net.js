@@ -6,7 +6,7 @@ import {FB} from './config.js';
 let auth,db,me=null;
 export const delta=(w,l)=>{const d=Math.floor(16.0+(l-w)*0.04);return d<1?1:d>31?31:d};
 const D=(c,i)=>doc(db,c,i),pairOf=(a,b)=>a<b?a+'_'+b:b+'_'+a;
-const ERR={'auth/email-already-in-use':'このメールアドレスはすでに登録されています','auth/invalid-email':'メールアドレスの形が正しくありません','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-credential':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/user-not-found':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/wrong-password':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/too-many-requests':'試行回数が多すぎます。しばらく待ってからもう一度どうぞ','auth/network-request-failed':'通信できませんでした。接続を確認してください','permission-denied':'この操作はできませんでした','unavailable':'通信できませんでした。接続を確認してください','resource-exhausted':'本日の利用上限に達しました。明日またお試しください','auth/password-does-not-meet-requirements':'パスワードをもう少し複雑にしてください'};
+const ERR={'auth/email-already-in-use':'このメールアドレスはすでに登録されています','auth/invalid-email':'メールアドレスの形が正しくありません','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-credential':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/user-not-found':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/wrong-password':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/too-many-requests':'まちがいが続いたため、一時的に止まっています。下の「パスワードを忘れたとき」から決め直すと、すぐに入れます。しばらく待っても戻ります','auth/network-request-failed':'通信できませんでした。接続を確認してください','permission-denied':'この操作はできませんでした','unavailable':'通信できませんでした。接続を確認してください','resource-exhausted':'本日の利用上限に達しました。明日またお試しください','auth/password-does-not-meet-requirements':'パスワードをもう少し複雑にしてください'};
 export const msg=e=>ERR[e?.code]||e?.jp||'うまくいきませんでした。もう一度お試しください';
 const fail=t=>{const e=new Error(t);e.jp=t;return e};
 let registering=false,tell=()=>{};
