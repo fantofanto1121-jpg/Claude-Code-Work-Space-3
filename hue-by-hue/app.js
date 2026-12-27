@@ -113,10 +113,10 @@ function gallery(c,top){if(c!=cat||top)galY=0;cat=c;$('gt').textContent=c=='自�
   show('gal');const a=$('cats').children[CATS.indexOf(c)];$('cats').scrollTo({left:a.offsetLeft-innerWidth/2+a.offsetWidth/2})}
 /* 塗る前の確認:絵の大きさと塗りかたをえらぶ */
 let pm='';
-function pick(p){const s=prog(p.id),done=s?.done;pm='';$('pkI').style.backgroundImage=`url(t/${p.id}.webp?8)`;$('pkI').style.backgroundPosition=done?'100% 0':'0 0';$('pkT').textContent=p.name;
+function pick(p,again){const s=prog(p.id),done=s?.done;pm=again&&s?.m=='reveal'?'reveal':'';$('pkI').style.backgroundImage=`url(t/${p.id}.webp?8)`;$('pkI').style.backgroundPosition=done?'100% 0':'0 0';$('pkT').textContent=p.name;
   $('pkC').textContent='';for(const t of[p.by,p.cat,LV[lvi(p.n)],`${p.n}か所`,`${p.c}色`])if(t){const e=document.createElement('span');e.textContent=t;$('pkC').append(e)}
-  const u=()=>{[...$('pkM').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==pm));$('pkN').textContent=pm?'塗ったところから、元の絵の細かい陰影が現れます。':'番号の色でそのまま塗ります。'};for(const b of $('pkM').children)b.onclick=()=>{pm=b.dataset.m;u();snd('pick')};u();
-  $('pkV').hidden=!done;$('pkV').onclick=()=>{$('pick').hidden=true;open(p)};$('pkG').textContent=done?'はじめから塗る':'塗る';$('pkG').onclick=()=>{$('pick').hidden=true;open(p,pm,true)};$('pick').hidden=false}
+  const u=()=>{[...$('pkM').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==pm));$('pkN').textContent=(pm?'塗ったところから、元の絵の細かい陰影が現れます。':'番号の色でそのまま塗ります。')+(done?'塗り始めると、今の完成した絵と入れ替わります。':'')};for(const b of $('pkM').children)b.onclick=()=>{pm=b.dataset.m;u();snd('pick')};u();
+  $('pkV').hidden=!done||!!again;$('pkV').onclick=()=>{$('pick').hidden=true;open(p)};$('pkG').textContent=done?'もう一度塗る':'塗る';$('pkG').onclick=()=>{$('pick').hidden=true;open(p,pm,true)};$('pick').hidden=false}
 $('pick').onclick=e=>{if(e.target==$('pick'))$('pick').hidden=true};$('pkX').onclick=()=>$('pick').hidden=true;
 
 /* ---- 設定 ---- */
@@ -136,8 +136,8 @@ function layout(keep){if(!G)return;VW=innerWidth;VH=$('game').clientHeight;D=Mat
   const top=$('fl').parentNode.querySelector('.top').offsetHeight,bot=G.done?$('win').offsetHeight:$('pal').offsetHeight,m=14,s=Math.min((VW-m*2)/G.w,(VH-top-bot-m*2)/G.h);
   F0={s,x:(VW-G.w*s)/2,y:top+(VH-top-bot-G.h*s)/2};if(!keep)V={...F0};need()}
 const goTo=(v,ms=320,f)=>{fly={a:{...V},b:v,t:performance.now(),ms:still?1:ms,f};need()};
-async function open(p,mode='',fresh){if(busy)return;busy=true;if(fresh){db.del('p:'+p.id);db.del('t:'+p.id)}
-  const s=prog(p.id)||{f:[],m:mode};let o;try{o=await load(p.id,s.m||'')}catch{busy=false;show('home');return}busy=false;G=o;G.pic=p;G.pc=0;if(s.done&&!G.done){G.done=true;clear(G);G.done=false}G.f=s.f.filter(i=>o.R[i]);G.done=!!s.done;if(G.done)o.R.forEach(r=>{if(!G.f.includes(r.i))G.f.push(r.i)});G.an=[];G.left=o.pal.map(()=>0);G.tot=o.pal.map(()=>0);replay=null;
+async function open(p,mode='',fresh){if(busy)return;busy=true;// もう一度塗るときも、1か所塗るまでは前の完成を残しておく
+  const s=!fresh&&prog(p.id)||{f:[],m:mode};let o;try{o=await load(p.id,s.m||'')}catch{busy=false;show('home');return}busy=false;G=o;G.pic=p;G.pc=0;if(s.done&&!G.done){G.done=true;clear(G);G.done=false}G.f=s.f.filter(i=>o.R[i]);G.done=!!s.done;if(G.done)o.R.forEach(r=>{if(!G.f.includes(r.i))G.f.push(r.i)});G.an=[];G.left=o.pal.map(()=>0);G.tot=o.pal.map(()=>0);replay=null;
   for(const i of G.f){o.R[i].on=true;paint(o,o.R[i])}
   for(const r of o.R){G.tot[r.c]++;if(!r.on)G.left[r.c]++}
   G.col=G.left.findIndex(n=>n);db.set('last',p.id);
@@ -200,6 +200,7 @@ function frame(t){raf=0;if(!G||cur!='game')return;let more=false;
 function drawReplay(t){const o=G,q=replay;if(!q.t)q.t=t;const N=o.f.length,k=Math.min(N,Math.floor((t-q.t)/q.gap));while(q.k<k){const r=o.R[o.f[q.k++]];r.on=true;paint(o,r);}
   x.drawImage(o.B,0,0);x.drawImage(o.L,0,0);if(q.k>=N){replay=null;o.pc++;o.ft=t;need()}return true}
 $('wPlay').onclick=()=>{if(replay)return;clear(G);replay={k:0,t:0,gap:cl(6000/G.f.length,16,160)};need()};
+$('wAgain').onclick=()=>{if(!replay)pick(G.pic,true)};
 $('wNext').onclick=()=>{const l=MIX,i=l.indexOf(G.pic);for(let k=1;k<l.length;k++){const p=l[(i+k)%l.length];if(!prog(p.id)?.done)return open(p)}gallery('自分の作品')};
 $('wSave').onclick=()=>{const p=G.pic,c=mk(G.w,G.h),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(G.pat?G.img:G.L,0,0);c.toBlob(async b=>{const f=new File([b],p.name+'.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
 $('bFit').onclick=()=>goTo(F0);
