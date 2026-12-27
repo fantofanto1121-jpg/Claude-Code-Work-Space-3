@@ -17,7 +17,7 @@ by={g[0]:g for g in GAMES};A,B=by['shogi'],by['momonga'];acc=[g for g in GAMES i
 sq=lambda c,g:f'<a class="sq {c}" data-id="{g[0]}" href="{g[3]}" aria-label="{g[1]}で遊ぶ"><img src="img/{g[0]}.webp" alt=""></a><span class="cap c{c}" aria-hidden="true">{cap(g[1])}</span>'
 T=f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>LapBit | 無料ブラウザゲーム</title><meta name="description" content="将棋、パズル、レース、ぬり絵。LapBitの無料ゲーム{N}本を、インストールなしでブラウザから。">
+<title>LapBit | 無料ブラウザゲーム</title><meta name="claude:search" content="LapBitの無料ブラウザゲーム20本をまとめたポータルサイト。将棋、パズル、アクションなどを絵の一覧からしぼり込み、選んだゲームを開く。紺色の背景に、ロゴの形をした大きな絵が並ぶ。"><meta name="description" content="将棋、パズル、レース、ぬり絵。LapBitの無料ゲーム{N}本を、インストールなしでブラウザから。">
 <meta name="theme-color" content="#222c45"><link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="LapBit | 無料ブラウザゲーム"><meta property="og:description" content="インストールなしで遊べるゲーム{N}本"><meta property="og:image" content="{U}img/og.jpg"><meta property="og:url" content="{U}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{U}">
 <link rel="stylesheet" href="style.css"></head><body>
