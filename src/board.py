@@ -1,6 +1,6 @@
 import os,re,glob,shutil,subprocess
 from PIL import Image,ImageDraw,ImageFont
-S='/home/claude/board/site/';O='/home/claude/dl/out3/';U='https://board-game-taisen.onrender.com/'
+S='/home/claude/board/site/';O='/home/claude/dl/out3/';U='https://chess-taisen.onrender.com/'
 NAME={'shogi':'将棋','reversi':'リバーシ','chess':'チェス','go':'囲碁'}
 shutil.move(S+'go/img/av',S+'img/av')
 for i in range(1,6): shutil.move(S+f'go/snd/m{i}.mp3',S+f'snd/m{i}.mp3')
