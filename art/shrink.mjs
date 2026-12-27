@@ -1,0 +1,3 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {textureCompress,prune,dedup} from '@gltf-transform/functions';import sharp from 'sharp';
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
+for(const f of process.argv.slice(2)){const d=await io.read(f==='car'?'../t2/car0.glb':`../glb/${f}.glb`);await d.transform(dedup(),prune(),textureCompress({encoder:sharp,targetFormat:'webp',slots:/^(?!baseColor)/,resize:[512,512],quality:72}),textureCompress({encoder:sharp,targetFormat:'webp',slots:/baseColor/,resize:[1024,1024],quality:74}));await io.write(`../t2/${f}.glb`,d)}

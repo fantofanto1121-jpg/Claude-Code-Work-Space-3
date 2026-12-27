@@ -8,16 +8,17 @@ class Run{
     el.addEventListener('pointerdown',dn);this.off=[];const on=(t,n,f)=>{t.addEventListener(n,f);this.off.push(()=>t.removeEventListener(n,f))};on(window,'pointerup',up);on(window,'pointercancel',up);on(window,'blur',up);on(window,'keydown',e=>{if(e.code==='Space'&&!e.repeat&&modal.hidden){e.preventDefault();this.down()}});on(window,'keyup',e=>{if(e.code==='Space')up()});el.addEventListener('contextmenu',e=>e.preventDefault());
     this.start()}
   async start(){const m=await import('./game.js').catch(()=>null);if(this.dead)return;if(!m){toast('読み込めませんでした。もう一度お試しください');return go('home',null,true)}this.m=m;
-    this.r=m.rng(this.day?m.hash('giri'+this.a.day):Math.random()*2**31|0);this.G=new m.Game({el:this.el,S,snd:play,vibe,tick:dt=>this.tick(dt)});this.bag=[];this.seq=[];this.G.get(this.peek(0)).catch(()=>{});
+    this.r=m.rng(this.day?m.hash('giri'+this.a.day):Math.random()*2**31|0);this.G=new m.Game({el:this.el,S,snd:play,vibe,tick:dt=>this.tick(dt)});this.bag=[];this.seq=[];this.seeds=[];this.G.ready(this.peek(0),this.sd(0)).catch(()=>{});
     if(!this.day&&S.rival)net.rivals().then(l=>{this.rv=l.sort((a,b)=>a.best-b.best);this.hud()}).catch(()=>{});this.next()}
   // 8種類をひと回りずつ混ぜて出す
   peek(i){while(this.seq.length<=i){if(!this.bag.length){this.bag=[...ORDER];for(let j=7;j>0;j--){const k=this.r()*(j+1)|0;[this.bag[j],this.bag[k]]=[this.bag[k],this.bag[j]]}if(!this.seq.length){/* 最初はわかりやすいお題から */const e=['tea','car','chest'].find(x=>this.bag[0]===x);if(!e){const i=this.bag.indexOf(['tea','car','chest'][this.r()*3|0]);[this.bag[0],this.bag[i]]=[this.bag[i],this.bag[0]]}}else if(this.bag[0]===this.seq[this.seq.length-1])this.bag.push(this.bag.shift())}this.seq.push(this.bag.shift())}return this.seq[i]}
-  async next(){if(this.dead)return;if(this.day?this.n>=10:this.life<=0)return this.finish();const i=this.n++,k=this.peek(i),el=this.el;this.k=1+Math.min(1.2,i*.05);this.line=Math.min(.9,.55+i*.022);this.blind=i>=9&&this.r()<.28||this.day&&i===9;const sd=this.r()*2**31|0;
-    this.state='load';const w=setTimeout(()=>$('.ld',el).classList.add('on'),250);let o;try{o=await this.G.show(k,this.m.rng(sd))}catch(e){console.warn(e);clearTimeout(w);if(this.dead)return;this.fails=(this.fails||0)+1;if(this.fails>3){toast('通信できませんでした。接続を確認してください');return go('home',null,true)}$('.ld',el).classList.add('on');await wait(900);this.n--;return this.next()}
+  sd(i){const r=this.m.rng(this.sd0??=this.r()*2**31|0);let v;for(let j=0;j<=i;j++)v=r()*2**31|0;return v}
+  async next(){if(this.dead)return;if(this.day?this.n>=10:this.life<=0)return this.finish();const i=this.n++,k=this.peek(i),el=this.el;this.k=1+Math.min(1.2,i*.05);this.line=Math.min(.9,.55+i*.022);this.blind=i>=9&&this.r()<.28||this.day&&i===9;
+    this.state='load';const w=setTimeout(()=>$('.ld',el).classList.add('on'),250);let o;try{o=await this.G.show(k,this.sd(i))}catch(e){console.warn(e);clearTimeout(w);if(this.dead)return;this.fails=(this.fails||0)+1;if(this.fails>3){toast('通信できませんでした。接続を確認してください');return go('home',null,true)}$('.ld',el).classList.add('on');await wait(900);this.n--;return this.next()}
     clearTimeout(w);if(this.dead)return;$('.ld',el).classList.remove('on');this.o=o;this.k0=k;this.lp=o.loop?loop(o.loop[0]):null;this.passed=false;$('.jd',el).innerHTML='';$('.ok',el).hidden=true;el.classList.remove('dark');
-    $('.odai',el).innerHTML=`<b>${ODAI[k][0]}</b>${this.blind?'<small>途中で見えなくなります</small>':''}`;$('.hint',el).classList.toggle('on',i<2);this.hud();this.state='ready';this.G.state='ready';this.G.get(this.peek(i+1)).catch(()=>{});if(this.hold)this.go()}
+    $('.odai',el).innerHTML=`<b>${ODAI[k][0]}</b>${this.blind?'<small>途中で見えなくなります</small>':''}`;$('.hint',el).classList.toggle('on',i<2);this.hud();this.state='ready';this.G.state='ready';{const f=j=>this.G.ready(this.peek(j),this.sd(j));f(i+1).then(()=>f(i+2)).catch(()=>{})}if(this.hold)this.go()}
   hud(){const el=this.el;$('#sc',el).textContent=this.score.toLocaleString();if(this.day)$('#cn',el).textContent=`${this.n}/10`;else $$('.lf i',el).forEach((x,i)=>x.classList.toggle('x',i>=this.life));const r=this.rv?.find(p=>p.best>this.score);$('#rv',el).textContent=this.day?'今日の10本':r?`あと${(r.best-this.score+1).toLocaleString()}で ${r.username} を抜く`:this.rv?.length?'いまトップです':''}
-  down(){this.hold=true;if(this.state==='ready')this.go()}
+  down(){this.hold=true;if(this.skip){this.skip();this.hold=false}if(this.state==='ready')this.go()}
   up(){this.hold=false;if(this.state==='run'&&this.held){this.held=false;this.lp?.set(0,1)}}
   go(){this.state='run';this.held=true;this.G.state='run';this.acc=0;$('.hint',this.el).classList.remove('on')}
   tick(dt){const o=this.o;if(!o)return;
@@ -33,7 +34,7 @@ class Run{
     else{this.state='judge';this.G.state='judge';const q=(p-.5)/.5;g=`${ODAI[this.k0][2]} ${o.gap(p)}`;if(miss){t='はやすぎ';c='bad'}else{pts=Math.round(100*q*q);if(p>=.97){this.chain++;pts=(pts+50)*Math.min(5,this.chain);t='神ぎり';c='kami'}else{this.chain=0;[t,c]=p>=.93?['ぎりぎり','good']:p>=.85?['おしい','']:['セーフ','']}}}
     if(miss){this.chain=0;this.life--;vibe(over?[60,40,90]:50);if(!over)play('lose',.6)}else{play(c==='kami'?'win':'cup',c==='kami'?.8:.9);if(c==='kami'){vibe([15,30,15]);play('cheer',.3)}}
     this.bestChain=Math.max(this.bestChain,this.chain);this.score+=pts;this.log.push({k:this.k0,p,miss,over,g:over?'':o.gap(p),pts});$('.ok',el).hidden=true;
-    if(over)await wait(260);if(this.dead)return;$('.jd',el).innerHTML=`<div class="${c}"><b>${t}</b><span class="num">${g}</span>${pts?`<em class="num">+${pts}${this.chain>1?`<small>${this.chain}連続</small>`:''}</em>`:''}</div>`;this.hud();await wait(over?1500:c==='kami'?1450:1250);while(!modal.hidden&&!this.dead)await wait(200);this.next()}
+    if(over)await wait(260);if(this.dead)return;$('.jd',el).innerHTML=`<div class="${c}"><b>${t}</b><span class="num">${g}</span>${pts?`<em class="num">+${pts}${this.chain>1?`<small>${this.chain}連続</small>`:''}</em>`:''}</div>`;this.hud();await Promise.race([wait(over?1300:c==='kami'?1200:950),new Promise(r=>setTimeout(()=>this.skip=r,420))]);this.skip=null;while(!modal.hidden&&!this.dead)await wait(200);this.next()}
   async finish(){this.state='end';this.lp?.stop();const best=me?.st?.best||0,ok=this.log.filter(l=>!l.miss).sort((a,b)=>b.p-a.p)[0];let rank=0,saved=true;
     try{if(this.day){await net.endDay(this.a.day,this.score);dayRec[this.a.day]={score:this.score,done:true};const r=await net.ranking('day',this.a.day);rank=r.rank}else if(this.score>0){await net.save(this.score,this.bestChain);if(this.score>best){const r=await net.ranking('best');rank=r.rank}}}catch(e){console.warn(e);saved=false}
     if(this.dead)return;const nb=!this.day&&this.score>best;play(nb||this.day?'win':'lose',.7);
@@ -47,5 +48,7 @@ class Run{
 for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.fonts?.load('40px Logo');document.fonts?.load('700 40px Num');
 cur='welcome';history.replaceState({n:cur},'');draw();
-const sp=$('#splash');if(sessionStorage.gg_s)sp.remove();else{sessionStorage.gg_s=1;setTimeout(()=>{sp.classList.add('off');setTimeout(()=>sp.remove(),600)},1500)}
+const sp=$('#splash');if(sessionStorage.gg_s)sp.remove();else{sessionStorage.gg_s=1;setTimeout(()=>{sp.classList.add('off');setTimeout(()=>sp.remove(),450)},750)}
 initNet();window.__gg={go,get view(){return view}};
+const idle=window.requestIdleCallback||(f=>setTimeout(f,400));addEventListener('load',()=>idle(()=>import('./game.js').then(m=>m.warm()).catch(()=>{})));
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
