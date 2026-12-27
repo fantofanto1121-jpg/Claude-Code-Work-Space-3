@@ -96,7 +96,7 @@ V.home=()=>{
   return e};
 const setup=LS.get('setup',{level:1,side:'b',handicap:'none'});
 const HOPT=Object.entries(HANDICAP).map(([k,v])=>[k,v]);
-V.cpu=()=>{const e=page('CPU対戦',`<h3>強さ</h3>${seg('level',[[0,'レベル1','駒の動きを覚えた人'],[1,'レベル2','慣れてきた人'],[2,'レベル3','定跡を少し知る人'],[3,'レベル4','詰みが見える人'],[4,'レベル5','指しなれた人'],[5,'レベル6','いちばん強い']],setup.level)}<h3>手番</h3>${seg('side',[['b','先手'],['w','後手'],['r','振り駒']],setup.side)}<h3>手合割(CPUが駒を落とします)</h3>${seg('handicap',HOPT,setup.handicap)}<p class="note" style="margin-top:8px">駒落ちでは、CPUが先に指します。</p><div style="margin-top:26px"><button class="btn main wide" id="st">対局を始める</button></div>`);
+V.cpu=()=>{const e=page('CPU対戦',`<h3>強さ</h3>${seg('level',[[0,'レベル1','はじめて指す人'],[1,'レベル2','駒の動きを覚えた人'],[2,'レベル3','少し慣れてきた人'],[3,'レベル4','駒損しなくなった人'],[4,'レベル5','定跡を少し知る人'],[5,'レベル6','いちばん強い']],setup.level)}<h3>手番</h3>${seg('side',[['b','先手'],['w','後手'],['r','振り駒']],setup.side)}<h3>手合割(CPUが駒を落とします)</h3>${seg('handicap',HOPT,setup.handicap)}<p class="note" style="margin-top:8px">駒落ちでは、CPUが先に指します。</p><div style="margin-top:26px"><button class="btn main wide" id="st">対局を始める</button></div>`);
   onSeg(e,(k,v)=>{setup[k]=k==='level'?+v:v;LS.set('setup',setup)});
   $('#st',e).onclick=()=>go('game',{mode:'cpu',level:setup.level,handicap:setup.handicap,side:setup.handicap!=='none'?0:setup.side==='r'?(Math.random()<.5?0:1):setup.side==='w'?1:0,moves:[]});return e};
 let lh='none';V.local=()=>{const e=page('二人対戦',`<p class="note">1台の端末を二人で使います。</p><h3>手合割(後手側が駒を落とします)</h3>${seg('h',HOPT,lh)}<h3>盤の向き</h3><div class="set" style="border:0;padding-top:0"><div>一手ごとに盤を回す<small>オフのときは、向かい合って座って指せます</small></div><input type="checkbox" class="sw" id="af" ${S.autoFlip?'checked':''}></div><div style="margin-top:22px"><button class="btn main wide" id="st">対局を始める</button></div><h3>離れた友達と指すとき</h3><button class="btn wide" id="fr">フレンドと対局する</button>`);
@@ -266,7 +266,7 @@ class Play{
     }
   }
   undo(){if(this.over||!this.g.moves.length||this.busy)return;if(this.mode==='cpu'){stopThink();this.g.pop();if(this.g.pos.t!==this.side&&this.g.moves.length)this.g.pop()}else this.g.pop();this.sel=this.hintM=null;if(this.mode==='local'&&S.autoFlip)this.flip=this.g.pos.t===1;this.build();this.save();if(this.mode==='cpu'&&this.g.pos.t!==this.side)this.next()}
-  async hint(){if(!this.myTurn()||this.thinking)return;this.thinking=true;const n=this.g.moves.length,b=$('#ht',this.el);b.disabled=true;b.textContent='考え中';try{const r=await cpuThink({handicap:this.g.handicap,moves:this.g.usi(),level:4});if(!this.dead&&this.g.moves.length===n){this.sel=null;this.hintM=fromUsi(r.move);this.paint()}}catch{}this.thinking=false;b.disabled=false;b.textContent='ヒント'}
+  async hint(){if(!this.myTurn()||this.thinking)return;this.thinking=true;const n=this.g.moves.length,b=$('#ht',this.el);b.disabled=true;b.textContent='考え中';try{const r=await cpuThink({handicap:this.g.handicap,moves:this.g.usi(),level:6});if(!this.dead&&this.g.moves.length===n){this.sel=null;this.hintM=fromUsi(r.move);this.paint()}}catch{}this.thinking=false;b.disabled=false;b.textContent='ヒント'}
   async resign(){if(this.over)return;if(this.mode==='online'&&this.data?.status!=='playing')return;const sd=this.mode==='local'?this.g.pos.t:this.side;if(!await ask('投了しますか',this.mode==='local'?`${sd?'後手':'先手'}の負けになります。`:'この対局は負けになります。','投了する','続ける'))return;if(this.over||this.dead)return;if(this.mode==='online')return this.fin(1-this.side,'resign');if(this.mode==='cpu')stopThink();this.end(1-sd,'resign')}
   async menu(){
     const dec=!this.over&&this.myTurn()&&this.g.canDeclare();

@@ -31,7 +31,7 @@ function evaluate(p){
   return p.t?-v:v;
 }
 const TS=1<<19,TK=new Int32Array(TS),TV=new Int16Array(TS),TM=new Int16Array(TS),TD=new Int8Array(TS),TF=new Uint8Array(TS);
-let nodes=0,stopAt=0,stop=false,hist=new Int32Array(1<<15),kill=[],rep=new Map();
+let qMax=7,nodes=0,stopAt=0,stop=false,hist=new Int32Array(1<<15),kill=[],rep=new Map();
 const now=()=>performance.now();
 function order(p,ms,tt,ply){
   const n=ms.length,sc=new Int32Array(n),b=p.b,k=kill[ply]||0;
@@ -53,7 +53,7 @@ function quies(p,a,b,d){
 }
 function search(p,d,a,b,ply,nul){
   const chk=p.inCheck();if(chk&&ply<40)d++;
-  if(d<=0)return quies(p,a,b,7);
+  if(d<=0)return quies(p,a,b,qMax);
   nodes++;if((nodes&1023)===0&&now()>stopAt)stop=true;if(stop)return 0;
   const key=p.key(),r=rep.get(key)||0;if(r)return chk?120:-20;
   const i=(p.k1&(TS-1)),a0=a;let tt=0;
@@ -87,13 +87,21 @@ const BOOK=`7g7f 3c3d 2g2f 4c4d 3i4h 8b4b 5i6h 5a6b 6h7h 6b7b 5g5f 7b8b
 2g2f 3c3d 7g7f 4c4d 3i4h 3a4b 5g5f 4b4c 5i6h 8b3b 6h7h 5a6b
 7g7f 3c3d 2g2f 5c5d 2f2e 8b5b 3i4h 5d5e 5i6h 2b3c 4h4g 5a6b`.split('\n').map(s=>s.split(' '));
 function book(u){const c=new Set();for(const l of BOOK)if(l.length>u.length&&u.every((x,i)=>l[i]===x))c.add(l[u.length]);const a=[...c];return a.length?a[Math.random()*a.length|0]:null}
+// d:読む手数 q:取り合いを読む深さ noise:判断のぶれ miss:うっかり悪手を指す割合 blind:詰みを見落とす割合
 export const LEVELS=[
-  {d:1,ms:300,noise:420},{d:2,ms:500,noise:210},{d:2,ms:700,noise:70},{d:4,ms:900,noise:24},{d:30,ms:1400,noise:0},{d:30,ms:4200,noise:0}];
+  {d:1,q:0,ms:300,noise:520,miss:.4,blind:.8},
+  {d:1,q:1,ms:300,noise:420,miss:.24,blind:.5},
+  {d:1,q:3,ms:400,noise:300,miss:.12,blind:.25},
+  {d:2,q:4,ms:600,noise:220,miss:.06,blind:.1},
+  {d:2,q:7,ms:700,noise:110,miss:.02,blind:0},
+  {d:3,q:7,ms:900,noise:45,miss:0,blind:0},
+  {d:30,q:7,ms:1400,noise:0,miss:0,blind:0}]; // 最後はヒント用
+export const HINT=6;
 export function think({handicap,moves,level,ms}){
   const g=Game.from(handicap,moves),p=g.pos,cfg=LEVELS[level]||LEVELS[5];
   const root=p.legal();if(!root.length)return {move:null,score:-MATE};
-  if(handicap==='none'&&level>=2&&moves.length<12){const b=book(moves);if(b&&root.includes(fromUsi(b)))return {move:b,score:0,book:true}}
-  nodes=0;stop=false;hist.fill(0);kill=[];rep=new Map();for(const k of g.keys.slice(-30,-1))rep.set(k,1);
+  if(handicap==='none'&&level>=3&&moves.length<12){const b=book(moves);if(b&&root.includes(fromUsi(b)))return {move:b,score:0,book:true}}
+  qMax=cfg.q;nodes=0;stop=false;hist.fill(0);TK.fill(0);kill=[];rep=new Map();for(const k of g.keys.slice(-30,-1))rep.set(k,1);
   stopAt=now()+(ms||cfg.ms);let list=root.map(x=>({x,v:0})),done=[],depth=0;
   for(let d=1;d<=cfg.d;d++){
     let a=-MATE*2;const cur=[];
@@ -111,6 +119,8 @@ export function think({handicap,moves,level,ms}){
   }
   if(!done.length)done=list;
   let best=done[0];
-  if(cfg.noise&&best.v<MATE-200){let bv=-1e9;for(const q of done){const v=q.v+(Math.random()+Math.random()-1)*cfg.noise;if(v>bv){bv=v;best=q}}}
+  if(cfg.blind&&best.v>MATE-200&&done.length>1&&Math.random()<cfg.blind)done=done.filter(q=>q.v<=MATE-200).length?done.filter(q=>q.v<=MATE-200):done,best=done[0];
+  if(cfg.miss&&best.v<MATE-200&&Math.random()<cfg.miss){const h=done.slice(0,Math.ceil(done.length*.6));best=h[Math.random()*h.length|0]}
+  else if(cfg.noise&&best.v<MATE-200){let bv=-1e9;for(const q of done){const v=q.v+(Math.random()+Math.random()-1)*cfg.noise;if(v>bv){bv=v;best=q}}}
   return {move:toUsi(best.x),score:best.v,depth,nodes};
 }
