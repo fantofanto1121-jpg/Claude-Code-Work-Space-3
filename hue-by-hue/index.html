@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>HUE BY HUE</title>
+<meta name="description" content="番号の色をタップして塗る、245枚の塗り絵">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#222c45">
+<meta name="apple-mobile-web-app-title" content="Hue by Hue">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+@font-face{font-family:"Bowlby One";src:url(bowlby.woff2) format("woff2");font-display:block}
+:root{color-scheme:light;--sky:#c9e3ea;--sky2:#aed2dc;--ink:#1c2b47;--soft:#4c607d;--red:#d9472b;--redd:#a83018;--sun:#f5c044;--card:#fff;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--sky)}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-weight:900;font-size:21px;line-height:1.2}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{display:block;width:100%;background:var(--red);color:#fff;font-weight:900;font-size:18px;min-height:58px;padding:8px 24px;border-radius:14px;box-shadow:0 5px 0 var(--redd)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
+.go small{display:block;font-size:14px;font-weight:700;line-height:1.3}
+.sub{display:block;width:100%;min-height:52px;border-radius:14px;font-weight:700;background:#fff;box-shadow:0 4px 0 var(--sky2)}
+.sub:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sky2)}
+.ic{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:14px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#splash{position:fixed;inset:0;z-index:20;background:#222c45;overflow:hidden;transition:opacity .5s}
+#splash img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(136vw,1200px);max-width:none;opacity:0;transition:opacity .5s;-webkit-mask-image:linear-gradient(transparent 2%,#000 20%,#000 80%,transparent 98%);mask-image:linear-gradient(transparent 2%,#000 20%,#000 80%,transparent 98%)}
+/* ホーム */
+#home{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:auto;padding:calc(18px + var(--st)) 24px calc(22px + var(--sb))}
+#title{display:block;width:100%;flex:none}
+#sheet{flex:1;min-height:0;margin:14px 0 26px;position:relative;display:grid;place-items:center;container-type:size}
+#hc{background:#fff;border-radius:6px;box-shadow:0 2px 0 var(--sky2),0 18px 34px -10px rgba(28,43,71,.35);transform:rotate(-1.6deg)}
+.btns{display:grid;gap:14px;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:760px) and (max-height:760px){#home{max-width:980px;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;column-gap:44px;align-items:center}#sheet{grid-row:1/3;grid-column:1;height:100%}#title{grid-column:2;align-self:end}.btns{grid-column:2;align-self:start}}
+/* 一覧 */
+.bar{position:sticky;top:0;z-index:3;background:var(--sky);padding-top:var(--st)}
+.hd{max-width:1080px;margin:auto;height:58px;display:flex;align-items:center;gap:4px;padding:0 8px}.hd h2{flex:1;text-align:center}
+#cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 12px;max-width:1080px;margin:auto}#cats::-webkit-scrollbar{display:none}
+#cats button{flex:none;min-height:44px;padding:4px 16px;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
+#cats button[aria-pressed=true]{background:var(--ink);color:#fff}
+#grid{max-width:1080px;margin:auto;padding:4px 16px calc(40px + var(--sb));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+@media(min-width:620px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:900px){#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pic{display:block;text-align:left}
+.pic .im{display:block;position:relative;aspect-ratio:1;border-radius:8px;background:#fff 0 0/200% 100% no-repeat;box-shadow:0 2px 0 var(--sky2),0 10px 18px -8px rgba(28,43,71,.3);overflow:hidden;transition:transform .12s}
+.pic:active .im{transform:scale(.97)}
+.pic.done .im{background-position:100% 0}.pic.mid .im{background-size:cover}
+.pic b{display:block;margin-top:8px;font-size:15px;line-height:1.35}.pic small{display:block;font-size:13px;color:var(--soft);line-height:1.4}
+.pr{position:absolute;left:10px;right:10px;bottom:10px;height:7px;border-radius:5px;background:#dfe8ec;overflow:hidden}.pr i{display:block;height:100%;background:var(--red)}
+.ok{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}.ok svg{width:18px;height:18px;stroke-width:3.4}
+#none{max-width:420px;margin:60px auto;padding:0 24px;text-align:center}
+.src{max-width:1080px;margin:auto;padding:0 20px calc(40px + var(--sb));font-size:13px;color:var(--soft)}
+/* 塗る画面 */
+#game{position:fixed;inset:0;height:100dvh;background:#e6f1f4;user-select:none;-webkit-user-select:none;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.top{position:absolute;left:0;right:0;top:0;padding:var(--st) 6px 0;height:calc(58px + var(--st));display:flex;align-items:center;gap:2px;background:var(--sky)}
+.stat{flex:1;text-align:center;line-height:1.25;font-weight:700;font-size:15px}.stat span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meter{height:8px;max-width:220px;margin:5px auto 0;border-radius:6px;background:#fff;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.fl{position:absolute;right:12px;bottom:calc(112px + var(--sb));display:grid;gap:10px}
+.fl button{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 0 var(--sky2),0 6px 14px rgba(28,43,71,.22)}.fl button:active{background:var(--sun)}
+#pal{position:absolute;left:0;right:0;bottom:0;height:calc(98px + var(--sb));padding:12px 12px var(--sb);background:var(--sky);display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;align-items:flex-start}#pal::-webkit-scrollbar{display:none}
+#pal::before,#pal::after{content:"";margin:auto}
+.sw{flex:none;width:58px;height:72px;position:relative;transition:width .3s,opacity .3s,margin .3s}
+.sw em{position:absolute;left:3px;top:3px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 20px/1 "Zen Kaku Gothic New",sans-serif;box-shadow:inset 0 0 0 1.5px rgba(28,43,71,.22);transition:transform .15s;background:conic-gradient(var(--c) 0 0)}
+.sw i{position:absolute;left:9px;right:9px;bottom:0;height:6px;border-radius:4px;background:#fff;overflow:hidden}.sw i::after{content:"";display:block;height:100%;width:var(--p);background:var(--ink);transition:width .25s}
+.sw[aria-pressed=true] em{transform:scale(1.02);box-shadow:0 0 0 3px var(--sky),0 0 0 6px var(--ink)}
+.sw.end{width:0;opacity:0;margin-right:-9px;pointer-events:none}
+.sw.no em{animation:shake .3s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#toast{position:absolute;left:50%;top:calc(68px + var(--st));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:12px;font-size:15px;font-weight:700;white-space:nowrap;transition:opacity .25s;opacity:0;pointer-events:none}
+#win{position:absolute;left:0;right:0;bottom:0;background:var(--sky);padding:20px 20px calc(22px + var(--sb));animation:u .35s ease-out}#win>div{max-width:480px;margin:auto;display:grid;gap:14px}#win h2{font-size:25px}
+@keyframes u{from{transform:translateY(60%);opacity:0}}@keyframes f{from{opacity:0}}
+.veil{position:fixed;inset:0;background:rgba(20,32,56,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5;animation:f .18s}
+.box{background:#f3f9fb;width:100%;max-width:520px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + var(--sb));animation:u .22s ease-out}
+@media(min-width:620px){.veil{align-items:center}.box{border-radius:22px}}
+.row{display:flex;align-items:center;justify-content:space-between}.box h2{font-size:24px}
+/* 設定 */
+#set{min-height:100dvh}.list{max-width:560px;margin:auto;padding:4px 20px calc(40px + var(--sb))}
+.list h3{font-size:15px;font-weight:900;margin:22px 0 8px;color:var(--soft)}
+.grp{background:#fff;border-radius:16px;padding:2px 18px}
+.opt{display:flex;gap:14px;justify-content:space-between;align-items:center;min-height:62px;font-weight:700;width:100%;text-align:left;padding:8px 0}.opt+.opt{border-top:1px solid #dbe8ed}
+.opt small{display:block;font-size:13px;font-weight:500;line-height:1.45;color:var(--soft)}
+.opt i{flex:none;width:52px;height:32px;border-radius:20px;background:#a9b9c4;position:relative;transition:background .15s}.opt i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.opt[aria-checked=true] i{background:var(--red)}.opt[aria-checked=true] i::after{left:24px}
+.seg{display:flex;gap:6px;flex:none}.seg button{min-width:48px;min-height:44px;border-radius:10px;background:#e3eef2;font-weight:700}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.list .src{padding:20px 4px 0}.del{color:var(--redd)}
+</style></head><body>
+<div id="splash"><img src="lapbit.png" alt="Lapbit GAMES &amp; APPS"></div>
+<main id="home" hidden>
+<svg id="title" viewBox="0 0 640 128" role="img" aria-label="HUE BY HUE"></svg>
+<div id="sheet"><canvas id="hc" role="img" aria-label="番号のついた線画に少しずつ色が入っていく見本"></canvas></div>
+<div class="btns"><button class="go" id="cont" hidden></button><button class="go" id="toGal">絵をえらぶ</button><div class="two"><button class="sub" id="toMine">自分の作品</button><button class="sub" id="hSet">設定</button></div></div>
+</main>
+<section id="gal" hidden><div class="bar"><div class="hd"><button class="ic" data-home aria-label="ホームへもどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="gt">絵をえらぶ</h2><button class="ic" id="gSet" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div><div id="cats"></div></div>
+<div id="grid"></div><div id="none" hidden><p style="font-weight:700;margin-bottom:18px">まだ塗った絵がありません。</p><button class="go" id="noneGo">絵をえらぶ</button></div></section>
+<section id="set" hidden><div class="bar"><div class="hd"><button class="ic" id="sBack" aria-label="もどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>設定</h2><span class="ic"></span></div></div>
+<div class="list"><h3>音と振動</h3><div class="grp" id="o1"></div><h3>塗りかた</h3><div class="grp" id="o2"></div><h3>データ</h3><div class="grp"><button class="opt del" id="wipe"><span>塗った記録をすべて消す</span></button></div>
+<p class="src">イラストは Open Clip Art Library のパブリックドメイン作品、名画はすべてパブリックドメインです。BGMはサティ「ジムノペディ第1番」(ロビン・アルチアトーレ)、バッハ「前奏曲 ハ長調」(石坂キミコ)と「ゴルトベルク変奏曲 アリア」で、いずれもパブリックドメインまたは CC0 の録音です。効果音は Kenney の CC0 素材です。</p></div></section>
+<section id="game" hidden><canvas id="cv"></canvas>
+<div class="top"><button class="ic" id="back" aria-label="絵をえらぶ画面へもどる"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="stat"><span id="nm"></span><div class="meter"><i id="mt"></i></div></div><button class="ic" id="gear" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+<div class="fl" id="fl"><button id="bHint" aria-label="まだ塗っていない場所を探す"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg></button><button id="bFit" aria-label="全体を表示"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div id="pal"></div><div id="toast" role="status"></div>
+<div id="win" hidden><div><h2 id="wt"></h2><button class="go" id="wNext">次の絵へ</button><div class="two"><button class="sub" id="wPlay">塗った順に見る</button><button class="sub" id="wSave">画像を保存</button></div></div></div></section>
+<div class="veil" id="ask" hidden><div class="box"><h2 id="at"></h2><p id="ap" style="margin:10px 0 18px"></p><div style="display:grid;gap:14px"><button class="go" id="aY"></button><button class="sub" id="aN">やめる</button></div></div></div>
+<script src="pics.js"></script><script src="app.js"></script>
+</body></html>
