@@ -7,3 +7,6 @@
 - `src/firestore.rules` データベースのルール。ほかの作品の分も含む全体版
 - `src/shell_a.js` `play.js` `tail.js` 画面まわり(`build.sh` でつなげて組み立てる)
 - `art/scene.py` ホームの絵とアイコン(Blender)
+
+## 種目ごとのアプリ
+`eight-ball/`(ビリヤード)・`nine-hole/`(ミニゴルフ)・`face-off/`(エアホッケー)・`takkyu-rally/`(卓球)。`src/split.py` が共通のコードから1種目ずつ組み立てる。

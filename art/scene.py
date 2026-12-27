@@ -183,4 +183,24 @@ if which=='icon':
   sph(c,-c,.92,.92,mat('pb','#f08a1c',.38,coat=.25))
   area(-5,5,8,2.4,1150,0,0,0);area(6,-2,7,4,220,0,0,0,(.88,.94,1))
   cam((0,-3.0,14),(0,.0,.12),58)
+if which.startswith('ic_'):
+  g=which[3:];floor=lambda m:box(0,0,-.2,30,30,.4,m,0)
+  if g=='billiards':
+    floor(felt(GREEN));face(sph(-.12,.1,1.5,1.5,mat('b8','#ffffff',.1,'b8.png',1,uv=True,coat=1)),(.1,-.3,1),.1)
+    face(sph(2.15,1.98,1.5,1.5,mat('b1','#ffffff',.1,'b1.png',1,uv=True,coat=1)),(-.35,-.3,1),-.2);face(sph(-2.5,1.95,1.5,1.5,mat('b11','#ffffff',.1,'b11.png',1,uv=True,coat=1)),(.3,-.2,1),.35)
+  if g=='golf':
+    R=1.25;x,y=.95,.95;floor(felt('#4a9a3a'));fl=bpy.context.object
+    bpy.ops.mesh.primitive_cylinder_add(vertices=128,radius=R,depth=3,location=(x,y,0));cu=bpy.context.object;m=fl.modifiers.new('h','BOOLEAN');m.object=cu;m.operation='DIFFERENCE';cu.hide_render=True
+    lathe([(R,-.02),(R*.985,-.02),(R*.985,-1.3),(0,-1.3)],x,y,0,mat('cup','#87837a',.6));lathe(rnd([(R+.05,-.03),(R+.05,.02),(R-.04,.02),(R-.04,-.15)],.015),x,y,0,mat('rim','#f7f5ee',.35))
+    o=dimple(1.32);o.location=(-.72,-.72,1.32);o.rotation_euler=(.4,.3,.2);add(o,mat('gb','#f8f7f2',.22,coat=.7))
+  if g=='hockey':
+    floor(mat('sf','#dbe3e6',.2,coat=.4));box(0,1.35,.001,30,.2,.004,mat('ln','#c4342b',.2,coat=.5),0)
+    m=mat('mal','#c8322a',.15,coat=.9);k=1.55;lathe(rnd([(r*k,h*k) for r,h in[(0,.02),(.86,.02),(.98,.1),(.98,.36),(.88,.48),(.72,.48),(.66,.28),(.36,.26),(.31,.78),(.33,.92),(.27,1.05),(0,1.08)]],.13,8),-.5,-.5,0,m)
+    k=2.7;lathe(rnd([(r*k,h*k) for r,h in[(0,.01),(.33,.01),(.35,.03),(.35,.1),(.32,.12),(.26,.12),(.25,.1),(0,.1)]],.04),1.62,1.62,0,mat('pk','#1e58a8',.2,coat=.6))
+  if g=='pong':
+    floor(mat('tb','#1b5a9c',.42,'velvet.png',.5,mix=1.45));box(1.75,0,.001,.17,30,.004,mat('wl','#f2f3f0',.5),0)
+    e=paddle(-.35,.42,.25,0,0,math.radians(38));e.scale=(2.15,)*3
+    sph(1.35,1.45,.62,.62,mat('pb','#f08a1c',.38,coat=.25))
+  area(-5,5,8,2.4,1150,0,0,0);area(6,-2,7,4,220,0,0,0,(.88,.94,1))
+  cam((0,-3.0,14),(0,.0,.12),66)
 sc.render.image_settings.file_format='PNG';sc.render.filepath=out;bpy.ops.render.render(write_still=True)
