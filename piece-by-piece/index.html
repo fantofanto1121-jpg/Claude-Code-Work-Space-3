@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>ピースびより</title>
+<title>PIECE BY PIECE</title>
 <meta name="description" content="写真と名画300枚で遊ぶジグソーパズル">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#222c45">
-<meta name="apple-mobile-web-app-title" content="ピースびより">
+<meta name="apple-mobile-web-app-title" content="Piece by Piece">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="スマホ向けのジグソーパズルゲーム。写真と名画300枚(動物、花、山、海、空、街、食べもの、浮世絵や印象派など)か自分の写真を選び、12から192ピースに切り分けて組み立てる。下のトレイからピースを引き上げ、青いフェルトの机と木枠の台紙の上ではめていく。分類での絞りこみ、ピースの回転、途中保存、見本、ヒント、拡大に対応。ピアノのBGMが流れる。">
@@ -32,7 +32,7 @@ button:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:3p
 <style>
 #home{height:100vh;height:100dvh;display:flex;flex-direction:column}#hero{position:relative;flex:1;min-height:0;overflow:hidden}#hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .lead{width:100%;max-width:480px;margin:auto;flex:none;padding:4px 24px 30px;text-align:center}
-.lead h1{font-size:clamp(40px,12vw,58px);text-shadow:0 3px 0 var(--deep);margin-bottom:20px}
+.lead h1{font-size:clamp(28px,9.4vw,46px);white-space:nowrap;text-shadow:0 3px 0 var(--deep);margin-bottom:20px}
 .lead button{display:block;width:100%}.lead .go+.go{margin-top:14px}
 .lead .go small{display:block;font-size:14px;font-weight:700;line-height:1.3}.lead .go.two{background:var(--paper);box-shadow:0 4px 0 #bfae92,0 10px 20px rgba(10,24,60,.3)}
 .lead .txt{min-height:50px;margin-top:12px;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}.txt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -53,7 +53,7 @@ button:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:3p
 .pic input{position:absolute;opacity:0;width:1px;height:1px}
 </style>
 <div id="hero"><canvas id="hc" role="img" aria-label="気球の写真のジグソーパズル。何枚かのピースがまだ外れている"></canvas></div>
-<div class="lead"><h1>ピースびより</h1><button class="go" id="cont" hidden></button><button class="go" id="toGal">絵をえらぶ</button><button class="txt" id="hSet"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>設定</button></div>
+<div class="lead"><h1>PIECE BY PIECE</h1><button class="go" id="cont" hidden></button><button class="go" id="toGal">絵をえらぶ</button><button class="txt" id="hSet"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>設定</button></div>
 </main>
 <section id="gal" hidden>
 <div class="gtop"><div class="ghead"><button class="ic" id="gBack" aria-label="ホームへもどる"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>絵をえらぶ</h2><button class="ic" id="gSet" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div><div id="cats" role="group" aria-label="分類"></div></div>
