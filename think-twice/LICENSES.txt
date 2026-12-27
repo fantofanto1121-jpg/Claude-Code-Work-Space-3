@@ -1,0 +1,22 @@
+THINK TWICE 素材の出典(すべて商用利用可)
+
+[絵]
+Kenney (https://kenney.nl)  CC0 1.0
+  Cube Pets / Food Kit / Furniture Kit / Holiday Kit / Nature Kit / Car Kit / City Kit (Suburban) / Train Kit / Space Kit の3Dモデル
+Quaternius (https://quaternius.com)  CC0 1.0
+  懐中電灯の3Dモデル (Survival Pack)
+どちらも配布元のモデルに光をあてて描き出したもの。太陽、月、雲、タマゴ、ロウソク、マッチ、ボタン、鉄の玉、アイコンのリンゴは、このゲームのために作成。
+
+[音楽]  OpenGameArt (https://opengameart.org)  CC0 1.0
+  市場の日  The weekly fair / Komiku
+  おさんぽ  Time for the walk of the day / Komiku
+  ジャズ    Public Domain Jazz / Alex McCulloch
+  パズル    Magic Puzzle In-Game 1
+
+[効果音]
+Kenney Interface Sounds (https://kenney.nl)  CC0 1.0
+
+[書体]  SIL Open Font License 1.1 (https://openfontlicense.org)
+  Dela Gothic One   Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+  M PLUS Rounded 1c Copyright 2016 The M+ Project Authors
+  必要な文字だけを抜き出して使用
