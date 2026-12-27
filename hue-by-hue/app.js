@@ -24,7 +24,7 @@ document.addEventListener('visibilitychange',()=>{music();if(document.hidden)sav
 
 /* ---- 絵のデータ ---- */
 async function load(id){
-  const d=await fetch(`d/${id}.json?5`).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const d=await fetch(`d/${id}.json?6`).then(r=>{if(!r.ok)throw 0;return r.json()});
   const R=d.regs.map((g,i)=>({i,c:g[0],x:g[1],y:g[2],r:g[3],b:g.slice(4,8),p:new Path2D(g[8]),t:g[9],on:false}));
   const L=mk(d.w,d.h),g=L.getContext('2d'),o={id,w:d.w,h:d.h,pal:d.pal,R,L,g,ink:d.ink.map(([c,p])=>['#'+c,new Path2D(p)])};clear(o);o.B=blanks(o);return o}
 function clear(o){const g=o.g;g.globalCompositeOperation='source-over';g.clearRect(0,0,o.w,o.h);g.lineJoin='round';g.lineWidth=1.6;for(const [c,p] of o.ink){g.fillStyle=g.strokeStyle=c;g.fill(p,'evenodd');g.stroke(p)}for(const r of o.R)r.on=false;
@@ -43,8 +43,8 @@ const thumb=(o,S=300)=>{const c=mk(S,S),g=c.getContext('2d');g.fillStyle='#fff';
 let cur='',back='home',galY=0;
 const show=n=>{cur=n;for(const i of['home','gal','set','game'])$(i).hidden=i!=n;if(n=='home'){home();heroOn()}else heroOff();if(n=='gal')scrollTo(0,galY);else scrollTo(0,0);document.querySelector('meta[name=theme-color]').content='#c9e3ea'};
 addEventListener('scroll',()=>{if(cur=='gal')galY=scrollY},{passive:true});
-// 塗る場所を分け直した絵(redo)は、前の塗りかけを使わない
-const prog=id=>{const s=db.get('p:'+id);return s&&!s.done&&!s.v&&byId[id].redo?null:s};
+// 塗る場所を分け直す前の塗りかけは使わない
+const prog=id=>{const s=db.get('p:'+id);return s&&!s.done&&s.v!=3?null:s};
 
 /* ---- ホーム ---- */
 // 題字:線だけの文字に、星月夜の色が半分まで入る
@@ -89,7 +89,7 @@ function gallery(c,top){if(c!=cat||top)galY=0;cat=c;$('gt').textContent=c=='自�
   let l=c=='すべて'?MIX:c=='自分の作品'?PICS.map(p=>[p,prog(p.id)]).filter(x=>x[1]).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).map(x=>x[0]):PICS.filter(p=>p.cat==c);
   seen.disconnect();const g=$('grid');g.textContent='';$('none').hidden=l.length>0;
   for(const p of l){const s=prog(p.id),b=document.createElement('button');b.className='pic'+(s?.done?' done':s?' mid':'');
-    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?5`;
+    b.innerHTML='<span class="im"></span><b></b><small></small>';const im=b.firstChild;let src=`t/${p.id}.webp?6`;
     if(s&&!s.done){const t=db.get('t:'+p.id);if(t)src=t;else b.className='pic';im.innerHTML=`<span class="pr"><i style="width:${s.f.length/p.n*100}%"></i></span>`}
     if(s?.done)im.innerHTML='<span class="ok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     im.dataset.s=src;b.children[1].textContent=p.name;b.children[2].textContent=(p.by?p.by+' / ':'')+`${lvl(p.n)} ${p.c}色`;
@@ -125,7 +125,7 @@ function swatches(){const p=$('pal');p.textContent='';G.sw=G.pal.map((h,i)=>{con
 const swp=i=>G.sw[i].style.setProperty('--p',(1-G.left[i]/G.tot[i])*100+'%');
 function sel(i,now){if(i<0)return;G.col=i;G.hl=null;G.sw.forEach((b,k)=>b.setAttribute('aria-pressed',k==i));const b=G.sw[i];$('pal').scrollTo({left:b.offsetLeft-innerWidth/2+29,behavior:now||still?'auto':'smooth'});need()}
 let tt;const toast=(t,ms=1600)=>{$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>$('toast').style.opacity=0,ms)};
-function save(now){clearTimeout(sv);sv=0;const w=()=>{if(!G||!G.f.length)return;const p=G.pic;const o={f:G.f,done:G.done,t:Date.now(),v:2};if(!db.set('p:'+p.id,o)){for(const q of PICS)if(q!=p)db.del('t:'+q.id);db.set('p:'+p.id,o)}if(G.done)db.del('t:'+p.id);else if(now)db.set('t:'+p.id,thumb(G))};
+function save(now){clearTimeout(sv);sv=0;const w=()=>{if(!G||!G.f.length)return;const p=G.pic;const o={f:G.f,done:G.done,t:Date.now(),v:3};if(!db.set('p:'+p.id,o)){for(const q of PICS)if(q!=p)db.del('t:'+q.id);db.set('p:'+p.id,o)}if(G.done)db.del('t:'+p.id);else if(now)db.set('t:'+p.id,thumb(G))};
   if(now)w();else sv=setTimeout(w,250)}
 function hit(px,py){const X=(px-V.x)/V.s,Y=(py-V.y)/V.s;const inb=(r,m)=>X>=r.b[0]-m&&X<=r.b[2]+m&&Y>=r.b[1]-m&&Y<=r.b[3]+m;
   let h=null;for(const r of G.R)if(inb(r,0)&&x.isPointInPath(r.p,X,Y,'evenodd')){h=r;break}

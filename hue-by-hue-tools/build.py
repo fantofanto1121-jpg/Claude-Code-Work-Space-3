@@ -43,14 +43,21 @@ def tints(cc,regs):
     for i in sorted(range(len(regs)),key=lambda i:-len(nb[i])):
         us=[t[n] for n in nb[i] if t[n]>=0]; t[i]=max(range(5),key=lambda v:(-us.count(v),min([abs(v-u) for u in us] or [0]),-abs(v-1)))
     return t
+def fine(a):
+    # 陰影や模様まで拾う。場所が多くなりすぎる絵だけ少し粗くする
+    mr,mg=5.5,5.5
+    while True:
+        r=seg(a,K=36,minr=mr,merge=mg)
+        if r is None or len(r['regs'])<=380 or mr>14: return r
+        mr*=1.2; mg*=1.12
 def go(j):
     kind,i,name,cat=j; key=f'{kind}{i}'.replace('a','b')
-    if kind=='c': r=seg(load(fs[i]),minr=10)
+    if kind=='c': r=seg(load(fs[i]),minr=7,merge=9) if i==844 else fine(load(fs[i]))
     else:
-        mr=5.5
+        mr=4.5
         while True:
             r=aseg(art(i),mr)
-            if len(r['regs'])<=520 or mr>26: break
+            if len(r['regs'])<=800 or mr>26: break
             mr*=1.13
     a,cc=r['a'],r['cc']; H,W=cc.shape
     redo=0
@@ -64,7 +71,7 @@ def go(j):
                 e=(cv2.dilate(m,np.ones((5,5),np.uint8))[1:-1,1:-1]>0)&~q; t=ik[e].mean() if e.any() else 0
                 if mx<25 and t>.12: r['ink'][q]=True; r['ink'][:]=r['ink']; cc[q]=0; redo+=1; continue
             keep.append(g_)
-        if len(keep)<5: keep=r['regs']; r=seg(load(fs[i]),minr=10); a,cc=r['a'],r['cc']; keep=r['regs']; redo=0
+        if len(keep)<5: keep=r['regs']; r=fine(load(fs[i])); a,cc=r['a'],r['cc']; keep=r['regs']; redo=0
         r['regs']=keep
     cols=sorted({x[1] for x in r['regs']},key=lambda c:-sum(x[2] for x in r['regs'] if x[1]==c))
     pal=[]
@@ -110,7 +117,6 @@ def go(j):
         regs=[g_ for g_ in regs if g_[8]]
         if K.any(): ink=[['141414',path(K,0,0,1.8,(W,H))]]
     json.dump(dict(w=W,h=H,pal=pal,regs=regs,ink=ink),open(f'{O}/d/{key}.json','w'),separators=(',',':'))
-    cv2.imwrite(f'{O}/a/{key}.webp',a,[cv2.IMWRITE_WEBP_QUALITY,84 if kind=='c' else 80])
     # 一覧用: 左=白抜き 右=完成
     T=360
     e=cv2.morphologyEx(cc.astype(np.float32),cv2.MORPH_GRADIENT,np.ones((3,3),np.uint8))>0
@@ -122,7 +128,7 @@ def go(j):
     by='' if kind=='c' else rows[i][2]
     return [key,name,cat,len(regs),len(pal),by]+([1] if redo else [])
 if __name__=='__main__':
-    for d in 'dat': os.makedirs(f'{O}/{d}',exist_ok=True)
+    for d in 'dt': os.makedirs(f'{O}/{d}',exist_ok=True)
     if len(sys.argv)>1: JOB=[j for j in JOB if j[0]==sys.argv[1]]; old=[r for r in json.load(open('meta.json')) if (r[0][0]=='c')!=(sys.argv[1]=='c')]
     with Pool(2) as p: res=p.map(go,JOB,2)
     print(len(res),min(r[3] for r in res),max(r[3] for r in res)); print([r[:5] for r in res if r[3]<12 or r[4]<4 or r[3]>200])

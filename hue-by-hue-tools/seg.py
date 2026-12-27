@@ -54,7 +54,7 @@ def clean(cc,ok,ink):
     cc[z]=mp[li][z]; return cc,ink&~z
 def tidy(cc,ok,ink,clip):
     # とげ・かけら・細かい白抜けをなくして、場所の形をすっきりさせる
-    E=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)); cc=cc.copy(); lost=np.zeros(cc.shape,bool)
+    E=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)); cc=cc.copy(); lost=np.zeros(cc.shape,bool)
     for l in np.where(ok)[0]:
         yy=np.where((cc==l).any(1))[0]
         if not len(yy): continue
@@ -62,7 +62,7 @@ def tidy(cc,ok,ink,clip):
         m=np.pad((cc[sl]==l).astype(np.uint8),4); o=cv2.morphologyEx(m,cv2.MORPH_OPEN,E)
         n,lc,st,_=cv2.connectedComponentsWithStats(o,connectivity=4)
         if n<2: continue
-        good=st[:,4]>=170; good[0]=False; good[1+st[1:,4].argmax()]=True
+        good=st[:,4]>=110; good[0]=False; good[1+st[1:,4].argmax()]=True
         r=cv2.dilate(good[lc].astype(np.uint8),np.ones((5,5),np.uint8))&m
         if r.sum()<.5*m.sum(): continue
         lost[sl]|=((m>0)&(r==0))[4:-4,4:-4]
@@ -81,7 +81,7 @@ def seg(a,K=16,minr=8.5,merge=13,painting=False):
     rng=np.random.default_rng(1); P=L.reshape(-1,3); s=P[rng.integers(0,len(P),90000)]
     nw=s[s[:,0]<97]; s=nw if len(nw)>3000 else s
     cv2.setRNGSeed(3)
-    _,lb,cen=cv2.kmeans(s[:40000],K,None,(3,30,.4),2,cv2.KMEANS_PP_CENTERS)
+    _,lb,cen=cv2.kmeans(s[:60000],K,None,(3,40,.3),3,cv2.KMEANS_PP_CENTERS)
     cnt=np.bincount(lb.ravel(),minlength=K).astype(float)
     cen=[c for c in cen]; cnt=list(cnt)
     while len(cen)>3:
@@ -127,11 +127,11 @@ def seg(a,K=16,minr=8.5,merge=13,painting=False):
     for i in range(1,len(info)):
         c=info[i][0]
         if c==0: continue
-        if ar[i]<260: continue
+        if ar[i]<130: continue
         regs.append((i,c,int(ar[i])))
     # 小さすぎて番号を付けない切れ端は、となりの塗る場所に含める
     ok=np.zeros(len(info),bool); ok[[g[0] for g in regs]]=True
-    drop=(ar<260)&(np.array([0]+[x[0] for x in info[1:]])!=0); drop[0]=False
+    drop=(ar<130)&(np.array([0]+[x[0] for x in info[1:]])!=0); drop[0]=False
     if drop.any() and ok.any():
         sd=ok[cc]; ds,li=cv2.distanceTransformWithLabels((~sd).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
         mp=np.zeros(li.max()+1,np.int32); mp[li[sd]]=cc[sd]; q=drop[cc]&(ds<40); cc=cc.copy(); cc[q]=mp[li][q]
