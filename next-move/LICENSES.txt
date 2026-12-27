@@ -11,11 +11,11 @@ Kenney (https://kenney.nl) CC0 1.0
   Impact Sounds / Interface Sounds
 
 [音楽] OpenGameArt (https://opengameart.org) CC0 1.0
-  静かな琴    https://opengameart.org/content/rpjian
-  ゆらぐ琴    https://opengameart.org/content/lapsy-koto
-  谷あいの朝  https://opengameart.org/content/orient-peace-valley
-  終局の音    https://opengameart.org/content/koto-short
-  開始の音    https://opengameart.org/content/midi-pack-2-27-new-tunes
+  宵闇          Yoiyami Core Theme / Yoiyami   https://opengameart.org/content/yoiyami-core-theme-%E2%80%93-deep-blue-ambient-piano
+  初雪          First Snow / HoliznaCC0        https://opengameart.org/content/lo-fi-and-chill-collection
+  朝のコーヒー  Morning Coffee / HoliznaCC0    https://opengameart.org/content/lo-fi-and-chill-collection
+  暖炉          Calm Fireplace Guitar Song     https://opengameart.org/content/calm-fireplace-guitar-song
+  静かな村      Quiet Village 2 / HoliznaCC0   https://opengameart.org/content/quiet-village-collection
 
 [書体] SIL Open Font License 1.1 (https://openfontlicense.org)
   Yuji Boku           Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)

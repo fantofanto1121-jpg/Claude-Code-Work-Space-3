@@ -9,11 +9,12 @@ const DEF={soundOn:true,soundVolume:80,bgmOn:true,bgmVolume:35,bgmTrack:0,pieceS
 let S={...DEF,...LS.get('settings',{})};
 let saveT;function setS(k,v){S[k]=v;LS.set('settings',S);applyAudio();clearTimeout(saveT);saveT=setTimeout(()=>{if(net&&me)Promise.resolve(net.saveSettings(S)).catch(()=>{})},900)}
 // ---- 音
-const SND={};let ac,gain;const BGM=['静かな琴','ゆらぐ琴','谷あいの朝'];const bgm=new Audio();bgm.loop=true;bgm.preload='none';let bgmNow=-1,unlocked=false;
-async function unlock(){if(unlocked)return;unlocked=true;try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.connect(ac.destination);for(const n of['koma1','koma2','koma3','ote','tap','start','end'])fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>SND[n]=b).catch(()=>{})}catch{}applyAudio()}
+const SND={};let ac,gain;const BGM=[['宵闇','静かなピアノ'],['初雪','ローファイ'],['朝のコーヒー','ローファイ'],['暖炉','アコースティックギター'],['静かな村','ゆったりした環境音楽']];const bgm=new Audio();bgm.loop=true;bgm.preload='none';let bgmNow=-1,unlocked=false;
+async function unlock(){if(unlocked)return;unlocked=true;try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.connect(ac.destination);for(const n of['koma1','koma2','koma3','ote','tap'])fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>SND[n]=b).catch(()=>{})}catch{}applyAudio()}
 addEventListener('pointerdown',unlock,{capture:true});addEventListener('keydown',unlock,{capture:true});
 function play(n,v=1){if(!S.soundOn||!SND[n])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SND[n];g.gain.value=v;s.connect(g);g.connect(gain);s.start()}
-function applyAudio(){if(!unlocked)return;if(gain)gain.gain.value=S.soundVolume/100;bgm.volume=S.bgmVolume/100;if(S.bgmOn&&S.bgmVolume>0&&!document.hidden){if(bgmNow!==S.bgmTrack){bgmNow=S.bgmTrack;bgm.src=`snd/bgm${bgmNow+1}.mp3`}bgm.play().catch(()=>{})}else bgm.pause()}
+const startSnd=()=>{play('koma1',.8);setTimeout(()=>play('koma3',1),260)};
+function applyAudio(){if(!unlocked)return;if(gain)gain.gain.value=S.soundVolume/100;bgm.volume=S.bgmVolume/100;if(S.bgmOn&&S.bgmVolume>0&&!document.hidden){if(bgmNow!==S.bgmTrack){bgmNow=S.bgmTrack;bgm.src=`snd/m${bgmNow+1}.mp3`}bgm.play().catch(()=>{})}else bgm.pause()}
 document.addEventListener('visibilitychange',()=>{applyAudio();if(ac)document.hidden?ac.suspend():ac.resume()});
 // ---- 小物
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -104,12 +105,12 @@ let rkTab='rating';V.ranking=()=>{const e=page('ランキング',`<div class="ta
     let r=0,html=list.map((p,i)=>{if(i&&(tab==='wins'?p.wins!==list[i-1].wins:p.rating!==list[i-1].rating))r=i;return row(p,r)}).join('');if(rank&&!list.some(p=>p.uid===me.uid))html+=`<div class="note" style="min-height:36px">あなたの順位</div>`+row(me,rank-1);
     const el=$('#rl',e);el.innerHTML=html?`<div class="list">${html}</div>`:'<p class="empty">まだ誰も登録していません。最初のひとりになりましょう。</p>'})().catch(x=>{$('#rl',e).innerHTML=`<p class="empty">${net.msg(x)}</p>`});return e};
 V.settings=()=>{const sw=(k,t,s='')=>`<label class="set"><div>${t}${s?`<small>${s}</small>`:''}</div><input type="checkbox" class="sw" data-s="${k}" ${S[k]?'checked':''}></label>`,rg=(k,t)=>`<label class="set"><div>${t}</div><input type="range" min="0" max="100" step="5" data-s="${k}" value="${S[k]}"></label>`;
-  const e=page('設定',`<h3>音</h3>${sw('soundOn','効果音')}${rg('soundVolume','効果音の大きさ')}${sw('bgmOn','BGM')}${rg('bgmVolume','BGMの大きさ')}<h3>曲</h3>${seg('bgmTrack',BGM.map((b,i)=>[i,b]),S.bgmTrack)}
+  const e=page('設定',`<h3>音</h3>${sw('soundOn','効果音')}${rg('soundVolume','効果音の大きさ')}${sw('bgmOn','BGM')}${rg('bgmVolume','BGMの大きさ')}<h3>曲</h3>${seg('bgmTrack',BGM.map((b,i)=>[i,...b]),S.bgmTrack)}
   <h3>駒の文字</h3>${seg('pieceStyle',[[2,'二文字','王将・飛車'],[1,'一文字','大きくて見やすい']],S.pieceStyle)}<h3>盤の色</h3>${seg('boardTheme',[['kaya','榧','明るい木目'],['dark','欅','濃い木目']],S.boardTheme)}
   <h3>表示</h3>${sw('showLegalMoves','動ける場所を示す')}${sw('showLastMove','直前の手に色をつける')}${sw('showCheck','王手を知らせる')}${sw('showCoords','盤のまわりに段と筋を出す')}<h3>操作</h3>${sw('confirmMove','指す前に確認する','押しまちがいを防げます')}${sw('autoFlip','二人対戦で一手ごとに盤を回す')}
   ${me?`<h3>オンライン</h3>${sw('showOnline','オンライン中であることをフレンドに見せる')}<p class="note" style="margin-top:12px">設定は ${esc(me.username)} さんのアカウントに保存されます。</p>`:''}<div style="margin-top:28px" class="foot"><button data-go="credits">素材とライセンス</button></div>`);
   onSeg(e,(k,v)=>setS(k,k==='boardTheme'?v:+v));e.addEventListener('input',ev=>{const k=ev.target.dataset.s;if(!k)return;setS(k,ev.target.type==='checkbox'?ev.target.checked:+ev.target.value);if(k==='soundVolume')clearTimeout(e._t),e._t=setTimeout(()=>play('koma1'),120);if(k==='showOnline'&&S.showOnline)net?.ping()});return e};
-V.credits=()=>page('素材とライセンス',`<p class="note" style="margin-bottom:18px">すべて商用利用が認められている素材です。</p><div class="list">${[['木目の画像','Poly Haven','CC0 1.0'],['効果音','Kenney(Impact Sounds / Interface Sounds)','CC0 1.0'],['音楽','OpenGameArt(rpjian / Lapsy Koto / Orient Peace Valley / Koto Short ほか)','CC0 1.0'],['駒と題字の書体','Yuji Boku','SIL Open Font License 1.1'],['本文の書体','Zen Kaku Gothic New / Shippori Mincho','SIL Open Font License 1.1'],['会員登録と通信','Firebase JavaScript SDK','Apache License 2.0']].map(a=>`<div><div class="g"><b>${a[0]}</b><small>${a[1]}</small></div><small class="note">${a[2]}</small></div>`).join('')}</div><p class="note" style="margin-top:16px"><a href="LICENSES.txt" style="color:var(--wood)">くわしい出典を見る</a></p>`);
+V.credits=()=>page('素材とライセンス',`<p class="note" style="margin-bottom:18px">すべて商用利用が認められている素材です。</p><div class="list">${[['木目の画像','Poly Haven','CC0 1.0'],['効果音','Kenney(Impact Sounds / Interface Sounds)','CC0 1.0'],['音楽','Yoiyami / HoliznaCC0 ほか(OpenGameArt)','CC0 1.0'],['駒と題字の書体','Yuji Boku','SIL Open Font License 1.1'],['本文の書体','Zen Kaku Gothic New / Shippori Mincho','SIL Open Font License 1.1'],['会員登録と通信','Firebase JavaScript SDK','Apache License 2.0']].map(a=>`<div><div class="g"><b>${a[0]}</b><small>${a[1]}</small></div><small class="note">${a[2]}</small></div>`).join('')}</div><p class="note" style="margin-top:16px"><a href="LICENSES.txt" style="color:var(--wood)">くわしい出典を見る</a></p>`);
 // ---- 会員登録・ログイン
 let lgTab='in';V.login=()=>{const up=lgTab==='up';const e=page(up?'会員登録':'ログイン',`<div class="tabs" role="tablist"><button role="tab" data-t="in" aria-selected="${!up}">ログイン</button><button role="tab" data-t="up" aria-selected="${up}">会員登録</button></div><form id="f" style="margin-top:20px" novalidate>
   ${up?'<label class="fld"><span>ユーザー名</span><input type="text" id="n" maxlength="12" autocomplete="nickname"><small>2〜12文字。ランキングやフレンドに表示され、あとから変えられません。本名は避けてください。</small></label>':''}
@@ -144,7 +145,7 @@ class Play{
     if(this.mode==='review'){this.full=a.moves.filter(m=>m!=='win');this.ply=this.full.length;$('.kifu',el).addEventListener('click',e=>{const b=e.target.closest('button');if(b)this.jump(+b.dataset.n)});this.allNames=this.g.names.slice()}
     if(this.mode==='online'){this.g=new Game();this.online();this.tick=setInterval(()=>this.clock(),250)}
     this.build();
-    if(this.mode==='cpu'||this.mode==='local'){setTimeout(()=>{if(!a.resume)play('start');if(!a.moves.length)this.msg('対局開始')},60);setTimeout(()=>this.next(),a.resume?200:900)}
+    if(this.mode==='cpu'||this.mode==='local'){setTimeout(()=>{if(!a.resume)startSnd();if(!a.moves.length)this.msg('対局開始')},60);setTimeout(()=>this.next(),a.resume?200:900)}
   }
   destroy(){removeEventListener('keydown',this.key);clearInterval(this.tick);this.un?.();if(this.mode==='cpu')stopThink();this.dead=true}
   // 描画
@@ -244,7 +245,7 @@ class Play{
   copy(){const g=this.full?Game.from(this.a.handicap||'none',this.full):this.g,t=`# NEXT MOVE 次の一手\n手合割：${HANDICAP[g.handicap].replace('平手','平手　　')}\n先手：${this.names[0]}\n後手：${this.names[1]}\n手数----指手---------\n`+g.names.map((n,i)=>{const m=g.moves[i],f=mFrom(m);return `${String(i+1).padStart(4)} ${n.slice(1).replace(/[右左直上引寄]/g,'').replace('同　','同　')}${f<81?`(${9-f%9}${(f/9|0)+1})`:n.includes('打')?'':'打'}`.replace('不成','')}).join('\n')+'\n';navigator.clipboard?.writeText(t).then(()=>toast('棋譜をコピーしました'),()=>toast('コピーできませんでした'))}
   end(w,reason,extra){
     if(this.over)return;this.over=true;this.busy=false;this.sel=null;this.save();this.paint();
-    const lo=this.mode==='local',t=w<0?'引き分け':lo?(w?'後手の勝ち':'先手の勝ち'):w===this.side?'勝ち':'負け';this.msg(reason==='mate'?'詰み':REASON[reason]||'終局');setTimeout(()=>play('end',w===this.side||lo?1:.6),500);
+    const lo=this.mode==='local',t=w<0?'引き分け':lo?(w?'後手の勝ち':'先手の勝ち'):w===this.side?'勝ち':'負け';this.msg(reason==='mate'?'詰み':REASON[reason]||'終局');setTimeout(()=>play('ote',.9),500);
     setTimeout(async()=>{if(this.dead)return;const v=await dialog(`<p style="margin:0;color:var(--sub)">${this.g.moves.length}手　${REASON[reason]||''}</p><h2${lo?' style="font-size:44px"':''}>${t}</h2>${extra?.()||''}<div id="rx"></div>${this.mode==='online'?'<button class="btn main" data-v="home">ホームに戻る</button>':'<button class="btn main" data-v="again">もう一局</button>'}<button class="btn" data-v="rev">棋譜を見る</button>${this.mode==='online'?'':'<button class="btn text" data-v="home">ホームに戻る</button>'}`,{cls:'res',force:true});if(this.dead)return;
       if(v==='again')go('game',{...this.a,resume:false,moves:[],side:this.a.side},true);else if(v==='rev')go('game',{mode:'review',handicap:this.g.handicap,moves:this.g.usi(),names:this.names,side:this.side},true);else go('home',null,true)},1500)
   }
@@ -255,7 +256,7 @@ class Play{
     if(this.dead)return;if(!d){if(!this.over){toast('対局が見つかりません');net.setActive('');LS.del('active');go('home',null,true)}return}
     const first=!this.data;const prev=this.data;this.data=d;
     if(first){this.side=d.players[0]===me.uid?0:1;this.flip=this.side===1;this.names=d.names;this.a.ratings=d.ratings;this.a.rated=d.rated;this.g=Game.from('none',[]);
-      for(const u of d.moves)if(u!=='win')this.g.push(fromUsi(u));this.build();if(!d.moves.length){play('start');this.msg(this.side?'後手です':'先手です')}this.t0=Date.now()}
+      for(const u of d.moves)if(u!=='win')this.g.push(fromUsi(u));this.build();if(!d.moves.length){startSnd();this.msg(this.side?'後手です':'先手です')}this.t0=Date.now()}
     else{
       const mv=d.moves.filter(x=>x!=='win'),mine=this.g.usi();
       if(mv.length>mine.length&&mine.every((x,i)=>x===mv[i])){for(const u of mv.slice(mine.length)){const m=fromUsi(u);if(!this.g.pos.legal().includes(m)){this.over=true;this.paint();net.setActive('');LS.del('active');dialog('<h2>対局を続けられません</h2><p>相手から、ルールにない手が送られてきました。</p><button class="btn" data-v="1">ホームに戻る</button>').then(()=>go('home',null,true));return}this.sel=null;this.apply(m)}}
