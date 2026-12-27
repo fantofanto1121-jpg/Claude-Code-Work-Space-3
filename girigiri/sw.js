@@ -1,5 +1,5 @@
 // 一度読んだ素材を端末に残し、次からすぐ始められるようにする
-const N='giri-5bd2288c39',K=/\/(tex|snd|font|img)\/|\/(game|net|chunk)-[A-Z0-9]+\.js$/;
+const N='giri-543e4e55d3',K=/\/(tex|snd|font|img)\/|\/(game|net|chunk)-[A-Z0-9]+\.js$/;
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==N).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||e.request.headers.has('range')||/\/snd\/m\d/.test(u.pathname)||!K.test(u.pathname))return;

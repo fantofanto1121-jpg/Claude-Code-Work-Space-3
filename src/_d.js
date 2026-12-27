@@ -29,7 +29,7 @@ class Run{
       if(o.p>=1)this.judge(true);else if(done&&!this.held)this.judge(false)}
     else if(this.state==='over'){this.ot+=dt;o.over(dt,this.ot)}
     else if(this.state==='judge'||this.state==='ready')o.idle?.(dt)}
-  async judge(over){const el=this.el,o=this.o,p=o.p;this.lp?.stop();el.classList.remove('dark');const miss=over||p<this.line;let t,c='',pts=0,g='';
+  async judge(over){this.hold=false;const el=this.el,o=this.o,p=o.p;this.lp?.stop();el.classList.remove('dark');const miss=over||p<this.line;let t,c='',pts=0,g='';
     if(over){t='アウト';c='bad';g='やりすぎ';this.state='over';this.G.state='over';this.ot=0}
     else{this.state='judge';this.G.state='judge';const q=(p-.5)/.5;g=`${ODAI[this.k0][2]} ${o.gap(p)}`;if(miss){t='はやすぎ';c='bad'}else{pts=Math.round(100*q*q);if(p>=.97){this.chain++;pts=(pts+50)*Math.min(5,this.chain);t='神ぎり';c='kami'}else{this.chain=0;[t,c]=p>=.93?['ぎりぎり','good']:p>=.85?['おしい','']:['セーフ','']}}}
     if(miss){this.chain=0;this.life--;vibe(over?[60,40,90]:50);if(!over)play('lose',.6)}else{play(c==='kami'?'win':'cup',c==='kami'?.8:.9);if(c==='kami'){vibe([15,30,15]);play('cheer',.3)}}
