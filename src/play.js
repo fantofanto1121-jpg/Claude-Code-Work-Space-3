@@ -8,13 +8,13 @@ class Play{
   constructor(el,a){
     this.el=el;this.a=a;this.mode=a.mode;this.opt=a.opt??U.opts?.[0][0]??'';this.g=Game.from(this.opt,a.moves||[]);this.side=a.side||0;this.over=a.mode==='review';this.busy=false;this.sel=null;this.els=new Map();this.flip=!!U.flip&&this.side===1;
     this.uids=a.mode==='cpu'&&me?(this.side?[null,me.uid]:[me.uid,null]):null;this.names=a.names||(a.mode==='cpu'?(this.side?['CPU レベル'+(a.level+1),me?.username||'あなた']:[me?.username||'あなた','CPU レベル'+(a.level+1)]):[...U.sides]);
-    el.className='scr game g-'+U.id;
+    el.className='scr game g-'+U.id+(S.simple?' simple':'');
     const btn=(i,t)=>`<button class="btn sm" id="${i}">${t}</button>`;
-    el.innerHTML=`<div class="pl opp"><div class="who"></div><div class="tray"></div></div><div class="bd ${S.boardTheme}"><div class="cos"></div><div class="grid"></div></div><div class="pl mine"><div class="who"></div><div class="tray"></div></div><div class="info"><div class="kifu"></div></div><div class="ctl">${this.mode==='review'?btn('rf','最初')+btn('rp','一手戻る')+btn('rn','一手進む')+btn('re','最後')+btn('mn','メニュー'):(U.id==='go'?btn('ps','パス'):'')+(this.mode==='online'?'':btn('ud','待った'))+(this.mode==='cpu'?btn('ht','ヒント'):'')+btn('rs','投了')+btn('mn','メニュー')}</div>`;
+    el.innerHTML=`<div class="pl opp"><div class="who"></div><div class="tray"></div></div><div class="bd ${S.boardTheme}"><div class="cos"></div><div class="grid"></div></div><div class="pl mine"><div class="who"></div><div class="tray"></div></div><div class="info"><div class="kifu"></div></div><div class="ctl">${this.mode==='review'?btn('rf','最初')+btn('rp','一手戻る')+btn('rn','一手進む')+btn('re','最後')+btn('mn','メニュー'):(U.id==='go'?btn('ps','パス'):'')+(this.mode==='online'?'':btn('ud','待った'))+(this.mode==='cpu'?btn('ht','ヒント'):'')+btn('rs','投了')+btn('mn','メニュー')}${btn('vw',this.look())}</div>`;
     this.bd=$('.bd',el);this.grid=$('.grid',el);
     this.key=e=>{if(!modal.hidden)return;if(this.mode==='review'){if(e.key==='ArrowLeft')this.jump(this.ply-1);if(e.key==='ArrowRight')this.jump(this.ply+1)}if(e.key==='Escape')this.unsel()};addEventListener('keydown',this.key);
     el.addEventListener('pointerdown',e=>this.onDown(e));
-    el.addEventListener('click',e=>{const b=e.target.closest('button[id]');if(!b||!el.contains(b))return;play('tap');({ud:()=>this.undo(),ht:()=>this.hint(),rs:()=>this.resign(),mn:()=>this.menu(),ps:()=>this.pass(),rf:()=>this.jump(0),rp:()=>this.jump(this.ply-1),rn:()=>this.jump(this.ply+1),re:()=>this.jump(this.full.length)})[b.id]?.()});
+    el.addEventListener('click',e=>{const b=e.target.closest('button[id]');if(!b||!el.contains(b))return;play('tap');({ud:()=>this.undo(),ht:()=>this.hint(),rs:()=>this.resign(),mn:()=>this.menu(),vw:()=>this.toggleLook(),ps:()=>this.pass(),rf:()=>this.jump(0),rp:()=>this.jump(this.ply-1),rn:()=>this.jump(this.ply+1),re:()=>this.jump(this.full.length)})[b.id]?.()});
     if(this.mode==='review'){this.full=a.moves;this.ply=this.full.length;$('.kifu',el).addEventListener('click',e=>{const b=e.target.closest('button');if(b)this.jump(+b.dataset.n)});this.allNames=this.g.names().slice()}
     if(this.mode==='online'){this.un=net.watchGame(a.id,g=>this.sync(g));this.tick=setInterval(()=>this.clock(),250);this.names=['','']}
     this.build();
@@ -22,12 +22,14 @@ class Play{
   }
   destroy(){removeEventListener('keydown',this.key);clearInterval(this.tick);this.un?.();if(this.mode==='cpu')stopThink();this.dead=true}
   // 描画
+  look(){return S.simple?'立体表示':'簡略表示'}
+  toggleLook(){if(this.busy)return;setS('simple',!S.simple);this.el.classList.toggle('simple',S.simple);$('#vw',this.el).textContent=this.look();this.sel=null;this.ghost?.remove();this.ghost=null;this.build()}
   xy(s){const n=this.geo.nx,x=s%n,y=s/n|0;return this.flip?[n-1-x,this.geo.ny-1-y]:[x,y]}
   place(d,s){const [x,y]=this.xy(s),G=this.geo;d.style.transform=`translate(calc(var(--c)*${(x*G.cw).toFixed(4)}),calc(var(--c)*${(y*G.ch).toFixed(4)}))`;if(U.id==='chess'&&!d.classList.contains('sq'))d.style.zIndex=y+2}
   cells(){return this.g.b||this.g.p.b}
   build(){
-    const G=this.geo=U.geo(this.opt);this.el.style.setProperty('--w',G.W);this.el.style.setProperty('--h',G.H);this.bd.style.backgroundImage=`url(img/${U.boardImg(S.boardTheme,this.opt)})`;
-    this.grid.style.cssText=`left:calc(var(--c)*${G.ox});top:calc(var(--c)*${G.oy});width:calc(var(--c)*${G.nx*G.cw});height:calc(var(--c)*${G.ny*G.ch});--k:calc(var(--c)*${G.cw});--kh:calc(var(--c)*${G.ch})`;
+    const G=this.geo=U.geo(this.opt,S.simple);this.el.style.setProperty('--w',G.W);this.el.style.setProperty('--h',G.H);this.bd.style.backgroundImage=S.simple?'none':`url(img/${U.boardImg(S.boardTheme,this.opt)})`;
+    this.grid.style.cssText=`left:calc(var(--c)*${G.ox});top:calc(var(--c)*${G.oy});width:calc(var(--c)*${G.nx*G.cw});height:calc(var(--c)*${G.ny*G.ch});--k:calc(var(--c)*${G.cw});--kh:calc(var(--c)*${G.ch})`;if(S.simple&&U.lines)this.grid.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(U.lines(G.nx))}")`;
     this.grid.innerHTML='';this.els.clear();this.sqs=[];const N=G.nx*G.ny;
     for(let i=0;i<N;i++){const d=document.createElement('div');d.className='sq';this.place(d,i);this.grid.append(d);this.sqs[i]=d}
     this.cells().forEach((p,s)=>{if(p)this.mk(s,p)});

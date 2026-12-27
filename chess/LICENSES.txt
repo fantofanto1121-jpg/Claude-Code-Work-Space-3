@@ -46,6 +46,7 @@ Kenney (https://kenney.nl) CC0 1.0
   Yuji Boku           Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)
   Zen Kaku Gothic New Copyright 2022 The Zen Kaku Gothic Project Authors (https://github.com/googlefonts/zen-kakugothic)
   Shippori Mincho     Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
+  DejaVu Sans         Copyright Bitstream, Inc. / Tavmjong Bah (https://dejavu-fonts.github.io) Bitstream Vera License。簡略表示の駒の形に使用
   いずれも必要な文字だけを抜き出して使用
 
 [プログラム]
