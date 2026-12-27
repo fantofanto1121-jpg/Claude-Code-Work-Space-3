@@ -141,3 +141,9 @@ input[type=range]{accent-color:var(--shu);width:min(210px,45vw);height:30px}
 .dlg.hd2{width:min(720px,100%)}
 @media (max-width:480px){.fr:not(.seq){grid-template-columns:1fr 1fr;gap:18px 14px}.f-shogi{--f:31px;--fh:34px}.f-chess{--f:31px;--fh:26px}}
 .fld .pwb{position:relative;display:block;margin:0}.fld .pwb input{padding-right:76px}.pwb button{position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:8px 14px;font-size:14px;color:var(--wood)}
+/* 簡略表示 */
+.ctl .btn{padding:0 2px}.game.simple{background:#1b1f20}.simple::before{display:none}.simple .bd{box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.simple .grid{background-size:100% 100%}.reversi .simple .pc{background-image:url(img/flat.svg)}.go .simple .pc{background-image:url(img/flat.svg)}.chess .simple .pc{background-image:url(img/flat.svg)}
+.simple.g-reversi .bd{background:#1c4a33}.simple.g-reversi .grid{background-color:#33805a}.simple.g-reversi .co{color:#e9efe9}.simple.g-reversi .pc{width:var(--k);height:var(--k);margin:0}.simple.g-reversi .sq.can::after{background:rgba(255,255,255,.42)}
+.simple.g-go .bd{background:#dfb76c}
+.simple.g-chess .bd{background:#5d4330}.simple.g-chess .grid{background:conic-gradient(#ad8259 25%,#f0dfbf 0 50%,#ad8259 0 75%,#f0dfbf 0) 0 0/25% 25%}.simple.g-chess .grid .pc{width:var(--k);height:var(--k);margin:0}.simple .tk .pc{height:26px;filter:none!important}.simple .tk{background:#ad8259;border-radius:4px;padding:1px 3px}.simple .tk em{color:#1d1a17;margin:0 2px 0 1px;font-weight:700}.simple.g-chess .promo .pc{height:62px;background-color:#ad8259;border-radius:4px}.simple.g-chess .sq.can::after{width:28%;height:28%}
