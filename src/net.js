@@ -6,13 +6,18 @@ import {FB} from './config.js';
 let auth,db,me=null;
 export const delta=(w,l)=>{const d=Math.floor(16.0+(l-w)*0.04);return d<1?1:d>31?31:d};
 const D=(c,i)=>doc(db,c,i),pairOf=(a,b)=>a<b?a+'_'+b:b+'_'+a;
-const ERR={'auth/email-already-in-use':'このメールアドレスはすでに登録されています','auth/invalid-email':'メールアドレスの形が正しくありません','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-credential':'メールアドレスかパスワードが違います','auth/user-not-found':'メールアドレスかパスワードが違います','auth/wrong-password':'メールアドレスかパスワードが違います','auth/too-many-requests':'試行回数が多すぎます。しばらく待ってからもう一度どうぞ','auth/network-request-failed':'通信できませんでした。接続を確認してください','permission-denied':'この操作はできませんでした','unavailable':'通信できませんでした。接続を確認してください','resource-exhausted':'本日の利用上限に達しました。明日またお試しください','auth/password-does-not-meet-requirements':'パスワードをもう少し複雑にしてください'};
+const ERR={'auth/email-already-in-use':'このメールアドレスはすでに登録されています','auth/invalid-email':'メールアドレスの形が正しくありません','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-credential':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/user-not-found':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/wrong-password':'メールアドレスかパスワードが違います。「表示」を押して、入力した文字を確かめてください','auth/too-many-requests':'試行回数が多すぎます。しばらく待ってからもう一度どうぞ','auth/network-request-failed':'通信できませんでした。接続を確認してください','permission-denied':'この操作はできませんでした','unavailable':'通信できませんでした。接続を確認してください','resource-exhausted':'本日の利用上限に達しました。明日またお試しください','auth/password-does-not-meet-requirements':'パスワードをもう少し複雑にしてください'};
 export const msg=e=>ERR[e?.code]||e?.jp||'うまくいきませんでした。もう一度お試しください';
 const fail=t=>{const e=new Error(t);e.jp=t;return e};
-let registering=false;
+let registering=false,tell=()=>{};
+// 全角の＠や英数字、空白が混ざっていても読めるようにする
+const mail=e=>{e=e.normalize('NFKC').replace(/\s/g,'');if(!e.includes('@'))throw fail('ユーザー名ではなく、登録したときのメールアドレスを入れてください');return e};
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function enter(u){for(let i=0;;i++){try{return await load(u)}catch(e){if(i>1||e?.code==='permission-denied')throw e;await wait(1200*(i+1))}}}
 export function init(onUser){
+  tell=onUser;
   const app=initializeApp(FB);auth=getAuth(app);db=getFirestore(app);
-  onAuthStateChanged(auth,async u=>{if(registering)return;if(!u){me=null;onUser(null);return}try{onUser(await load(u))}catch(e){onUser(null,e)}});
+  onAuthStateChanged(auth,async u=>{if(registering)return;if(!u){me=null;onUser(null);return}try{onUser(await enter(u))}catch(e){onUser(null,e)}});
 }
 async function load(u){
   const [a,p]=await Promise.all([getDoc(D('users',u.uid)),getDoc(D('profiles',u.uid))]);
@@ -34,8 +39,8 @@ async function createDocs(u,name,icon,settings,img){
 export async function register(name,icon,email,pw,settings,img){
   name=name.normalize("NFKC").trim();const bad=checkName(name);if(bad)throw fail(bad);
   if((await getDoc(D('usernames',name.toLowerCase()))).exists())throw fail('このユーザー名はすでに使われています');
-  registering=true;
-  try{const c=await createUserWithEmailAndPassword(auth,email.trim(),pw);
+  email=mail(email);registering=true;
+  try{const c=await createUserWithEmailAndPassword(auth,email,pw);
     try{await createDocs(c.user,name,icon,settings,img)}catch(e){await deleteUser(c.user).catch(()=>{});throw e}
     return await load(c.user)}finally{registering=false}
 }
@@ -54,9 +59,9 @@ export async function avatar(uid){const d=await getDoc(D('avatars',uid));return 
 export async function setIcon(icon,img){
   const b=writeBatch(db);if(icon==='custom')b.set(D('avatars',me.uid),{data:img,at:serverTimestamp()});else if(me.icon==='custom')b.delete(D('avatars',me.uid));b.update(D('profiles',me.uid),{icon,iconAt:serverTimestamp()});b.update(D('users',me.uid),{icon,updatedAt:serverTimestamp()});await b.commit();Object.assign(me,await profile(me.uid));
 }
-export const login=(email,pw)=>signInWithEmailAndPassword(auth,email.trim(),pw);
+export async function login(email,pw){const was=auth.currentUser?.uid,c=await signInWithEmailAndPassword(auth,mail(email),pw);if(was===c.user.uid)tell(await enter(c.user))}
 export const logout=()=>signOut(auth);
-export const resetPw=email=>sendPasswordResetEmail(auth,email.trim());
+export const resetPw=async email=>sendPasswordResetEmail(auth,mail(email));
 export const saveSettings=s=>me&&!me.incomplete?updateDoc(D('users',me.uid),{settings:s,updatedAt:serverTimestamp()}):null;
 export const ping=()=>me&&!me.incomplete?updateDoc(D('profiles',me.uid),{lastSeen:serverTimestamp()}).catch(()=>{}):null;
 export async function removeAccount(pw){
