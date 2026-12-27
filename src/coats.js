@@ -1,0 +1,1 @@
+export const COATS=[{n:'こげ茶',need:0,base:'#8d7460',dark:'#4a382c',belly:'#fbf3e4'},{n:'きつね色',need:100,base:'#c98a4b',dark:'#7a4520',belly:'#fff1da'},{n:'雪色',need:300,base:'#f2efe9',dark:'#a9a39b',belly:'#ffffff'},{n:'すみ色',need:700,base:'#565a63',dark:'#23252b',belly:'#dcdde0'},{n:'さび色',need:1500,base:'#a8522f',dark:'#2d201c',belly:'#f6dfc4'}];

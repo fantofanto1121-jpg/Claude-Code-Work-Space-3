@@ -1,0 +1,61 @@
+ももんがスイング  素材の出典とライセンス(すべて商用利用可)
+
+[木・草・樹皮] Poly Haven (https://polyhaven.com) CC0 1.0
+  モデル: fir_sapling_medium / pine_sapling_medium / fern_02 / shrub_04 / nettle_plant / searsia_lucida / island_tree_01 / tree_small_02
+  質感: Bark Brown 02
+  入手元: https://github.com/zuujis-cc0 (Poly Havenの複製)
+  モデルは画像に描き出して使用
+
+[モモンガ・フクロウ・どんぐり・きのこ] この作品のために制作
+
+[効果音・森の音] CC0 1.0
+  OpenGameArt (https://opengameart.org)
+    鳥の声・風      https://opengameart.org/content/park-ambiences (Thimras)
+    虫の声          https://opengameart.org/content/swamp-environment-audio (LokiF)
+    跳ねる音        https://opengameart.org/content/boing (Aeva)
+    飛ぶ音          https://opengameart.org/content/air-whoosh (pyranostudios)
+    羽ばたき        https://opengameart.org/content/various-sound-effects-0 (Spring Spring)
+    葉のこすれる音  https://opengameart.org/content/20-rustles-dry-leaves (qubodup)
+    きしむ音        https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  Kenney (https://kenney.nl): Interface Sounds / Music Jingles
+  一部は長さや大きさを調整して使用
+
+[アイコンの写真と絵]
+  トラ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477764250597-dffe9f601ae8.jpg
+  ライオンの横顔  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1470848051974-964b789cb6fa.jpg
+  チーター  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477120696339-2258698d9d72.jpg
+  ゾウ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1476915961312-8bd9504357c9.jpg
+  シロクマ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1465232377925-cce9a9d87843.jpg
+  若いシカ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1476922027627-aa7293e3aaa8.jpg
+  日なたの犬  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477460434135-b7a81349b2cc.jpg
+  クリーム色の犬  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1478029973231-f42d99fe5c20.jpg
+  毛布のパグ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1453227588063-bb302b62f50b.jpg
+  テーブルの下の猫  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477823412905-e474a166e6c0.jpg
+  かごの中の猫  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477349585464-d181ff510abb.jpg
+  コンゴウインコ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477812444728-4c3e6fbc4d15.jpg
+  オニオオハシ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477764160862-7a5a091d1be1.jpg
+  白いニワトリ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1471623817296-aa07ae5c9f47.jpg
+  泳ぐウミガメ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1471079502516-250c19af6928.jpg
+  青空と桜  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1462524500090-89443873e2b4.jpg
+  真っ赤なもみじ  CC0 (Unsplash, before June 2017)  https://github.com/ServiceStack/images/hero/photo-1471769321038-24f4db35b24d.jpg
+  青いくらげ  CC0 (Unsplash, before June 2017)  https://github.com/ServiceStack/images/hero/photo-1493704074932-e1c9d6ccd131.jpg
+  ハイビスカス  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477131730759-a6e6b7828820.jpg
+  凱風快晴 / 葛飾北斎  Public domain  https://github.com/mwarkentin/colourio/samples/red-fuji.jpg
+  星月夜 / ゴッホ  Public domain  https://github.com/mwarkentin/colourio/samples/starry-night.jpg
+  神奈川沖浪裏 / 葛飾北斎  Public domain  https://github.com/igorjs/omacos/themes/kanagawa/wallpaper.jpg
+
+[音楽] OpenGameArt (https://opengameart.org) CC0 1.0
+  宵闇          Yoiyami Core Theme / Yoiyami   https://opengameart.org/content/yoiyami-core-theme-%E2%80%93-deep-blue-ambient-piano
+  初雪          First Snow / HoliznaCC0        https://opengameart.org/content/lo-fi-and-chill-collection
+  朝のコーヒー  Morning Coffee / HoliznaCC0    https://opengameart.org/content/lo-fi-and-chill-collection
+  暖炉          Calm Fireplace Guitar Song     https://opengameart.org/content/calm-fireplace-guitar-song
+  静かな村      Quiet Village 2 / HoliznaCC0   https://opengameart.org/content/quiet-village-collection
+
+[書体] SIL Open Font License 1.1 (https://openfontlicense.org)
+  LINE Seed JP      Copyright LY Corporation (https://seed.line.me)
+  Mochiy Pop One    Copyright 2020 The Mochiypop Project Authors (https://github.com/fontdasu/Mochiypop)
+  Barlow Condensed  Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+[プログラム]
+  three.js  Copyright 2010-2026 three.js authors  MIT License (https://github.com/mrdoob/three.js/blob/dev/LICENSE)
+  Firebase JavaScript SDK  Copyright Google LLC  Apache License 2.0
