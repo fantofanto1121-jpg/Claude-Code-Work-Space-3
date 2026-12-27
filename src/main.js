@@ -6,7 +6,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const app=$('#app'),modal=$('#modal');
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('nm_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('nm_'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('nm_'+k)}catch{}}};
 // ---- 設定
-const DEF={soundOn:true,soundVolume:80,bgmOn:true,bgmVolume:35,bgmTrack:0,pieceStyle:2,boardTheme:'kaya',showLegalMoves:true,showLastMove:true,showCheck:true,showCoords:true,confirmMove:false,autoFlip:false,showOnline:true};
+const DEF={soundOn:true,soundVolume:80,bgmOn:true,bgmVolume:35,bgmTrack:0,pieceStyle:2,boardTheme:'kaya',showLegalMoves:true,showLastMove:true,showCheck:true,showCoords:true,confirmMove:false,autoFlip:false,showOnline:true,simple:false};
 let S={...DEF,...LS.get('settings',{})};
 let saveT;function setS(k,v){S[k]=v;LS.set('settings',S);applyAudio();clearTimeout(saveT);saveT=setTimeout(()=>{if(net&&me)Promise.resolve(net.saveSettings(S)).catch(()=>{})},900)}
 // ---- 音
@@ -137,7 +137,7 @@ let rkTab='rating';V.ranking=()=>{const e=page('ランキング',`<div class="ta
 V.settings=()=>{const sw=(k,t,s='')=>`<label class="set"><div>${t}${s?`<small>${s}</small>`:''}</div><input type="checkbox" class="sw" data-s="${k}" ${S[k]?'checked':''}></label>`,rg=(k,t)=>`<label class="set"><div>${t}</div><input type="range" min="0" max="100" step="5" data-s="${k}" value="${S[k]}"></label>`;
   const e=page('設定',`<h3>音</h3>${sw('soundOn','効果音')}${rg('soundVolume','効果音の大きさ')}${sw('bgmOn','BGM')}${rg('bgmVolume','BGMの大きさ')}<h3>曲</h3>${seg('bgmTrack',BGM.map((b,i)=>[i,...b]),S.bgmTrack)}
   <h3>駒の文字</h3>${seg('pieceStyle',[[2,'二文字','王将・飛車'],[1,'一文字','大きくて見やすい']],S.pieceStyle)}<h3>盤の色</h3>${seg('boardTheme',[['kaya','榧','明るい木目'],['dark','欅','濃い木目']],S.boardTheme)}
-  <h3>表示</h3>${sw('showLegalMoves','動ける場所を示す')}${sw('showLastMove','直前の手に色をつける')}${sw('showCheck','王手を知らせる')}${sw('showCoords','盤のまわりに段と筋を出す')}<h3>操作</h3>${sw('confirmMove','指す前に確認する','押しまちがいを防げます')}${sw('autoFlip','二人対戦で一手ごとに盤を回す')}
+  <h3>表示</h3>${sw('simple','簡略表示','平らな絵で見やすくします')}${sw('showLegalMoves','動ける場所を示す')}${sw('showLastMove','直前の手に色をつける')}${sw('showCheck','王手を知らせる')}${sw('showCoords','盤のまわりに段と筋を出す')}<h3>操作</h3>${sw('confirmMove','指す前に確認する','押しまちがいを防げます')}${sw('autoFlip','二人対戦で一手ごとに盤を回す')}
   ${me?`<h3>オンライン</h3>${sw('showOnline','オンライン中であることをフレンドに見せる')}<p class="note" style="margin-top:12px">設定は ${esc(me.username)} さんのアカウントに保存されます。</p>`:''}<div style="margin-top:28px" class="foot"><button data-go="credits">素材とライセンス</button></div>`);
   onSeg(e,(k,v)=>setS(k,k==='boardTheme'?v:+v));e.addEventListener('input',ev=>{const k=ev.target.dataset.s;if(!k)return;setS(k,ev.target.type==='checkbox'?ev.target.checked:+ev.target.value);if(k==='soundVolume')clearTimeout(e._t),e._t=setTimeout(()=>play('koma1'),120);if(k==='showOnline'&&S.showOnline)net?.ping()});return e};
 V.help=()=>page('遊び方',helpHtml(HELP));
@@ -170,13 +170,13 @@ const HORD=[6,5,7,4,3,2,1];
 class Play{
   constructor(el,a){
     this.el=el;this.a=a;this.mode=a.mode;this.g=Game.from(a.handicap||'none',a.moves||[]);this.side=a.side||0;this.over=a.mode==='review';this.cur=null;this.busy=false;this.sel=null;this.els=new Map();this.flip=this.side===1;this.uids=a.mode==='cpu'&&me?(this.side?[null,me.uid]:[me.uid,null]):null;this.names=a.names||(a.mode==='cpu'?(this.side?['CPU レベル'+(a.level+1),me?.username||'あなた']:[me?.username||'あなた','CPU レベル'+(a.level+1)]):['先手','後手']);
-    el.className=`scr game s${S.pieceStyle}`;
+    el.className=`scr game s${S.pieceStyle}${S.simple?' simple':''}`;
     const btn=(i,t)=>`<button class="btn sm" id="${i}">${t}</button>`;
-    el.innerHTML=`<div class="pl opp"><div class="who"></div><div class="stand"></div></div><div class="bd ${S.boardTheme}"><div class="cos"></div><div class="grid"></div></div><div class="pl mine"><div class="who"></div><div class="stand"></div></div><div class="info"><div class="kifu"></div></div><div class="ctl">${this.mode==='review'?btn('rf','最初')+btn('rp','一手戻る')+btn('rn','一手進む')+btn('re','最後')+btn('mn','メニュー'):(this.mode==='online'?'':btn('ud','待った'))+(this.mode==='cpu'?btn('ht','ヒント'):'')+btn('rs','投了')+btn('mn','メニュー')}</div>`;
+    el.innerHTML=`<div class="pl opp"><div class="who"></div><div class="stand"></div></div><div class="bd ${S.boardTheme}"><div class="cos"></div><div class="grid"></div></div><div class="pl mine"><div class="who"></div><div class="stand"></div></div><div class="info"><div class="kifu"></div></div><div class="ctl">${this.mode==='review'?btn('rf','最初')+btn('rp','一手戻る')+btn('rn','一手進む')+btn('re','最後')+btn('mn','メニュー'):(this.mode==='online'?'':btn('ud','待った'))+(this.mode==='cpu'?btn('ht','ヒント'):'')+btn('rs','投了')+btn('mn','メニュー')}${btn('vw',this.look())}</div>`;
     this.bd=$('.bd',el);this.grid=$('.grid',el);
     this.key=e=>{if(!modal.hidden)return;if(this.mode==='review'){if(e.key==='ArrowLeft')this.jump(this.ply-1);if(e.key==='ArrowRight')this.jump(this.ply+1)}if(e.key==='Escape')this.unsel()};addEventListener('keydown',this.key);
     this.down=this.onDown.bind(this);el.addEventListener('pointerdown',this.down);
-    el.addEventListener('click',e=>{const b=e.target.closest('button[id]');if(!b||!el.contains(b))return;play('tap');({ud:()=>this.undo(),ht:()=>this.hint(),rs:()=>this.resign(),mn:()=>this.menu(),rf:()=>this.jump(0),rp:()=>this.jump(this.ply-1),rn:()=>this.jump(this.ply+1),re:()=>this.jump(this.full.length)})[b.id]?.()});
+    el.addEventListener('click',e=>{const b=e.target.closest('button[id]');if(!b||!el.contains(b))return;play('tap');({ud:()=>this.undo(),ht:()=>this.hint(),rs:()=>this.resign(),mn:()=>this.menu(),vw:()=>this.toggleLook(),rf:()=>this.jump(0),rp:()=>this.jump(this.ply-1),rn:()=>this.jump(this.ply+1),re:()=>this.jump(this.full.length)})[b.id]?.()});
     if(this.mode==='review'){this.full=a.moves.filter(m=>m!=='win');this.ply=this.full.length;$('.kifu',el).addEventListener('click',e=>{const b=e.target.closest('button');if(b)this.jump(+b.dataset.n)});this.allNames=this.g.names.slice()}
     if(this.mode==='online'){this.g=new Game();this.online();this.tick=setInterval(()=>this.clock(),250)}
     this.build();
@@ -184,6 +184,8 @@ class Play{
   }
   destroy(){removeEventListener('keydown',this.key);clearInterval(this.tick);this.un?.();if(this.mode==='cpu')stopThink();this.dead=true}
   // 描画
+  look(){return S.simple?'立体表示':'簡略表示'}
+  toggleLook(){if(this.busy)return;setS('simple',!S.simple);this.el.classList.toggle('simple',S.simple);$('#vw',this.el).textContent=this.look();this.sel=null;this.build()}
   xy(s){return this.flip?[8-s%9,8-(s/9|0)]:[s%9,s/9|0]}
   tf(s){const [x,y]=this.xy(s);return `translate(calc(var(--c)*${x}),calc(var(--c)*${(y*1.1).toFixed(2)}))`}
   opp(p){return (p<0)!==this.flip}

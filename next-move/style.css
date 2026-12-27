@@ -136,3 +136,6 @@ input[type=range]{accent-color:var(--shu);width:min(210px,45vw);height:30px}
 .dlg.hd2{width:min(720px,100%)}
 @media (max-width:480px){.fr:not(.seq){grid-template-columns:1fr 1fr;gap:18px 14px}.f-shogi{--f:31px;--fh:34px}.f-chess{--f:31px;--fh:26px}}
 .fld .pwb{position:relative;display:block;margin:0}.fld .pwb input{padding-right:76px}.pwb button{position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:8px 14px;font-size:14px;color:var(--wood)}
+/* 簡略表示 */
+.ctl .btn{padding:0 2px}.game.simple{background:#1b1f20}.simple::before{display:none}.simple .bd{box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.game.simple .pc{background-image:url(img/flat.svg)}.simple .bd{background:#e2b973!important}.simple .grid{background:repeating-linear-gradient(90deg,#3b2811 0 1px,transparent 1px calc(100%/9)),repeating-linear-gradient(#3b2811 0 1px,transparent 1px calc(100%/9));box-shadow:0 0 0 2px #3b2811}.simple .co{color:#3b2811!important}.simple .stand{background:#8a6638;box-shadow:none}
