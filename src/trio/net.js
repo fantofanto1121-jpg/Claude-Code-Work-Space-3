@@ -23,7 +23,7 @@ export function init(onUser){
 async function load(u){
   const [a,p]=await Promise.all([getDoc(D('users',u.uid)),getDoc(D('profiles',u.uid))]);
   if(!p.exists()||!a.exists()){me={uid:u.uid,email:u.email,incomplete:true};return me}
-  let st={data:()=>ZERO};try{st=await getDoc(AD('stats',u.uid));if(!st.exists()){await setDoc(AD('stats',u.uid),ZERO);st=await getDoc(AD('stats',u.uid))}}catch(e){if(e?.code!=='permission-denied')throw e;st={data:()=>ZERO}}
+  let st={data:()=>ZERO};if(GA!=='hub')try{st=await getDoc(AD('stats',u.uid));if(!st.exists()){await setDoc(AD('stats',u.uid),ZERO);st=await getDoc(AD('stats',u.uid))}}catch(e){if(e?.code!=='permission-denied')throw e;st={data:()=>ZERO}}
   me={uid:u.uid,email:u.email,settings:a.data()['settings_'+GA]||{},activeGame:a.data()['active_'+GA]||'',...p.data(),...st.data()};
   updateDoc(D('users',u.uid),{lastLoginAt:serverTimestamp()}).catch(()=>{});
   return me;
@@ -89,6 +89,9 @@ export async function ranking(kind){
 }
 // ---- 対局
 const conv=d=>({id:d.id,pending:d.metadata.hasPendingWrites,...d.data()});
+// 一覧ページ用: 4つのゲームの申し込みと成績
+export function hubInvites(cb){const L={},u=['shogi',...ALL].map(g=>onSnapshot(query(g==='shogi'?collection(db,'games'):collection(db,'arena',g,'games'),where('players','array-contains',me.uid),where('status','==','invited')),s=>{L[g]=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.host!==me.uid);cb({...L})},()=>{}));return ()=>u.forEach(f=>f())}
+export async function hubStats(){const [p,...a]=await Promise.all([getDoc(D('profiles',me.uid)),...ALL.map(g=>getDoc(doc(db,'arena',g,'stats',me.uid)))]),R={shogi:p.data()||ZERO};ALL.forEach((g,i)=>R[g]=a[i].exists()?a[i].data():ZERO);return R}
 export const watchGame=(id,cb)=>onSnapshot(AD('games',id),d=>cb(d.exists()?conv(d):null),()=>cb(null));
 const newGame=(players,profs,o)=>({players,names:profs.map(p=>p.username),ratings:profs.map(p=>p.rating),moves:[],turn:0,winner:-2,reason:'',drawB:false,drawW:false,host:me.uid,pair:'',lastMoveAt:serverTimestamp(),createdAt:serverTimestamp(),...o});
 export async function invite(uid,per,side,opt=''){

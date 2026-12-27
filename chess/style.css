@@ -147,3 +147,17 @@ input[type=range]{accent-color:var(--shu);width:min(210px,45vw);height:30px}
 .simple.g-reversi .bd{background:#1c4a33}.simple.g-reversi .grid{background-color:#33805a}.simple.g-reversi .co{color:#e9efe9}.simple.g-reversi .pc{width:var(--k);height:var(--k);margin:0}.simple.g-reversi .sq.can::after{background:rgba(255,255,255,.42)}
 .simple.g-go .bd{background:#dfb76c}
 .simple.g-chess .bd{background:#5d4330}.simple.g-chess .grid{background:conic-gradient(#ad8259 25%,#f0dfbf 0 50%,#ad8259 0 75%,#f0dfbf 0) 0 0/25% 25%}.simple.g-chess .grid .pc{width:var(--k);height:var(--k);margin:0}.simple .tk .pc{height:26px;filter:none!important}.simple .tk{background:#ad8259;border-radius:4px;padding:1px 3px}.simple .tk em{color:#1d1a17;margin:0 2px 0 1px;font-weight:700}.simple.g-chess .promo .pc{height:62px;background-color:#ad8259;border-radius:4px}.simple.g-chess .sq.can::after{width:28%;height:28%}
+/* ゲーム一覧 */
+.tohub{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:7px 14px 7px 8px;margin:0 0 14px -6px;border-radius:6px;background:rgba(13,15,16,.78);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--text)}.tohub svg{width:18px;height:18px}.tohub:hover{border-color:var(--wood)}
+.tohub,.games a{text-decoration:none}
+/* ゲーム一覧 */
+.tohub{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:7px 14px 7px 8px;margin:0 0 14px -6px;border-radius:6px;background:rgba(13,15,16,.78);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--text)}.tohub svg{width:18px;height:18px}.tohub:hover{border-color:var(--wood)}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(440px,100%);margin:26px 0 4px}.games a{position:relative;display:block;border-radius:8px;overflow:hidden;background:#15191a;border:1px solid var(--line);color:var(--text);aspect-ratio:1.18;transition:border-color .18s}.games a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;transition:scale .3s}.games a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,7,0) 42%,rgba(6,7,7,.88) 84%)}
+.games a:hover,.games a:focus-visible{border-color:var(--wood)}.games a:hover img{scale:1.04}.games a>div{position:absolute;z-index:1;left:13px;right:10px;bottom:9px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}.games a b{font:600 21px/1.3 var(--mi)}.games a small{font-size:12px;color:#d3cfc4;white-space:nowrap}
+.games .badge{font-style:normal}.games a .badge{position:absolute;z-index:2;left:8px;top:8px;width:auto;height:auto;padding:4px 9px;border-radius:4px;font-size:12px;line-height:1.3}
+.games .wide2{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:8px;background:rgba(21,25,26,.86);border:1px solid var(--line)}.games .wide2:hover{border-color:var(--wood)}.games .wide2 b{font:600 19px/1.3 var(--mi)}.games .wide2 span{font-size:12.5px;color:var(--sub)}
+.games.in{margin-top:10px}
+.hub .logo h1,.hubw .logo h1{font-size:clamp(46px,6.4vw,92px)}
+@media (max-aspect-ratio:1/1){.hub .games{width:100%;margin-top:auto;padding-top:0;gap:10px}.hubw .logo h1,.hub .logo h1{font-size:min(14.6vw,100px)}}
+.tohub,.games a{text-decoration:none}
+.games a b{white-space:nowrap}

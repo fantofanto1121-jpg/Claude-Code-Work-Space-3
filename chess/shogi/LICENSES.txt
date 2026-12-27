@@ -1,0 +1,51 @@
+次の一手  素材の出典とライセンス(すべて商用利用可)
+
+[画像]
+Poly Haven (https://polyhaven.com) CC0 1.0
+  木目テクスチャ: Bamboo Veneer / White Maple Veneer / Dark Wood
+  撮影環境: Brown Photostudio 02 / Photo Studio 01
+  盤・駒・背景・アイコンは、これらの木目と下記の書体を使って3Dで描き出したもの
+
+[アイコンの写真と絵]
+  トラ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477764250597-dffe9f601ae8.jpg
+  ライオンの横顔  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1470848051974-964b789cb6fa.jpg
+  チーター  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477120696339-2258698d9d72.jpg
+  ゾウ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1476915961312-8bd9504357c9.jpg
+  シロクマ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1465232377925-cce9a9d87843.jpg
+  若いシカ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1476922027627-aa7293e3aaa8.jpg
+  日なたの犬  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477460434135-b7a81349b2cc.jpg
+  クリーム色の犬  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1478029973231-f42d99fe5c20.jpg
+  毛布のパグ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1453227588063-bb302b62f50b.jpg
+  テーブルの下の猫  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477823412905-e474a166e6c0.jpg
+  かごの中の猫  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477349585464-d181ff510abb.jpg
+  コンゴウインコ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477812444728-4c3e6fbc4d15.jpg
+  オニオオハシ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477764160862-7a5a091d1be1.jpg
+  白いニワトリ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1471623817296-aa07ae5c9f47.jpg
+  泳ぐウミガメ  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1471079502516-250c19af6928.jpg
+  青空と桜  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1462524500090-89443873e2b4.jpg
+  真っ赤なもみじ  CC0 (Unsplash, before June 2017)  https://github.com/ServiceStack/images/hero/photo-1471769321038-24f4db35b24d.jpg
+  青いくらげ  CC0 (Unsplash, before June 2017)  https://github.com/ServiceStack/images/hero/photo-1493704074932-e1c9d6ccd131.jpg
+  ハイビスカス  CC0 (Unsplash, before June 2017)  https://github.com/cslr/cc0pictures/unplash.com/jpg/photo-1477131730759-a6e6b7828820.jpg
+  凱風快晴 / 葛飾北斎  Public domain  https://github.com/mwarkentin/colourio/samples/red-fuji.jpg
+  星月夜 / ゴッホ  Public domain  https://github.com/mwarkentin/colourio/samples/starry-night.jpg
+  神奈川沖浪裏 / 葛飾北斎  Public domain  https://github.com/igorjs/omacos/themes/kanagawa/wallpaper.jpg
+
+[効果音]
+Kenney (https://kenney.nl) CC0 1.0
+  Impact Sounds / Interface Sounds
+
+[音楽] OpenGameArt (https://opengameart.org) CC0 1.0
+  宵闇          Yoiyami Core Theme / Yoiyami   https://opengameart.org/content/yoiyami-core-theme-%E2%80%93-deep-blue-ambient-piano
+  初雪          First Snow / HoliznaCC0        https://opengameart.org/content/lo-fi-and-chill-collection
+  朝のコーヒー  Morning Coffee / HoliznaCC0    https://opengameart.org/content/lo-fi-and-chill-collection
+  暖炉          Calm Fireplace Guitar Song     https://opengameart.org/content/calm-fireplace-guitar-song
+  静かな村      Quiet Village 2 / HoliznaCC0   https://opengameart.org/content/quiet-village-collection
+
+[書体] SIL Open Font License 1.1 (https://openfontlicense.org)
+  Yuji Boku           Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)
+  Zen Kaku Gothic New Copyright 2022 The Zen Kaku Gothic Project Authors (https://github.com/googlefonts/zen-kakugothic)
+  Shippori Mincho     Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
+  いずれも必要な文字だけを抜き出して使用
+
+[プログラム]
+Firebase JavaScript SDK  Copyright Google LLC  Apache License 2.0

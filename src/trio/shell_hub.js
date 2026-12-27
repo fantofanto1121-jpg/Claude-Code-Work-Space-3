@@ -11,7 +11,7 @@ let S={...DEF,...LS.get('settings',{})};
 let saveT;function setS(k,v){S[k]=v;LS.set('settings',S);applyAudio();clearTimeout(saveT);saveT=setTimeout(()=>{if(net&&me)Promise.resolve(net.saveSettings(S)).catch(()=>{})},900)}
 // ---- 音
 const SND={};let ac,gain;const BGM=[['宵闇','静かなピアノ'],['初雪','ローファイ'],['朝のコーヒー','ローファイ'],['暖炉','アコースティックギター'],['静かな村','ゆったりした環境音楽']];const bgm=new Audio();bgm.loop=true;bgm.preload='none';let bgmNow=-1,unlocked=false;
-async function unlock(){if(unlocked)return;unlocked=true;try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.connect(ac.destination);for(const n of['put1','put2','put3','end','tap'])fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>SND[n]=b).catch(()=>{})}catch{}applyAudio()}
+async function unlock(){if(unlocked)return;unlocked=true;try{ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.connect(ac.destination);for(const n of['tap'])fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>SND[n]=b).catch(()=>{})}catch{}applyAudio()}
 addEventListener('pointerdown',unlock,{capture:true});addEventListener('keydown',unlock,{capture:true});
 function play(n,v=1){if(!S.soundOn||!SND[n])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SND[n];g.gain.value=v;s.connect(g);g.connect(gain);s.start()}
 const startSnd=()=>{play('put1',.8);setTimeout(()=>play('put3',1),260)};
@@ -61,7 +61,8 @@ async function initNet(){
       const ping=()=>{if(!document.hidden&&S.showOnline)net.ping()};ping();pingT=setInterval(ping,150000);
       checkActive();
     }
-    if(!me)go('welcome',null,true);else if(['home','account','login','welcome'].includes(cur))go(cur==='account'?cur:'home',null,true);
+    if(!me)stopHub(),go("welcome",null,true);else if(['home','account','login','welcome'].includes(cur))go(cur==='account'?cur:'home',null,true);
+    if(me)fromHub();
   })}catch(e){netState='error';refresh('welcome')}
 }
 async function checkActive(){const id=me.activeGame||LS.get('active','');if(!id||cur==='game')return;let un;un=net.watchGame(id,g=>{setTimeout(()=>un(),0);if(g&&g.status==='playing')ask('対局が続いています','途中になっている対局があります。戻りますか。','対局に戻る','あとで').then(y=>y&&openOnline(id));else{net.setActive('');LS.del('active')}})}
@@ -81,13 +82,16 @@ const page=(t,body)=>h(`<div class="sub"><div class="hd"><button class="back" da
 const seg=(k,o,v)=>`<div class="seg" data-k="${k}">${o.map(([a,b,c])=>`<button data-x="${a}" aria-pressed="${String(a)===String(v)}">${b}${c?`<small>${c}</small>`:''}</button>`).join('')}</div>`;
 const onSeg=(e,cb)=>$$('.seg',e).forEach(s=>s.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$$('button',s).forEach(x=>x.setAttribute('aria-pressed',x===b));play('tap');cb(s.dataset.k,b.dataset.x)}));
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,LINE=/ Line\//i.test(navigator.userAgent);
+// 4本をまとめたサイトの中では、ゲーム一覧へ戻れるようにする
+const HUB=window.HUB?`<a class="tohub" href="${window.HUB}">${BACK}ゲーム一覧</a>`:'';
+function fromHub(){const m=/^#(friends|i=([\w-]+))$/.exec(location.hash);if(!m||!me)return;history.replaceState({n:cur},'',location.pathname);go('friends');if(m[2])net.profile(m[2]).then(p=>{names[m[2]]=p.username;go('invite',m[2])}).catch(()=>{})}
 V.welcome=()=>{
-  const st=netState,e=h(`<div class="top"><div class="logo"><h1>${U.title}</h1></div></div><div class="gate">${st==='loading'?'<p class="wait">接続しています</p>':st==='error'?'<h2>通信できませんでした</h2><p>電波のよいところで、もう一度お試しください。</p><button class="btn main wide" id="re">もう一度つなぐ</button>':APP?'<h2>LapBitアカウントでログイン</h2><p>ホーム画面のアプリでは、初めの1回だけログインが必要です。LINEやSafariで登録したときのメールアドレスとパスワードを入れてください。</p><button class="btn main wide" id="in">ログインする</button><button class="btn wide" id="up">LapBitアカウントを新しく作る</button>':'<h2>LapBitアカウントを作成</h2><p>名前とアイコンを決めると、すぐに遊べます。LapBitアカウントは対応作品で共通です。ほかの作品で作った方は、同じメールアドレスでログインできます。</p><button class="btn main wide" id="up">LapBitアカウントを作る</button><button class="btn wide" id="in">持っている方はログイン</button>'+(LINE?`<p class="note" style="margin-top:14px">LINEの中で開いています。ホーム画面に追加して遊ぶ方は、先に<a href="${location.origin}/?openExternalBrowser=1" style="color:var(--wood);text-decoration:underline">いつものブラウザで開く</a>のがおすすめです。</p>`:'')}</div>`,'home');
+  const st=netState,e=h(`<div class="top"><div class="logo"><h1>${U.title}</h1></div></div><div class="gate">${st==='loading'?'<p class="wait">接続しています</p>':st==='error'?'<h2>通信できませんでした</h2><p>電波のよいところで、もう一度お試しください。</p><button class="btn main wide" id="re">もう一度つなぐ</button>':APP?'<h2>LapBitアカウントでログイン</h2><p>ホーム画面のアプリでは、初めの1回だけログインが必要です。LINEやSafariで登録したときのメールアドレスとパスワードを入れてください。</p><button class="btn main wide" id="in">ログインする</button><button class="btn wide" id="up">LapBitアカウントを新しく作る</button>':'<h2>LapBitアカウントを作成</h2><p>1回のログインで、将棋・リバーシ・チェス・囲碁の全部を遊べます。前にほかの作品で作った方は、同じメールアドレスとパスワードでログインしてください。</p><button class="btn main wide" id="up">LapBitアカウントを作る</button><button class="btn wide" id="in">持っている方はログイン</button>'+(LINE?`<p class="note" style="margin-top:14px">LINEの中で開いています。ホーム画面に追加して遊ぶ方は、先に<a href="${location.origin}/?openExternalBrowser=1" style="color:var(--wood);text-decoration:underline">いつものブラウザで開く</a>のがおすすめです。</p>`:'')}</div>`,'home');
   $('#re',e)?.addEventListener('click',()=>location.reload());$('#up',e)?.addEventListener('click',()=>{play('tap');lgTab='up';go('login')});$('#in',e)?.addEventListener('click',()=>{play('tap');lgTab='in';go('login')});return e};
 V.home=()=>{
   const sv=LS.get('save',null),pend=friends.filter(f=>f.status==='pending'&&!f.mine).length+invites.length;
   const chip=me?`<button class="chip" data-go="account">${avP(me)}<div><b>${esc(me.username)}</b><span class="num">${grade(me.rating)}　レート ${me.rating}</span></div></button>`:`<button class="chip" id="lg"><b>${netState==='loading'?'接続中':'LapBitアカウント'}</b></button>`;
-  const e=h(`<div class="top"><div class="logo"><h1>${U.title}</h1></div>${chip}</div>
+  const e=h(`${HUB}<div class="top"><div class="logo"><h1>${U.title}</h1></div>${chip}</div>
   <nav class="menu">${sv?`<button class="resume" id="rs"><b>続きから</b><span class="num">${sv.mode==='cpu'?'CPU レベル'+(sv.level+1):'二人対戦'}　${sv.moves.length}手目</span></button>`:''}
   <button data-go="cpu"><b>CPU対戦</b><span>6段階の強さ</span></button><button data-go="local"><b>二人対戦</b><span>1台で向かい合って</span></button><button data-n="online"><b>オンライン対戦</b><span>レートをかけて</span></button><button data-n="friends"><b>フレンド${pend?`<i class="badge" style="font-style:normal">${pend}</i>`:''}</b><span>友達と対局</span></button><button data-n="ranking"><b>ランキング</b><span>全国の順位</span></button><button data-go="help"><b>遊び方</b><span>ルールの説明</span></button><button data-go="settings"><b>設定</b><span>${U.setLabel}</span></button></nav>`,'home');
   e.addEventListener('click',ev=>{const b=ev.target.closest('[data-n]');if(b){play('tap');if(b.dataset.n==='ranking'?ON&&net:!needLogin())go(b.dataset.n);else if(b.dataset.n==='ranking')needLogin()}});
@@ -158,3 +162,27 @@ V.account=()=>{if(!me){setTimeout(()=>go('home',null,true));return h('')}const n
   $('#ci',e).onclick=()=>{cus=null;let v=me.icon;const v0=v;let own=false;dialog(`<h2>アイコンを変える</h2><p>変えると、次に変えられるのは30日後です。</p>${picker(v)}<p class="err" id="ne" role="alert"></p><button class="btn main" id="ng">このアイコンにする</button><button class="btn text" data-v="">やめる</button>`);onPick(modal,i=>{v=i;own=i==='custom'});$('#ng').onclick=async ev=>{if(v===v0&&!own)return $('#ne').textContent='今と同じアイコンです';ev.target.disabled=true;try{const img=own?customData():'';if(own&&!img)throw {jp:'画像を読み込めませんでした。別の画像でお試しください'};await net.setIcon(v,img);if(own)keepIcon(me.uid,me.iconAt?.toMillis?.()||1,img);modal.close();toast('アイコンを変えました');refresh('account')}catch(x){const n=$('#ne');if(n)n.textContent=net.msg(x);ev.target.disabled=false}}};
   $('#lo',e).onclick=async()=>{await net.logout();go('welcome',null,true)};$('#pw',e).onclick=async()=>{try{await net.resetPw(me.email);toast('再設定のメールを送りました')}catch(x){toast(net.msg(x))}};
   $('#rm',e).onclick=()=>{dialog('<h2>LapBitアカウントを退会しますか</h2><p>LapBitアカウントを使っている全作品から、まとめて退会になります。ユーザー名、レート、フレンド、設定がすべて消え、元には戻せません。</p><label class="fld"><span>パスワード</span><input type="password" id="dp" autocomplete="current-password"></label><p class="err" id="de"></p><button class="btn main" id="dg">退会する</button><button class="btn text" data-v="">やめる</button>');$('#dg').onclick=async()=>{try{await net.removeAccount($('#dp').value);modal.close();toast('退会しました');go('welcome',null,true)}catch(x){$('#de').textContent=net.msg(x)}}};return e};
+// ---- ゲーム一覧
+const Play=null,GS=[['shogi','将棋','次の一手'],['reversi','リバーシ',''],['chess','チェス',''],['go','囲碁','9・13・19路']];
+let rates=null,hinv={},unH=null;
+const hn=g=>(hinv[g]||[]).length;
+V.home=()=>{
+  if(me&&!unH){net.hubStats().then(r=>{rates=r;if(cur==='home'||cur==='account')draw()}).catch(()=>{});unH=net.hubInvites(l=>{const n=GS.find(([g])=>(l[g]||[]).some(x=>!(hinv[g]||[]).some(y=>y.id===x.id)));hinv=l;if(n){const x=l[n[0]].at(-1);toast(`${x.names[x.players.indexOf(x.host)]}さんから${n[1]}の申し込みです`)}refresh('home')})}
+  const pend=friends.filter(f=>f.status==='pending'&&!f.mine).length;
+  return h(`<div class="top"><div class="logo"><h1>${U.title}</h1></div><button class="chip" data-go="account">${avP(me)}<div><b>${esc(me.username)}</b><span>プロフィール</span></div></button></div>
+  <nav class="games">${GS.map(([g,t,s])=>`<a href="${g}/${hn(g)?'#friends':''}"><img src="${g}/img/icon-512.png" alt="" width="256" height="256"><div><b>${t}</b><small class="num">${rates?grade(rates[g].rating):''}</small></div>${hn(g)?`<i class="badge">対局の申し込み ${hn(g)}件</i>`:''}</a>`).join('')}<button data-go="friends" class="wide2"><b>フレンド${pend?`<i class="badge">${pend}</i>`:''}</b><span>どのゲームでも共通です</span></button></nav>`,'home hub')};
+const fr0=V.friends;V.friends=()=>{const e=fr0();
+  // 段級位はゲームごとに違うので、ここではオンラインかどうかだけ出す
+  const fix=()=>$$('[data-r]',e).forEach(x=>{const t=x.textContent.startsWith('オンライン')?'オンライン':'';if(x.textContent!==t)x.textContent=t});new MutationObserver(fix).observe(e,{childList:true,subtree:true,characterData:true});
+  const st=new MutationObserver(()=>$$('#fr .g small',e).forEach(x=>x.remove()));st.observe($('#fr',e)||e,{childList:true,subtree:true});return e};
+V.invite=uid=>{if(!uid){setTimeout(back);return h('')}return page('対局を申し込む',`<p>相手　<b>${esc(names[uid]||'')}</b></p><h3>ゲームを選ぶ</h3><nav class="games in">${GS.map(([g,t])=>`<a href="${g}/#i=${uid}"><img src="${g}/img/icon-512.png" alt=""><div><b>${t}</b></div></a>`).join('')}</nav>`)};
+const ac0=V.account;V.account=()=>{const e=ac0();const p=$('.prof',e);if(p&&rates)p.outerHTML=`<div class="list">${GS.map(([g,t])=>{const r=rates[g];return `<div><img class="av" src="${g}/img/icon-192.png" alt=""><div class="g"><b>${t}</b><small class="num">${grade(r.rating)}　${r.wins}勝${r.losses}敗${r.draws?r.draws+'分':''}</small></div><div class="rate num">${r.rating}</div></div>`}).join('')}</div>`;else if(p)p.outerHTML='<p class="note">読み込んでいます</p>';const f=document.createElement('div');f.className='foot';f.innerHTML='<button data-go="credits">素材とライセンス</button>';$('.sub',e)?.append(f);return e};
+PARENT.credits='account';
+V.credits=()=>page('素材とライセンス',`<p class="note" style="margin-bottom:18px">すべて商用利用が認められている素材です。くわしい出典は、ゲームごとのページにあります。</p><div class="list">${GS.map(([g,t])=>`<div><div class="g"><b>${t}</b></div><a href="${g}/LICENSES.txt" style="color:var(--wood)">出典を見る</a></div>`).join('')}</div>`);
+// ログアウトしたら見張りを止める
+const go0=go;const stopHub=()=>{unH?.();unH=null;rates=null;hinv={}};
+// ---- 起動
+cur=ON?'welcome':'home';history.replaceState({n:cur},'');draw();
+const sp=$('#splash');if(sessionStorage.nm_s)sp.remove();else{sessionStorage.nm_s=1;setTimeout(()=>{sp.classList.add('off');setTimeout(()=>sp.remove(),600)},1500)}
+initNet();
+window.__nm={go};addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
