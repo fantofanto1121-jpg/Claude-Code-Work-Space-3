@@ -6,7 +6,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const app=$('#app'),modal=$('#modal');
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(U.key+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(U.key+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(U.key+k)}catch{}}};
 // ---- 設定
-const DEF={soundOn:true,soundVolume:80,bgmOn:true,bgmVolume:35,bgmTrack:0,boardTheme:U.themes[0][0],showLegalMoves:true,showLastMove:true,showCoords:true,confirmMove:false,autoFlip:false,showOnline:true,...U.defaults};
+const DEF={soundOn:true,soundVolume:80,bgmOn:true,bgmVolume:35,bgmTrack:0,boardTheme:U.themes[0][0],showLegalMoves:true,showLastMove:true,showCoords:true,confirmMove:false,autoFlip:false,showOnline:true,simple:false,...U.defaults};
 let S={...DEF,...LS.get('settings',{})};
 let saveT;function setS(k,v){S[k]=v;LS.set('settings',S);applyAudio();clearTimeout(saveT);saveT=setTimeout(()=>{if(net&&me)Promise.resolve(net.saveSettings(S)).catch(()=>{})},900)}
 // ---- 音
@@ -135,7 +135,7 @@ let rkTab='rating';V.ranking=()=>{const e=page('ランキング',`<div class="ta
 V.settings=()=>{const sw=(k,t,s='')=>`<label class="set"><div>${t}${s?`<small>${s}</small>`:''}</div><input type="checkbox" class="sw" data-s="${k}" ${S[k]?'checked':''}></label>`,rg=(k,t)=>`<label class="set"><div>${t}</div><input type="range" min="0" max="100" step="5" data-s="${k}" value="${S[k]}"></label>`;
   const e=page('設定',`<h3>音</h3>${sw('soundOn','効果音')}${rg('soundVolume','効果音の大きさ')}${sw('bgmOn','BGM')}${rg('bgmVolume','BGMの大きさ')}<h3>曲</h3>${seg('bgmTrack',BGM.map((b,i)=>[i,...b]),S.bgmTrack)}
   <h3>盤の色</h3>${seg('boardTheme',U.themes,S.boardTheme)}
-  <h3>表示</h3>${U.legalLabel?sw('showLegalMoves',U.legalLabel):''}${sw('showLastMove','直前の手に印をつける')}${sw('showCoords','盤のまわりに記号と数字を出す')}<h3>操作</h3>${sw('confirmMove',U.verb+'前に確認する','押しまちがいを防げます')}${U.flip?sw('autoFlip','二人対戦で一手ごとに盤を回す'):''}
+  <h3>表示</h3>${sw('simple','簡略表示','平らな絵で見やすくします')}${U.legalLabel?sw('showLegalMoves',U.legalLabel):''}${sw('showLastMove','直前の手に印をつける')}${sw('showCoords','盤のまわりに記号と数字を出す')}<h3>操作</h3>${sw('confirmMove',U.verb+'前に確認する','押しまちがいを防げます')}${U.flip?sw('autoFlip','二人対戦で一手ごとに盤を回す'):''}
   ${me?`<h3>オンライン</h3>${sw('showOnline','オンライン中であることをフレンドに見せる')}<p class="note" style="margin-top:12px">設定は ${esc(me.username)} さんのアカウントに保存されます。</p>`:''}<div style="margin-top:28px" class="foot"><button data-go="credits">素材とライセンス</button></div>`);
   onSeg(e,(k,v)=>setS(k,k==='boardTheme'?v:+v));e.addEventListener('input',ev=>{const k=ev.target.dataset.s;if(!k)return;setS(k,ev.target.type==='checkbox'?ev.target.checked:+ev.target.value);if(k==='soundVolume')clearTimeout(e._t),e._t=setTimeout(()=>play('put1'),120);if(k==='showOnline'&&S.showOnline)net?.ping()});return e};
 V.help=()=>page('遊び方',helpHtml(U.help));
