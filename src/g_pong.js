@@ -20,7 +20,7 @@ export class Sim{
 }
 export class Game{
   static online='rt';
-  constructor(c){this.c=c;const st=this.st=new Stage(c.el,{quality:c.S.quality,motion:c.S.camMove!=='calm',exposure:.8});this.s=new Sim();this.score=[0,0];this.goal=c.opt.goal||11;this.phase='wait';this.p=[0,1].map(i=>({x:.25,z:(i?-1:1)*1.5,y:.2,tx:.25,tz:(i?-1:1)*1.5,hs:[],vx:0,vz:0,sw:0}));this.build();st.onSize=()=>this.fit();this.fit();st.cut(st.motion&&c.mode!=='local'?{...this.cam,az:1.25,el:.24,r:this.cam.r*.72}:this.cam);this.lead=1.2;st.tick=dt=>this.tick(dt);this.input();this.tr=[];
+  constructor(c){this.c=c;const st=this.st=new Stage(c.el,{quality:c.S.quality,motion:c.S.camera!=='calm',exposure:.8});this.eye=c.S.camera==='eye'&&st.motion&&c.mode!=='local';this.s=new Sim();this.score=[0,0];this.goal=c.opt.goal||11;this.phase='wait';this.p=[0,1].map(i=>({x:.25,z:(i?-1:1)*1.5,y:.2,tx:.25,tz:(i?-1:1)*1.5,hs:[],vx:0,vz:0,sw:0}));this.build();st.onSize=()=>this.fit();this.fit();st.cut(st.motion&&c.mode!=='local'?{...this.cam,az:1.25,el:.24,r:this.cam.r*.72}:this.cam);this.lead=1.2;st.tick=dt=>this.tick(dt);this.input();this.tr=[];
     if(c.link){c.link.on(m=>this.net(m));this.txt=0}this.first=0;this.info();c.msg('スタート');setTimeout(()=>!this.dead&&this.next(),1000)}
   idx(side){return this.c.link&&this.c.seat?1-side:side}
   info(){for(const i of[0,1])this.c.info(i,`<b class="big num">${this.score[i]}</b>`)}
@@ -34,7 +34,7 @@ export class Game{
     this.pm=[pad('#b3201c'),pad('#17191b')];this.bm=s.add(new THREE.SphereGeometry(BR,32,24),phy({color:'#f07d1a',roughness:.45,clearcoat:.2,emissive:'#5a2300',emissiveIntensity:.35}));
     const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(36),3));this.trl=[];for(let i=0;i<9;i++)this.trl.push(s.add(new THREE.SphereGeometry(BR*(.9-i*.075),12,8),new THREE.MeshBasicMaterial({color:'#ffb067',transparent:true,opacity:.2-i*.02,depthWrite:false}),0,0,0,{cast:false,recv:false}));
     s.model('plant.floor-tall-lite',[-2.7,-.76,-3.4],1.1);s.model('chair.lounge-midcentury-lite',[2.5,-.76,-3.6],1,-.6)}
-  fit(){const st=this.st,p=st.w<st.h,l=this.c.mode==='local',pts=[];if(l)for(const x of[-W-.12,W+.12])for(const z of[-1.75,1.75])pts.push([x,.1,z]);else{for(const x of[-W-.06,W+.06])pts.push([x,0,-L],[x*1.02,0,1.62])}st.inset=p?(l?[60,6,60,6]:[120,4,60,4]):l?[10,170,10,170]:[96,40,36,40];this.cam=st.shot(pts,0,l?1.561:p?.62:.43);st.fixed(this.cam);this.plane=l?0:.12}
+  fit(){const st=this.st,p=st.w<st.h,l=this.c.mode==='local',pts=[];if(l)for(const x of[-W-.12,W+.12])for(const z of[-1.75,1.75])pts.push([x,.1,z]);else{for(const x of[-W-.06,W+.06])pts.push([x,0,-L],[x*1.02,0,1.62])}st.inset=p?(l?[60,6,60,6]:[120,4,60,4]):l?[10,170,10,170]:[96,40,36,40];this.cam=st.shot(pts,0,l?1.561:p?.62:.43);st.fixed(this.cam);this.port=p;this.plane=l?0:.12}
   net(m){const b=this.s.b;if(m.k==='p'){this.p[1].tx=-m.m[0];this.p[1].tz=-m.m[1]}
     else if(m.k==='h'){if(this.phase==='over')return;const old=[b.x,b.y,b.z];Object.assign(b,{x:-m.b[0],y:m.b[1],z:-m.b[2],vx:-m.b[3],vy:m.b[4],vz:-m.b[5],g:m.b[6],s:m.b[7]});this.off=this.phase==='rally'?[old[0]-b.x,old[1]-b.y,old[2]-b.z]:0;this.s.hit(1,0,0,0,0,true);this.s.sv=m.sv;this.phase='rally';this.p[1].sw=1;this.c.snd('ping',.8)}
     else if(m.k==='pt'){const w=1-m.w;this.score=m.s;this.award(w)}}
@@ -63,7 +63,16 @@ export class Game{
     if(c.link&&(this.txt+=dt)>.033){this.txt=0;c.link.fast({k:'p',m:[+this.p[0].x.toFixed(3),+this.p[0].z.toFixed(3)]})}
     this.camera(dt)}
   // 自分のラケットと球にゆるくついていき、得点のあとは横へ回り込む
-  camera(dt){const st=this.st,q=this.cam,b=this.s.b,p=this.p[0];if(this.c.mode==='local'||!st.motion)return st.follow(q,dt,.3);let g=q,T=.6;this.lead=Math.max(0,this.lead-dt);if(this.phase==='over'){g={...st.k,az:st.k.az+.12,el:.4,x:0,z:0};T=2}else if(this.pc>0){this.pc-=dt;const s=this.pw?-1:1;g={x:q.x+cl(this.px[0],-.9,.9)*.35,y:q.y+.04,z:q.z+cl(this.px[1],-1.4,1.4)*.25,az:s*.42,el:q.el*.72,r:q.r*.86};T=.75}else if(this.lead>0)T=1.2;else if(this.phase==='serve'){g={...q,x:q.x+p.x*.12,el:q.el*(this.sv?1:.9),r:q.r*(this.sv?1:.95),az:p.x*.05};T=.8}else{const far=cl(-b.z/L,0,1);g={...q,x:q.x+p.x*.12+b.x*.07,y:q.y+cl(b.y,0,.6)*.08,az:p.x*.07,r:q.r*(1-.045*far)};T=.7}st.follow(g,dt,T)}
+  camera(dt){if(this.eye)return this.player(dt);this.track(dt)}
+  player(dt){const st=this.st,b=this.s.b,p=this.p[0],q=this.port;st.fov(q?64:48);this.lead=Math.max(0,this.lead-dt);const H=q?[.98,3]:[.74,2.46],ral=this.phase==='rally'||this.phase==='judge';let E=[p.x*.5,H[0],H[1]+(p.z-1.5)*.35],G=[p.x*.2,-.02,-.2],Te=.34,Tl=.3;
+    if(!st.hd)st.gaze([-.7,H[0]+.35,H[1]+1.5],[0,.1,-1],0);
+    if(this.phase==='over'){E=[0,H[0]+.12,H[1]+.5];G=[0,.05,-.4];Te=1.5;Tl=1.1}
+    else if(this.pc>0){this.pc-=dt;E[1]+=.05;E[2]+=.12;G=[cl(this.px[0],-1.1,1.1)*.75,-.05,cl(this.px[1],-1.9,1.3)*.7];Te=.7;Tl=.35}
+    else if(this.phase==='serve'){if(this.sv===0){E[1]-=.02;G=[b.x*.6,b.y*.35,-.1]}else{E[1]-=.08;G=[b.x*.45,.1,-.75]}Te=.5;Tl=.4}
+    else if(ral){const k=cl((b.z+L)/(2*L),0,1);E[1]-=.06;E[2]-=(p.sw||0)*.1;G=[p.x*.15+b.x*(.45-.15*k),.02+cl(b.y,0,.5)*.35,mix(-.75,-.05,k)];Tl=.15}
+    if(this.lead>0){Te=1.05;Tl=.7}
+    st.gaze(E,G,dt,Te,Tl)}
+  track(dt){const st=this.st,q=this.cam,b=this.s.b,p=this.p[0];if(this.c.mode==='local'||!st.motion)return st.follow(q,dt,.3);let g=q,T=.6;this.lead=Math.max(0,this.lead-dt);if(this.phase==='over'){g={...st.k,az:st.k.az+.12,el:.4,x:0,z:0};T=2}else if(this.pc>0){this.pc-=dt;const s=this.pw?-1:1;g={x:q.x+cl(this.px[0],-.9,.9)*.35,y:q.y+.04,z:q.z+cl(this.px[1],-1.4,1.4)*.25,az:s*.42,el:q.el*.72,r:q.r*.86};T=.75}else if(this.lead>0)T=1.2;else if(this.phase==='serve'){g={...q,x:q.x+p.x*.12,el:q.el*(this.sv?1:.9),r:q.r*(this.sv?1:.95),az:p.x*.05};T=.8}else{const far=cl(-b.z/L,0,1);g={...q,x:q.x+p.x*.12+b.x*.07,y:q.y+cl(b.y,0,.6)*.08,az:p.x*.07,r:q.r*(1-.045*far)};T=.7}st.follow(g,dt,T)}
 
   keys(dt){const k=this.kd,f=(i,a,b,u,d)=>{const x=(k[b]?1:0)-(k[a]?1:0),z=(k[d]?1:0)-(k[u]?1:0),p=this.p[i];if(x||z)p.key=1;if(!p.key)return;const sg=i?-1:1;p.tx=cl(p.x+x*2.6*dt*3,-1.1,1.1);p.tz=sg*cl(z?(p.z+z*2.4*dt*3)*sg:mix(p.z*sg,1.55,.12),1.05,1.95);if(!x&&!z&&Math.abs(p.z*sg-1.55)<.01)p.key=0};f(0,'ArrowLeft','ArrowRight','ArrowUp','ArrowDown');if(this.c.mode==='local')f(1,'KeyA','KeyD','KeyW','KeyS')}
   input(){const cv=this.st.canvas,id=new Map(),set=e=>{const i=id.get(e.pointerId);if(i==null)return;const g=this.st.ray(e,this.plane,this.st.ctl);if(!g)return;const p=this.p[i],sg=i?-1:1,off=e.pointerType==='touch'&&this.c.mode!=='local'?.13:0;p.key=0;p.tx=cl(g[0],-1.15,1.15);p.tz=sg*cl((g[1]-off*sg)*sg,1.05,1.95)};

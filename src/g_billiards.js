@@ -5,11 +5,11 @@ const ballTex=n=>canvasTex(1024,512,(x,w,h)=>{x.fillStyle=n<9?COL[n]:COL[0];x.fi
 export const ballIcon=(n,on=true)=>`<i class="bi ${n>8?'st':''} ${on?'':'off'}" style="--b:${COL[n>8?n-8:n]}"><b>${n}</b></i>`;
 export class Game{
   static online='turn';
-  constructor(c){this.c=c;const S=c.S;const st=this.st=new Stage(c.el,{quality:S.quality,motion:S.camMove!=='calm',exposure:.82});
+  constructor(c){this.c=c;const S=c.S;const st=this.st=new Stage(c.el,{quality:S.quality,motion:S.camera!=='calm',exposure:.82});
     c.ui.innerHTML=`<div class="pw" aria-label="強さ"><div class="pwt"><i></i></div><span>引く</span></div><div class="side"><button class="ib" data-b="cam" aria-label="視点を変える"></button><button class="ib sp" data-b="spin" aria-label="打つ位置"><i></i></button></div><div class="spinp" hidden><div class="sb"><i></i></div><p>打つ位置</p><button class="btn sm" data-b="spc">中心に戻す</button></div>`;
     this.q=s=>c.ui.querySelector(s);this.q('[data-b=cam]').textContent='視点';
-    this.build();this.p=new P.Pool();this.s=P.newState();this.ang=0;this.pow=0;this.sp=[0,0];this.phase='wait';this.view=st.w>st.h&&S.billiardView!=='top'?'cue':S.billiardView==='cue'?'cue':'top';
-    st.onSize=()=>this.fit();this.fit();st.cut(st.motion?{...this.top,az:this.top.az+(this.port?0:.9),el:this.port?1.3:.5,r:this.top.r*.8}:this.top);this.fresh=1.2;st.tick=dt=>this.tick(dt);this.input();
+    this.build();this.p=new P.Pool();this.s=P.newState();this.ang=0;this.pow=0;this.sp=[0,0];this.phase='wait';this.eye=S.camera==='eye'&&st.motion;this.view=S.billiardView==='top'?'top':this.eye||st.w>st.h||S.billiardView==='cue'?'cue':'top';
+    st.onSize=()=>{const v=st.cam.fov;st.fov(32);this.fit();st.fov(v)};this.fit();st.cut(st.motion?{...this.top,az:this.top.az+(this.port?0:.9),el:this.port?1.3:.5,r:this.top.r*.8}:this.top);this.fresh=1.2;st.tick=dt=>this.tick(dt);this.input();
     if(c.link){c.link.on(m=>this.net(m));if(c.seat===0){this.p.rack();c.link.send({k:'rack',s:this.p.pack()});this.begin()}}else{this.p.rack();this.begin()}}
   build(){const s=this.st,sc=s.scene,cl={green:'#1c8a5c',blue:'#2a6fa8',wine:'#a03a44',gray:'#6e7a7d'}[this.c.S.clothColor]||'#1c8a5c';s.room(-.8,1,'#66756e');
     s.sun([.7,3.2,.9],{i:3.1,ext:1.75,far:6,soft:5});const f=new THREE.DirectionalLight('#cfe0ff',.5);f.position.set(-2,2,-2);sc.add(f);
@@ -72,7 +72,23 @@ export class Game{
     if(aim&&b.on){const dx=Math.cos(this.ang),dy=Math.sin(this.ang),k=R*1.25+this.pow*.24,sx=this.sp[0]*R,sy=this.sp[1]*R;this.hr.position.set(b.x,.004,-b.y);this.cue.position.set(b.x-dx*k+dy*sx,R+.006+sy,-(b.y-dy*k-dx*sx));this.cue.rotation.set(0,Math.atan2(-dx,dy),0);this.cue.rotateX(-.055);this.line(b,dx,dy,this.phase!=='aim');if(this.phase==='aim'&&this.tl){this.tl-=dt;c.clock(Math.ceil(this.tl));if(this.tl<=0){this.tl=0;this.phase='remote';c.link.send({k:'pass'});this.pass()}}else if(this.phase!=='aim')c.clock(0)}else c.clock(0);
     this.camera(dt,aim)}
   // 狙い → 球を追う → 落ちるポケットへ寄る
-  camera(dt,aim){const s=this.st,p=this.p,b=p.b[0],P3=(x,y)=>[x,R,-y],cue=this.view==='cue',mv=s.motion;let g=this.top,T=.5,Ta;
+  camera(dt,aim){if(this.eye&&this.view==='cue')return this.stand(dt,aim);this.st.fov(32);if(this.st.hd){this.st.hd=null;this.st.cut(this.top)}this.track(dt,aim)}
+  // プレイヤーの目線。台のまわりを歩く → 身をかがめて狙う → 体を起こして球を目で追う
+  stand(dt,aim){const s=this.st,p=this.p,b=p.b[0],X=L+.48,Y=W+.48,port=s.w<s.h,own=this.c.mine(this.s.turn),wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;s.fov(port?54:39);
+    const at=t=>{const c=Math.cos(t),q=Math.sin(t),r=1/Math.pow(Math.pow(Math.abs(c/X),6)+Math.pow(Math.abs(q/Y),6),1/6);return[c*r,q*r]};
+    const dx=Math.cos(this.ang),dy=Math.sin(this.ang),B=b.on?[b.x,b.y]:this.lastB||[0,0];if(b.on)this.lastB=B;
+    const tx=dx>0?(-X-B[0])/-dx:(X-B[0])/-dx,ty=dy>0?(-Y-B[1])/-dy:(Y-B[1])/-dy,t=Math.min(Math.abs(dx)<1e-6?9:tx,Math.abs(dy)<1e-6?9:ty),th=Math.atan2(B[1]-dy*t,B[0]-dx*t);
+    if(this.th==null){this.th=th+.9;this.tv=0;this.ln=0;this.lv=0}
+    let gt=this.th,gl=0,Tt=1.25;if(aim&&b.on){if(own){gt=th;const far=Math.abs(wrap(th-this.th));if(this.walk&&far<.16)this.walk=false;gl=this.walk?0:this.s.hand&&!this.pow&&!this.set?.35:1;if(!this.walk)Tt=.35}else{const far=wrap(this.th-th);if(Math.abs(far)<1.1)gt=th+(far<0?-1.25:1.25)}}
+    else if(this.phase==='roll'){this.walk=true;this.set=false;gl=this.rt<.45&&own?1:0}
+    const sm=(c,v,g,T)=>{const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=c-g,q=(v+w*d)*dt;return[g+(d+q)*e,(v-w*q)*e]};if(dt>0){const g=this.th+wrap(gt-this.th);[this.th,this.tv]=sm(this.th,this.tv,g,Tt);[this.ln,this.lv]=sm(this.ln,this.lv,gl,gl>this.ln?.75:1)}
+    if(aim&&b.on)this.bend=[b.x-dx*(port?.92:.74),(port?.36:.27)-this.pow*.03,b.y-dy*(port?.92:.74),dx,dy,b.x,b.y];
+    const S=at(this.th),k=this.ln*this.ln*(3-2*this.ln),n=this.bend||[...at(this.th),0],E=[S[0]+(n[0]-S[0])*k,.84+(n[1]-.84)*k,S[1]+(n[2]-S[1])*k];
+    // 見るところ
+    let G,Tl=.45;if(this.phase==='roll'){const soon=this.plan?.find(e=>e.t>this.rt-.35&&e.t<this.rt+.7),m=p.b.filter(o=>o.on&&(o.vx||o.vy));if(soon){const q=P.POCKETS[soon.k],o=p.b[soon.n];G=o.on?[o.x,o.y]:[q[0],q[1]]}else if(m.length){let w=0,x=0,y=0;for(const o of m){const v=.15+Math.hypot(o.vx,o.vy);w+=v;x+=o.x*v;y+=o.y*v}G=[x/w,y/w]}else G=B;Tl=this.rt<.25?.3:.38}
+    else if(aim&&own){const d=Math.min(1.5,this.look||1),f=.28+d*.42;G=[B[0]+dx*f*k,B[1]+dy*f*k];Tl=this.walk?.8:.16}else if(aim)G=[B[0]+dx*.35,B[1]+dy*.35];else G=[B[0]*.7,B[1]*.7];
+    this.lamps?.forEach(l=>l.visible=true);s.gaze([E[0],E[1],-E[2]],[G[0],k*.02,-G[1]],dt,.12,Tl)}
+  track(dt,aim){const s=this.st,p=this.p,b=p.b[0],P3=(x,y)=>[x,R,-y],cue=this.view==='cue',mv=s.motion;let g=this.top,T=.5,Ta;
     if(aim&&b.on&&cue){const dx=Math.cos(this.ang),dy=Math.sin(this.ang),d=Math.max(.35,Math.min(1.7,this.look||1)),k=Math.min(1,(d-.35)/1.2),q=this.pow||0;g=s.shot([P3(b.x-dx*.2,b.y-dy*.2),P3(b.x,b.y),P3(b.x+dx*d,b.y+dy*d),P3(b.x+dx*d-dy*.2,b.y+dy*d+dx*.2),P3(b.x+dx*d+dy*.2,b.y+dy*d-dx*.2)],Math.atan2(-dx,dy),(.56-.2*k)-(mv?q*.07:0),{min:.95,max:s.w<s.h?2.7:2.1});if(mv)g.r*=1+q*.1;T=this.phase==='cpu'||this.fresh>0?.75:.42;Ta=this.fresh>0?.75:.13;this.fresh=Math.max(0,(this.fresh||0)-dt);this.az0=g.az}
     else if(this.phase==='roll'||this.phase==='wait'){this.fresh=.9;const t=this.rt||0,n=this.plan?.find(e=>e.t>t-.45&&e.t<t+.85&&(e.big||cue&&!this.wasBrk));const az0=this.az0??0;
       if(n&&mv&&this.phase==='roll'){const P0=P.POCKETS[n.k],o=p.b[n.n],l=Math.hypot(P0[0],P0[1]*1.6),ox=P0[0]/l,oy=P0[1]*1.6/l,x=o.on?o.x:P0[0],y=o.on?o.y:P0[1];g=s.shot([P3(P0[0],P0[1]),P3(x,y),P3(P0[0]-ox*.3,P0[1]-oy*.3)],Math.atan2(-ox,oy)+.35,.5,{min:.95,max:1.7});T=Ta=.5}
@@ -91,12 +107,12 @@ export class Game{
     cv.onpointerdown=e=>{if(!me())return;cv.setPointerCapture(e.pointerId);const g=grd(e),b=this.p.b[0];d={x:e.clientX,y:e.clientY,g,a:this.ang,mv:0};if(this.s.hand&&g&&Math.hypot(g[0]-b.x,g[1]-b.y)<.11)d.ball=[g[0]-b.x,g[1]-b.y]};
     cv.onpointermove=e=>{if(!d||!me())return;const g=grd(e),b=this.p.b[0];d.mv+=Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y);
       if(d.ball&&g){let x=Math.max(-L+R,Math.min(this.s.brk?-L/2:L-R,g[0]-d.ball[0])),y=Math.max(-W+R,Math.min(W-R,g[1]-d.ball[1]));if(this.p.free(x,y)){b.x=x;b.y=y;this.sync()}}
-      else if(this.view==='cue')this.ang-=(e.clientX-d.x)*.0032*(e.shiftKey?.2:1);else if(g&&d.g){const a=Math.atan2(g[1]-b.y,g[0]-b.x)-Math.atan2(d.g[1]-b.y,d.g[0]-b.x);const r=Math.hypot(g[0]-b.x,g[1]-b.y);if(r>.06)this.ang+=((a+3*Math.PI)%(2*Math.PI)-Math.PI)*(e.shiftKey?.2:.75);d.g=g}d.x=e.clientX;d.y=e.clientY};
+      else if(this.view==='cue')this.set=true,this.ang-=(e.clientX-d.x)*.0032*(e.shiftKey?.2:1);else if(g&&d.g){const a=Math.atan2(g[1]-b.y,g[0]-b.x)-Math.atan2(d.g[1]-b.y,d.g[0]-b.x);const r=Math.hypot(g[0]-b.x,g[1]-b.y);if(r>.06)this.ang+=((a+3*Math.PI)%(2*Math.PI)-Math.PI)*(e.shiftKey?.2:.75);d.g=g}d.x=e.clientX;d.y=e.clientY};
     cv.onpointerup=e=>{if(d&&!d.ball&&d.mv<6&&me()&&d.g){const b=this.p.b[0];if(this.view==='top')this.ang=Math.atan2(d.g[1]-b.y,d.g[0]-b.x)}d=null};cv.onpointercancel=()=>d=null;
-    const pw=this.q('.pw'),bar=this.q('.pwt'),kn=this.q('.pwt i');let on=0;const show=()=>{bar.style.setProperty('--p',this.pow)};pw.onpointerdown=e=>{if(!me())return;on=e.clientY;pw.setPointerCapture(e.pointerId);pw.classList.add('on')};pw.onpointermove=e=>{if(!on||!me())return;this.pow=Math.max(0,Math.min(1,(e.clientY-on)/(bar.clientHeight*.8)));show()};
+    const pw=this.q('.pw'),bar=this.q('.pwt'),kn=this.q('.pwt i');let on=0;const show=()=>{bar.style.setProperty('--p',this.pow)};pw.onpointerdown=e=>{if(!me())return;on=e.clientY;pw.setPointerCapture(e.pointerId);pw.classList.add('on')};pw.onpointermove=e=>{if(!on||!me())return;this.set=true;this.pow=Math.max(0,Math.min(1,(e.clientY-on)/(bar.clientHeight*.8)));show()};
     pw.onpointerup=pw.onpointercancel=e=>{if(!on)return;on=0;pw.classList.remove('on');const w=this.pow;this.pow=0;show();if(e.type==='pointerup'&&w>.04&&me())this.fire({ang:this.ang,pow:w,a:this.sp[0],b:this.sp[1]})};
     this.key=e=>{if(!me()||e.target.closest?.('input'))return;const k=e.shiftKey?.002:.012;if(e.key==='ArrowLeft')this.ang+=k;else if(e.key==='ArrowRight')this.ang-=k;else return;e.preventDefault()};addEventListener('keydown',this.key);
-    this.c.ui.onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(b==='cam'){this.view=this.view==='top'?'cue':'top';this.c.snd('tap')}if(b==='spin'){const x=this.q('.spinp');x.hidden=!x.hidden;this.c.snd('tap')}if(b==='spc'){this.sp=[0,0];this.dot()}};
+    this.c.ui.onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(b==='cam'){this.st.hd=null;this.view=this.view==='top'?'cue':'top';this.c.snd('tap')}if(b==='spin'){const x=this.q('.spinp');x.hidden=!x.hidden;this.c.snd('tap')}if(b==='spc'){this.sp=[0,0];this.dot()}};
     const sb=this.q('.sb'),mv=e=>{const r=sb.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2;const l=Math.hypot(x,y);if(l>.75){x*=.75/l;y*=.75/l}this.sp=[x*.62,y*.62];this.dot()};sb.onpointerdown=e=>{sb.setPointerCapture(e.pointerId);mv(e);sb.onpointermove=mv};sb.onpointerup=()=>sb.onpointermove=null}
   destroy(){this.dead=true;removeEventListener('keydown',this.key);this.st.destroy()}
 }

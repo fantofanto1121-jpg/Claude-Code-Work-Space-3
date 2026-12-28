@@ -22,7 +22,7 @@ export class Sim{
 }
 export class Game{
   static online='rt';
-  constructor(c){this.c=c;const st=this.st=new Stage(c.el,{quality:c.S.quality,motion:c.S.camMove!=='calm',exposure:.78});this.s=new Sim();this.score=[0,0];this.goal=c.opt.goal||7;this.phase='wait';this.own=true;this.build();st.onSize=()=>this.fit();this.fit();st.cut(st.motion&&c.mode!=='local'?{...this.cam,az:.95,el:.36,r:this.cam.r*.62}:this.cam);this.lead=1.1;st.tick=dt=>this.tick(dt);this.input();
+  constructor(c){this.c=c;const st=this.st=new Stage(c.el,{quality:c.S.quality,motion:c.S.camera!=='calm',exposure:.78});this.eye=c.S.camera==='eye'&&st.motion&&c.mode!=='local';this.s=new Sim();this.score=[0,0];this.goal=c.opt.goal||7;this.phase='wait';this.own=true;this.build();st.onSize=()=>this.fit();this.fit();st.cut(st.motion&&c.mode!=='local'?{...this.cam,az:.95,el:.36,r:this.cam.r*.62}:this.cam);this.lead=1.1;st.tick=dt=>this.tick(dt);this.input();
     if(c.link){c.link.on(m=>this.net(m));this.tx=0}this.info();c.msg('スタート');setTimeout(()=>!this.dead&&this.serve(Math.random()<.5&&!c.link?0:c.link?c.seat:0),900)}
   // sideは自分から見た側(0:自分 1:相手)。得点は席順で数える
   idx(side){return this.c.link&&this.c.seat?1-side:side}
@@ -41,7 +41,7 @@ export class Game{
     const mal=col=>{const g=lathe([[0,.108],[.026,.106],[.029,.088],[.026,.04],[.034,.03],[.058,.03],[.064,.046],[.074,.046],[MR,.034],[MR,.008],[.07,.002],[0,.002]],.01,72);return s.add(g,phy({color:col,roughness:.2,clearcoat:.9,clearcoatRoughness:.06}))};this.mm=[mal('#c8322a'),mal('#1e58a8')];
     this.pm=s.add(lathe([[0,.013],[.036,.013],[.04,.017],[.049,.017],[PR,.013],[PR,.004],[.05,.001],[0,.001]],.003,64),phy({color:'#e39a17',roughness:.25,clearcoat:.7}));
     s.model('plant.floor-tall-lite',[-2.6,-.82,-2.9],1.1);s.model('chair.lounge-midcentury-lite',[2.4,-.82,-2.7],1,-.7)}
-  fit(){const st=this.st,p=st.w<st.h,l=this.c.mode==='local',pts=[];for(const x of[-W-.11,W+.11])for(const z of[-L-.11,L+.11])pts.push([x,.05,z]);st.inset=p?(l?[74,8,74,8]:[88,8,26,8]):[l?18:18,l?170:170,18,170];this.cam=st.shot(pts,0,l?1.561:p?.94:.8);st.fixed(this.cam)}
+  fit(){const st=this.st,p=st.w<st.h,l=this.c.mode==='local',pts=[];for(const x of[-W-.11,W+.11])for(const z of[-L-.11,L+.11])pts.push([x,.05,z]);st.inset=p?(l?[74,8,74,8]:[88,8,26,8]):[l?18:18,l?170:170,18,170];this.cam=st.shot(pts,0,l?1.561:p?.94:.8);st.fixed(this.cam);this.port=p}
   serve(side){const p=this.s.p;p.x=0;p.z=side?-.28:.28;p.vx=p.vz=0;this.own=!this.c.link||side===0;this.phase='play';this.pm.visible=true;this.idle=0}
   scored(side){const c=this.c,i=this.idx(1-side);this.score[i]++;this.info();c.snd('goal');this.gs=side;this.gc=.85;this.st.kick(.012);this.phase='wait';this.pm.visible=false;const w=this.score[i]>=this.goal;c.msg('ゴール');if(w){this.phase='over';setTimeout(()=>!this.dead&&c.end(i,`${this.score[0]} 対 ${this.score[1]}`),900)}else setTimeout(()=>!this.dead&&this.serve(side),this.st.motion&&c.mode!=='local'?1350:1000)}
   net(m){const s=this.s,o=s.m[1];if(m.k==='s'){o.tx=-m.m[0];o.tz=-m.m[1];if(m.p&&!this.own){this.rp=[-m.p[0],-m.p[1],-m.p[2],-m.p[3]];this.rt=0}}
@@ -53,10 +53,17 @@ export class Game{
     if(c.link&&(this.tx+=dt)>.033){this.tx=0;const m=s.m[0];c.link.fast({k:'s',m:[+m.x.toFixed(3),+m.z.toFixed(3)],p:this.own&&this.phase==='play'?[p.x,p.z,p.vx,p.vz].map(v=>+v.toFixed(3)):0})}
     s.m.forEach((m,i)=>this.mm[i].position.set(m.x,0,m.z));this.pm.position.set(p.x,.001,p.z);this.camera(dt)}
   // 試合中は少しだけパックへ寄り、ゴールでは口元へ寄る
-  camera(dt){const st=this.st,b=this.cam,p=this.s.p;if(this.c.mode==='local'||!st.motion)return st.follow(b,dt,.3);let g=b,T=.5;this.lead=Math.max(0,this.lead-dt);if(this.phase==='over'){g={...st.k,az:st.k.az+.1,el:.6};T=2}else if(this.gc>0){this.gc-=dt;const z=this.gs?-1:1;g={x:p.x*.5,y:.02,z:z*(L-.06),az:(p.x>0?-1:1)*(this.gs?.42:.25),el:this.gs?.5:.62,r:this.gs?1.35:1.5};T=.42}else if(this.lead>0)T=1.15;else if(this.phase==='play'){const v=Math.hypot(p.vx,p.vz);g={...b,x:b.x+p.x*.1,z:b.z+p.z*.07,r:b.r*(.985-(p.z<-.5?.035:0)),az:-p.x*.05};T=v>2.5?.7:.95}st.follow(g,dt,T)}
+  camera(dt){if(this.eye)return this.player(dt);this.track(dt)}
+  player(dt){const st=this.st,p=this.s.p,m=this.s.m[0],q=this.port;st.fov(q?62:48);this.lead=Math.max(0,this.lead-dt);const reach=(L-m.z)/L,H=q?[1.32,2.02]:[.98,1.86];let E=[m.x*.3,H[0]-reach*.07,H[1]-reach*.16],G=[m.x*.1+p.x*.2,0,(q?.12:.1)+p.z*.13],Te=.34,Tl=.2;
+    if(!st.hd)st.gaze([-.5,H[0]+.45,H[1]+1.5],[0,0,-.5],0);
+    if(this.lead>0){Te=1.05;Tl=.8;G=[0,0,.1]}
+    if(this.phase==='over'){E=[0,H[0]+.3,H[1]+.5];G=[0,0,0];Te=1.6;Tl=1.2}else if(this.gc>0){this.gc-=dt;if(this.gs){E[1]-=.06;E[2]-=.3;G=[p.x*.6,0,-L*.8]}else{E[1]-=.02;G=[p.x*.8,0,L*.86]}Te=.6;Tl=.3}
+    st.gaze(E,G,dt,Te,Tl);this.repoint?.()}
+  track(dt){const st=this.st,b=this.cam,p=this.s.p;if(this.c.mode==='local'||!st.motion)return st.follow(b,dt,.3);let g=b,T=.5;this.lead=Math.max(0,this.lead-dt);if(this.phase==='over'){g={...st.k,az:st.k.az+.1,el:.6};T=2}else if(this.gc>0){this.gc-=dt;const z=this.gs?-1:1;g={x:p.x*.5,y:.02,z:z*(L-.06),az:(p.x>0?-1:1)*(this.gs?.42:.25),el:this.gs?.5:.62,r:this.gs?1.35:1.5};T=.42}else if(this.lead>0)T=1.15;else if(this.phase==='play'){const v=Math.hypot(p.vx,p.vz);g={...b,x:b.x+p.x*.1,z:b.z+p.z*.07,r:b.r*(.985-(p.z<-.5?.035:0)),az:-p.x*.05};T=v>2.5?.7:.95}st.follow(g,dt,T)}
 
   keys(h){const k=this.kd;if(!k)return;const f=(i,a,b,u,d)=>{const x=(k[b]?1:0)-(k[a]?1:0),z=(k[d]?1:0)-(k[u]?1:0);if(!x&&!z)return;const m=this.s.m[i],v=1.9*h/Math.hypot(x,z);[m.tx,m.tz]=this.s.clampM(i,m.x+x*v*3,m.z+z*v*3);const d2=Math.hypot(m.tx-m.x,m.tz-m.z);if(d2>v){m.tx=m.x+(m.tx-m.x)*v/d2;m.tz=m.z+(m.tz-m.z)*v/d2}};if(this.c.mode==='local'){f(0,'ArrowLeft','ArrowRight','ArrowUp','ArrowDown');f(1,'KeyA','KeyD','KeyW','KeyS')}else f(0,'ArrowLeft','ArrowRight','ArrowUp','ArrowDown')}
-  input(){const cv=this.st.canvas,id=new Map(),set=e=>{const g=this.st.ray(e,.03,this.st.ctl);if(!g)return;const i=id.get(e.pointerId);if(i==null)return;const off=e.pointerType==='touch'&&this.c.mode!=='local'?.09:0;[this.s.m[i].tx,this.s.m[i].tz]=this.s.clampM(i,g[0],g[1]-off)};
+  input(){const cv=this.st.canvas,id=new Map(),set=e=>{this.ev??=new Map();this.ev.set(e.pointerId,{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType});const g=this.st.ray(e,.03,this.eye?undefined:this.st.ctl);if(!g)return;const i=id.get(e.pointerId);if(i==null)return;const off=e.pointerType==='touch'&&this.c.mode!=='local'?.09:0;[this.s.m[i].tx,this.s.m[i].tz]=this.s.clampM(i,g[0],g[1]-off)};
+    this.repoint=()=>{for(const[i,e]of this.ev||[])id.has(i)?set(e):this.ev.delete(i)};
     cv.onpointerdown=e=>{const g=this.st.ray(e,.03,this.st.ctl);if(!g)return;id.set(e.pointerId,this.c.mode==='local'&&g[1]<0?1:0);set(e)};cv.onpointermove=e=>{if(e.pointerType==='mouse'&&!id.has(e.pointerId)){if(this.c.mode==='local')return;id.set(e.pointerId,0)}set(e)};cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerType!=='mouse'||this.c.mode==='local')id.delete(e.pointerId)};
     this.kd={};this.kf=e=>{if(/^(Arrow|Key[WASD])/.test(e.code)&&!e.target.closest?.('input')){this.kd[e.code]=e.type==='keydown';e.preventDefault()}};addEventListener('keydown',this.kf);addEventListener('keyup',this.kf)}
   destroy(){this.dead=true;removeEventListener('keydown',this.kf);removeEventListener('keyup',this.kf);this.st.destroy()}
