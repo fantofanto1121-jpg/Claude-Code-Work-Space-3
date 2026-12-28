@@ -2,7 +2,7 @@
 # id, 名前, 一言, リンク, 分類(p=パズル b=ボードゲーム a=アクション f=友達と l=LapBitアカウント), 大きさ(w=横長 v=スマホだけ横長)
 R='.onrender.com/'
 GAMES=[
-('momonga','ももんがスイング','ツタで森を飛んでいく','https://girigiri-game'+R+'momonga-swing/','al','w'),
+('gear','ギアドラフト','4つのパーツを選んで走るレース','https://parts-draft-minirace'+R,'af','w'),
 ('shogi','次の一手','CPUとも友達とも指せる将棋','https://chess-taisen'+R+'shogi/','bfl','w'),
 ('half','HALF PAINTED','番号どおりに塗るぬり絵','https://half-painted'+R,'p',''),
 ('think','THINK TWICE','すなおに答えるとまちがえる','https://think-twice-5vub'+R,'p',''),
@@ -10,7 +10,7 @@ GAMES=[
 ('niceshot','NICE SHOT','ビリヤード、ミニゴルフ、エアホッケー、卓球','https://nice-shot-sports'+R,'afl','w'),
 ('girigiri','ぎりぎり','限界の手前で止める','https://girigiri-game'+R,'al',''),
 ('piece','PIECE BY PIECE','写真と名画のジグソー','https://piece-by-piece-m2mv'+R,'p',''),
-('gear','ギアドラフト','4つのパーツを選んで走るレース','https://parts-draft-minirace'+R,'af','w'),
+('momonga','ももんがスイング','ツタで森を飛んでいく','https://girigiri-game'+R+'momonga-swing/','al','w'),
 ('chess','チェス','CPUとも友達とも指せる','https://chess-taisen'+R+'chess/','bfl','v'),
 ('color','COLOR SORT','色をそろえて注ぐ','https://color-sort-elzf'+R,'p',''),
 ('sudoku','数独','見やすい盤面で3段階','https://sudoku-mieru'+R,'p',''),

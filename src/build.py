@@ -13,7 +13,7 @@ def cap(n):
     for w in('スイング','バトル','ねこの庭'):n=n.replace(w,Z+w)
     return n
 F=[('','すべて'),('p','パズル'),('b','ボードゲーム'),('a','アクション'),('f','友達と'),('l','LapBitアカウント')]
-by={g[0]:g for g in GAMES};A,B=by['shogi'],by['momonga'];acc=[g for g in GAMES if 'l' in g[4]]
+by={g[0]:g for g in GAMES};A,B=by['gear'],by['shogi'];acc=[g for g in GAMES if 'l' in g[4]]
 sq=lambda c,g:f'<a class="sq {c}" data-id="{g[0]}" href="{g[3]}" aria-label="{g[1]}で遊ぶ"><img src="img/{g[0]}.webp" alt=""></a><span class="cap c{c}" aria-hidden="true">{cap(g[1])}</span>'
 T=f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
