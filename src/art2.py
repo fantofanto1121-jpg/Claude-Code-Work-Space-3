@@ -24,6 +24,13 @@ card('girigiri',fit(op(G+'girigiri/girigiri/img/hero-wide.webp').crop((130,60,67
 card('niceshot',fit(op(O+'niceshot-w.webp'),960,540))
 card('neko',fit(op(S+'x_cat.png').crop((340,905,1240,1200)),960,540,.5,1))
 card('desktoy',fit(op(S+'k1.png').crop((60,560,1160,1179)),960,540))
+# くずして合体、いろわけカフェ
+N=G+'new/';k=N+'kuzushite-gattai/kuzushite-gattai/img/';save=lambda n,i:i.convert('RGB').save(O+n+'.webp',quality=86,method=6)
+save('kuzushi',op(k+'icon-512.png'))
+o=op(k+'wall.webp').convert('RGBA').crop((0,0,800,450)).resize((960,540),Image.LANCZOS);a=op(k+'awn.webp').convert('RGBA');a=a.crop((0,60,1920,a.height)).resize((960,(a.height-60)//2),Image.LANCZOS);f=op(k+'hero.webp').convert('RGBA');f=f.resize((760,round(760*f.height/f.width)),Image.LANCZOS)
+o.alpha_composite(f.crop((0,0,760,540-15)),(100,15));o.alpha_composite(a,(0,0));card('kuzushi',o.convert('RGB'))
+c=op(S+'y_cafe.png').convert('RGB');X=c.width/390
+card('cafe',fit(c.crop(tuple(round(v*X) for v in(22,208,368,402.6))),960,540));save('cafe',fit(c.crop(tuple(round(v*X) for v in(28,190,362,524))),512,512))
 W,h=2200,1238;top=lambda n,i,q=80:i.convert('RGB').save(O+f'top-{n}.webp',quality=q,method=6)
 i=fit(ImageOps.mirror(op(P+'pic/course4.webp').convert('RGB')).crop((0,0,1000,470)),W,h,.5,0);e=Image.new('L',(W,h));e.paste(255,(W//2+120,round(h*.62),W,h));i=Image.composite(ImageOps.mirror(i),i,e.filter(ImageFilter.GaussianBlur(40))).filter(ImageFilter.GaussianBlur(5)).convert('RGBA')
 sh=Image.new('RGBA',(W,h),(20,26,44,0));g=Image.new('L',(1,h));[g.putpixel((0,y),max(0,int((y-h*.55)/(h*.45)*190))) for y in range(h)];sh.putalpha(g.resize((W,h)));i.alpha_composite(sh)

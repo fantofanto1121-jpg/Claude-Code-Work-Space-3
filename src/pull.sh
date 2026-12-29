@@ -22,6 +22,8 @@ $W hitofude3 hitofude3 hitofude3
 $W chess chess board
 $W nice-shot nice-shot nice-shot
 $W girigiri girigiri girigiri
+$W kuzushite-gattai kuzushite-gattai kuzushite-gattai
+$W irowake-cafe irowake-cafe irowake-cafe
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev
