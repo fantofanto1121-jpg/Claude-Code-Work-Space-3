@@ -8,12 +8,12 @@ for g in L:
     if not g['url'].startswith('http'):g['url']='/'+g['url']
 by={g['id']:g for g in L};ids=[g['id'] for g in L]
 F=[('p','パズル'),('b','ボードゲーム'),('a','アクション'),('f','友達と'),('l','LapBitアカウント')]
-WORDS={'shogi':'将棋 しょうぎ','igo':'いご 碁','chess':'ちぇす','reversi':'オセロ','niceshot':'ナイスショット 玉突き ゴルフ ホッケー ピンポン','half':'塗り絵 ハーフペインテッド','think':'シンクトワイス なぞなぞ 脳トレ クイズ','piece':'ピースバイピース パズル','color':'カラーソート 色分け','sudoku':'すうどく ナンプレ','gear':'車 くるま レース','neko':'猫','arrow':'やじるし','soranori':'空 風船','momonga':'モモンガ','hitofude':'一筆書き','hitofude2':'一筆書き','hitofude3':'一筆書き'}
+WORDS={'shogi':'将棋 しょうぎ','igo':'いご 碁','chess':'ちぇす','reversi':'オセロ','niceshot':'ナイスショット 玉突き ゴルフ ホッケー ピンポン','half':'塗り絵 ハーフペインテッド','think':'シンクトワイス なぞなぞ 脳トレ クイズ','piece':'ピースバイピース パズル','color':'カラーソート 色分け','sudoku':'すうどく ナンプレ','gear':'車 くるま レース','neko':'猫','soranori':'空 風船','momonga':'モモンガ','hitofude':'一筆書き','hitofude2':'一筆書き','hitofude3':'一筆書き'}
 I=lambda d,w=2.4:f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
 FIND=I('<circle cx="10.5" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>');DICE=I('<path d="M4 10a8.200 8.200 0 0 1 14.500-3.200L20 8.500M20 3.500v5h-5M20 14a8.200 8.200 0 0 1-14.500 3.200L4 15.500M4 20.500v-5h5"/>')
 SHARE=I('<path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v7.500h14V12"/>');FULL=I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');X=I('<path d="m5 5 14 14M19 5 5 19"/>',2.8);PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.800v16.400a1.300 1.300 0 0 0 2 1.100l13-8.200a1.300 1.300 0 0 0 0-2.200L8 2.700a1.300 1.300 0 0 0-2 1.100z"/></svg>'
 LOGO='<a href="/" aria-label="LapBit トップ"><img src="/img/word.webp" alt="LapBit" width="607" height="213"></a>'
-SEC=[('action','アクション',['gear','momonga','niceshot','soranori','girigiri'],[6,6,4,4,4]),('board','ボードゲーム',['shogi','chess','reversi','igo'],[3]*4),('friends','友達と集まる',['neko','desktoy','arrow'],[4]*3),('puzzle','パズル',['half','piece','think','color','sudoku','hitofude','hitofude2','hitofude3'],[3]*8)]
+SEC=[('action','アクション',['gear','momonga','niceshot','soranori','girigiri'],[6,6,4,4,4]),('board','ボードゲーム',['shogi','chess','reversi','igo'],[3]*4),('friends','友達と集まる',['neko','desktoy'],[6]*2),('puzzle','パズル',['half','piece','think','color','sudoku','hitofude','hitofude2','hitofude3'],[3]*8)]
 assert sorted(i for s in SEC for i in s[2])==sorted(ids)
 TOP=[('gear','64%'),('shogi','72%'),('momonga','68%'),('niceshot','50%'),('piece','74%')]
 def cell(i,w,big=False,q=False,lazy=True):

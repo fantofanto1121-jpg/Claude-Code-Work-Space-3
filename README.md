@@ -11,5 +11,5 @@
 ## ページの作り
 - トップ `/` と、ゲームごとの `/play/<id>/`。どちらも `src/build.py` が作る。段の分け方と大きな絵の順は `build.py` の `SEC` と `TOP`。
 - 絵は `src/art.py`(正方形)と `src/art2.py`(横長 `-c.webp`、大きな絵 `top-*.webp`)。
-- 20本ともサイトの枠の中で遊べる。`src/games.py` の遊び方が `live` の4本は、`src/worker.js` が Render から `/live/<id>/` に中継する。
+- どのゲームもサイトの枠の中で遊べる。`src/games.py` の遊び方が `live` の3本は、`src/worker.js` が Render から `/live/<id>/` に中継する。
 - 保存データは住所(ドメイン)ごとなので、Render の住所で遊んだ記録は、アカウントでログインしたときだけ引き継がれる。

@@ -5,7 +5,6 @@ const LIVE = {
   gear: 'https://parts-draft-minirace.onrender.com',
   neko: 'https://minna-no-neko-niwa.onrender.com',
   desktoy: 'https://desktoy-battle.onrender.com',
-  arrow: 'https://arrow-battle.onrender.com',
 };
 // ゲームは「サイトの先頭にある」つもりで作られているので、通信の行き先と保存の名前だけ合わせる
 const fit = g => `<script>(()=>{const B='/live/${g}',N='${g}:',L=location,fx=(u,w)=>{try{const x=new URL(u,document.baseURI);if(x.host===L.host&&!x.pathname.startsWith('/live/')){x.pathname=B+x.pathname;return x.href}if(w)return x.href}catch{}return u};

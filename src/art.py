@@ -18,7 +18,6 @@ for n,d in sq.items():
         c=i.getpixel((256,14))[:3];b=Image.new('RGBA',i.size,c+(255,));b.alpha_composite(i);i=b
     save(i,n,512,512)
 S=H+'s/'
-save(op(S+'x_arrow2.png').crop((135,900,1035,1800)),'arrow',512,512)
 save(op(S+'k1.png').crop((50,665,825,1440)),'desktoy',512,512)
 def wide(i,n,box=None):save(i.crop(box) if box else i,n+'-w',1040,520,82)
 wide(op(W+'next-move/next-move/img/hero-wide.webp'),'shogi',(560,180,1920,860))
