@@ -2,7 +2,7 @@
 import json,html,glob,subprocess,re,sys
 sys.path.insert(0,'/home/claude/site/src')
 from games import GAMES
-S='/home/claude/site/src/';O='/home/claude/site/lapbit/';N=len(GAMES);U=sys.argv[1] if len(sys.argv)>1 else ''  # 公開URL。決まったら渡す(末尾は/)
+S='/home/claude/site/src/';O='/home/claude/site/lapbit/';N=len(GAMES);U=sys.argv[1] if len(sys.argv)>1 else 'https://games.lapbit.workers.dev/'  # 公開URL(末尾は/)
 def tile(g,i):
     id,n,d,u,k,z=g;wide=z in'wv' and z
     pic=f'<img src="img/{id}{"-w" if wide else ""}.webp" alt="" width="{1040 if wide else 512}" height="{520 if wide else 512}"{" loading=lazy" if i>2 else ""}>'
