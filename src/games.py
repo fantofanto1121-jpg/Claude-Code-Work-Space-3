@@ -1,25 +1,27 @@
-# ゲームを足すときは、ここに1行足して build.py を動かす。絵は art.py で img/ に作る
-# id, 名前, 一言, リンク, 分類(p=パズル b=ボードゲーム a=アクション f=友達と l=LapBitアカウント), 大きさ(w=横長 v=スマホだけ横長)
+# ゲームを足すときは、ここに1つ足して build.py を動かす。絵は art.py で img/ に作る
+# id, 名前, 一言, 説明, リンク, 分類, 遊び方
+#   分類: p=パズル b=ボードゲーム a=アクション f=友達と l=LapBitアカウント
+#   遊び方: in=サイトの枠の中で遊ぶ out=別ページで開く wait=別ページで開く(開くまで時間がかかる)
 R='.onrender.com/'
 GAMES=[
-('gear','ギアドラフト','4つのパーツを選んで走るレース','https://parts-draft-minirace'+R,'af','w'),
-('shogi','次の一手','CPUとも友達とも指せる将棋','https://chess-taisen'+R+'shogi/','bfl','w'),
-('half','HALF PAINTED','番号どおりに塗るぬり絵','half-painted/','p',''),
-('think','THINK TWICE','すなおに答えるとまちがえる','think-twice/','p',''),
-('reversi','リバーシ','はさんで返す定番','https://chess-taisen'+R+'reversi/','bfl',''),
-('niceshot','NICE SHOT','ビリヤード、ミニゴルフ、エアホッケー、卓球','https://nice-shot-sports'+R,'afl','w'),
-('girigiri','ぎりぎり','限界の手前で止める','https://girigiri-game'+R,'al',''),
-('piece','PIECE BY PIECE','写真と名画のジグソー','piece-by-piece/','p',''),
-('momonga','ももんがスイング','ツタで森を飛んでいく','https://girigiri-game'+R+'momonga-swing/','al','w'),
-('chess','チェス','CPUとも友達とも指せる','https://chess-taisen'+R+'chess/','bfl','v'),
-('color','COLOR SORT','色をそろえて注ぐ','color-sort/','p',''),
-('sudoku','数独','見やすい盤面で3段階','sudoku/','p',''),
-('neko','みんなのねこの庭','ねこが集まる庭をつくる','https://minna-no-neko-niwa'+R,'f','w'),
-('igo','囲碁','9路、13路、19路','https://chess-taisen'+R+'go/','bfl',''),
-('soranori','ソラノリ','気球で空の旅','soranori/','af',''),
-('desktoy','デスクトイ・バトル','机の上の船とサメ','https://desktoy-battle'+R,'af',''),
-('arrow','矢印横取りバトル','同じ盤面を取り合う90秒','https://arrow-battle'+R,'pf',''),
-('hitofude','ひとふで','全部のマスを一筆で','hitofude/','p',''),
-('hitofude2','ひとふで2','旗をめざす一筆書き','hitofude2/','p',''),
-('hitofude3','ひとふで3','2本の線を同時に','hitofude3/','p',''),
+('gear','ギアドラフト','4つのパーツを選んで走るレース','タイヤやエンジンなど4つのパーツを選んで車を組み立て、レースで順位を競います。1人でも走れて、ルームを作れば友達とも走れます。','https://parts-draft-minirace'+R,'af','wait'),
+('shogi','次の一手','CPUとも友達とも指せる将棋','CPUと指したり、友達やほかの人とオンラインで対局したりできる将棋です。はじめての人は「遊び方」でルールを確かめられます。','https://chess-taisen'+R+'shogi/','bfl','out'),
+('momonga','ももんがスイング','ツタで森を飛んでいく','ツタにつかまって、離して、飛ぶ。タイミングを合わせて、森のどこまで行けるかを競います。','https://girigiri-game'+R+'momonga-swing/','al','out'),
+('niceshot','NICE SHOT','ビリヤード、ミニゴルフ、エアホッケー、卓球','ビリヤード、ミニゴルフ、エアホッケー、卓球の4種目が入っています。CPUとも友達とも対戦できます。','https://nice-shot-sports'+R,'afl','out'),
+('half','HALF PAINTED','番号どおりに塗るぬり絵','番号の色を選んで、同じ番号の場所をタップすると色がつきます。塗り進めると、線画が1枚の絵になります。','half-painted/','p','in'),
+('think','THINK TWICE','すなおに答えるとまちがえる','すなおに答えると、だいたいまちがえるひっかけ問題です。全部で50問あります。','think-twice/','p','in'),
+('piece','PIECE BY PIECE','写真と名画のジグソー','写真や名画のジグソーパズルです。設定でピースの向きをばらばらにすると、むずかしくなります。','piece-by-piece/','p','in'),
+('chess','チェス','CPUとも友達とも指せる','CPUと指したり、友達やほかの人とオンラインで対局したりできるチェスです。','https://chess-taisen'+R+'chess/','bfl','out'),
+('neko','みんなのねこの庭','ねこが集まる庭をつくる','ねこが集まる庭をつくるゲームです。友達の庭へ遊びに行けます。','https://minna-no-neko-niwa'+R,'f','wait'),
+('desktoy','デスクトイ・バトル','机の上の船とサメ','机の上で、おもちゃの船とサメが戦います。1人でも、友達とルームを作っても遊べます。','https://desktoy-battle'+R,'af','wait'),
+('soranori','ソラノリ','気球で空の旅','気球に乗って、できるだけ遠くまで飛びます。毎日変わる「きょうの空」もあります。','soranori/','af','in'),
+('igo','囲碁','9路、13路、19路','9路、13路、19路から選べる囲碁です。CPUとも友達とも打てます。','https://chess-taisen'+R+'go/','bfl','out'),
+('reversi','リバーシ','はさんで返す定番','相手の石をはさんで、自分の色に変えるリバーシです。CPUとも友達とも遊べます。','https://chess-taisen'+R+'reversi/','bfl','out'),
+('girigiri','ぎりぎり','限界の手前で止める','押して進んで、離して止める。限界の手前で、どこまで近づけるかを競います。','https://girigiri-game'+R,'al','out'),
+('color','COLOR SORT','色をそろえて注ぐ','試験管の液体を注ぎ分けて、1本に1色ずつそろえるパズルです。','color-sort/','p','in'),
+('sudoku','数独','見やすい盤面で3段階','やさしい、ふつう、むずかしいの3段階から選べる数独です。メモとヒントが使えます。','sudoku/','p','in'),
+('arrow','矢印横取りバトル','同じ盤面を取り合う90秒','同じ盤面の矢印を、90秒のあいだ同時に取り合います。ボットとも友達とも遊べます。','https://arrow-battle'+R,'pf','wait'),
+('hitofude','ひとふで','全部のマスを一筆で','すべてのマスを、ひと筆でつなぐパズルです。','hitofude/','p','in'),
+('hitofude2','ひとふで2','新しいしかけの一筆書き','すべてのマスを、ひと筆でつなぐパズルの2作目です。','hitofude2/','p','in'),
+('hitofude3','ひとふで3','2本の線を同時に','2本の線を同時に動かして、すべてのマスをつなぐ3作目です。','hitofude3/','p','in'),
 ]

@@ -19,6 +19,9 @@ $W piece-by-piece piece-by-piece piece-by-piece
 $W hitofude hitofude hitofude
 $W hitofude2 hitofude2 hitofude2
 $W hitofude3 hitofude3 hitofude3
+$W chess chess board
+$W nice-shot nice-shot nice-shot
+$W girigiri girigiri girigiri
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev
@@ -27,3 +30,11 @@ sed -i "s/k.filter(n=>n!=C)/k.filter(n=>n.startsWith('hue-')\&\&n!=C)/" lapbit/h
 grep -q "startsWith('hue-')" lapbit/half-painted/sw.js || ! grep -q 'caches.delete' lapbit/half-painted/sw.js
 sed -i "s#https://think-twice-5vub.onrender.com#$U/think-twice#g" lapbit/think-twice/index.html
 sed -i "s#https://soranori.onrender.com#$U/soranori/#g" lapbit/soranori/index.html
+sed -i "s/k.filter(x=>x!==N)/k.filter(x=>x!==N\&\&x.startsWith('giri-'))/" lapbit/girigiri/sw.js
+grep -q "startsWith('giri-')" lapbit/girigiri/sw.js || ! grep -q 'caches.delete' lapbit/girigiri/sw.js
+sed -i "s#https://girigiri-game.onrender.com#$U/girigiri#g" lapbit/girigiri/index.html lapbit/girigiri/momonga-swing/index.html
+sed -i "s#https://nice-shot-sports.onrender.com#$U/nice-shot#g" lapbit/nice-shot/index.html
+sed -i "s#https://chess-taisen.onrender.com#$U/board#g" lapbit/board/index.html lapbit/board/*/index.html
+# 共有や「ホーム画面に追加」のURLが、サイトの先頭ではなくそのゲームを指すようにする
+sed -i 's#url:location\.origin}#url:location.origin+location.pathname}#g;s#" "+location\.origin)#" "+location.origin+location.pathname)#g' lapbit/girigiri/app.js
+sed -i 's#${location\.origin}/?openExternalBrowser#${location.origin+location.pathname}?openExternalBrowser#g' lapbit/board/app.js lapbit/board/*/app.js
