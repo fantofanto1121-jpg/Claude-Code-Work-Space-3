@@ -1,0 +1,4 @@
+// node tools/shot.js url out.png w h [js]
+const {chromium}=require('/home/claude/.npm-global/lib/node_modules/playwright');const http=require('http'),fs=require('fs'),path=require('path');
+exports.serve=(root,port)=>new Promise(r=>{const T={'.js':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp'};const s=http.createServer((q,a)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){a.statusCode=404;return a.end()}a.setHeader('content-type',T[path.extname(p)]||'application/octet-stream');a.end(d)})}).listen(port,()=>r(s))});
+exports.open=()=>chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});

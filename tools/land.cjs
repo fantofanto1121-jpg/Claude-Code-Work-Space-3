@@ -1,0 +1,2 @@
+const {serve,open}=require('./shot.cjs');(async()=>{const s=await serve('park-out',8767);const b=await open(),p=await b.newPage({viewport:{width:1000,height:600}});const e=[];p.on('pageerror',x=>e.push(x.message));
+await p.goto('http://localhost:8767/');await p.waitForFunction('window.po&&document.querySelector("#load").hidden',null,{timeout:60000});await p.waitForTimeout(1500);await p.screenshot({path:'l-home.png'});await p.evaluate(()=>po.start(50));await p.waitForTimeout(2000);await p.screenshot({path:'l-game.png'});console.log(e);await b.close();s.close()})();

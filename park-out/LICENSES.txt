@@ -1,0 +1,19 @@
+PARK OUT(駐車場脱出)  素材の出典とライセンス(すべて商用利用可)
+
+[3Dモデル] Kenney (https://kenney.nl)  CC0 1.0
+  Car Kit / Nature Kit / City Kit (Commercial)
+  入手元: npm の @netforge/asset-library-files 0.2.0(最適化した複製)
+  一部の車体の色と植物の色は変更しています。アイコンと一覧の絵も、このモデルを描き出したものです
+
+[効果音] CC0 1.0
+  Kenney (https://kenney.nl): Impact Sounds / Interface Sounds / Music Jingles
+  OpenGameArt (https://opengameart.org)
+  音声は https://github.com/fantofanto1121-jpg/Claude-Code-Work-Space-3 の girigiri / nice-shot で使っているものを再利用
+
+[音楽] CC0 1.0
+  Morning Coffee / HoliznaCC0  https://opengameart.org/content/lo-fi-and-chill-collection
+
+[書体] SIL Open Font License 1.1 (https://openfontlicense.org)
+  LINE Seed JP (LY Corporation) / Barlow Condensed (The Barlow Project Authors)
+
+[プログラム] three.js  MIT License  Copyright (c) 2010-2026 three.js authors
