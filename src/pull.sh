@@ -24,6 +24,7 @@ $W nice-shot nice-shot nice-shot
 $W girigiri girigiri girigiri
 $W kuzushite-gattai kuzushite-gattai kuzushite-gattai
 $W irowake-cafe irowake-cafe irowake-cafe
+$W park-out park-out park-out
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev
