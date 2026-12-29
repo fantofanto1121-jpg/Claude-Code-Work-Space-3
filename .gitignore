@@ -1,2 +1,7 @@
 node_modules
 .wrangler
+# src/pull.sh が集めるゲーム
+/lapbit/*/
+!/lapbit/img/
+!/lapbit/font/
+__pycache__

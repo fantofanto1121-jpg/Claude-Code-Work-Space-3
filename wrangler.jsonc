@@ -1,8 +1,11 @@
 {
   // Cloudflare Workers の設定。lapbit/ の中身をそのまま配信する
   "name": "games",
+  "main": "src/worker.js",
   "workers_dev": true,
   "preview_urls": false,
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./lapbit", "not_found_handling": "404-page" }
+  "assets": { "directory": "./lapbit", "binding": "ASSETS", "not_found_handling": "404-page" },
+  // 毎日 午前4時(日本時間)
+  "triggers": { "crons": ["0 19 * * *"] }
 }
