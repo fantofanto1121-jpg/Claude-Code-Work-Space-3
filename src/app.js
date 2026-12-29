@@ -25,7 +25,9 @@ document.addEventListener('visibilitychange',()=>{if(!bg)return;if(document.hidd
 addEventListener('pointerdown',audio,{capture:true});
 
 // 3D
-const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});
+let R;
+try{R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'})}
+catch(e){$('#load p').textContent='このブラウザでは3D表示ができません。別のブラウザで開いてください。';$('#load u').hidden=true;throw e}
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NeutralToneMapping;
 const cam=new THREE.PerspectiveCamera(28,1,1,100);
 let M,W,theme=-1,lvl=0,cars=[],fix=[],pos=[],meshes=[],blocks=[],moves=0,hist=[],mode='home',busy=false,tweens=[],ghost,confetti,shownHint=false;
