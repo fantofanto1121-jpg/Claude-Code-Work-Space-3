@@ -2,7 +2,7 @@
 import json,html,glob,subprocess,re,sys
 sys.path.insert(0,'/home/claude/site/src')
 from games import GAMES
-S='/home/claude/site/src/';O='/home/claude/site/lapbit/';N=len(GAMES);U='https://lapbit.onrender.com/' if len(sys.argv)<2 else sys.argv[1]
+S='/home/claude/site/src/';O='/home/claude/site/lapbit/';N=len(GAMES);U=sys.argv[1] if len(sys.argv)>1 else ''  # 公開URL。決まったら渡す(末尾は/)
 def tile(g,i):
     id,n,d,u,k,z=g;wide=z in'wv' and z
     pic=f'<img src="img/{id}{"-w" if wide else ""}.webp" alt="" width="{1040 if wide else 512}" height="{520 if wide else 512}"{" loading=lazy" if i>2 else ""}>'
@@ -19,7 +19,7 @@ T=f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LapBit | 無料ブラウザゲーム</title><meta name="claude:search" content="LapBitの無料ブラウザゲーム20本をまとめたポータルサイト。将棋、パズル、アクションなどを絵の一覧からしぼり込み、選んだゲームを開く。紺色の背景に、ロゴの形をした大きな絵が並ぶ。"><meta name="description" content="将棋、パズル、レース、ぬり絵。LapBitの無料ゲーム{N}本を、インストールなしでブラウザから。">
 <meta name="theme-color" content="#222c45"><link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="LapBit | 無料ブラウザゲーム"><meta property="og:description" content="インストールなしで遊べるゲーム{N}本"><meta property="og:image" content="{U}img/og.jpg"><meta property="og:url" content="{U}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{U}">
+<meta property="og:title" content="LapBit | 無料ブラウザゲーム"><meta property="og:description" content="インストールなしで遊べるゲーム{N}本"><meta property="og:image" content="{U}img/og.jpg">{f'<meta property="og:url" content="{U}"><link rel="canonical" href="{U}">' if U else ''}<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="hero"><img class="word" src="img/word.webp" alt="Lapbit" width="618" height="224">
 <div class="mark">{sq('a',A)}{sq('b',B)}<div class="leaf"><button class="pick" aria-label="ほかのゲームに入れかえる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.200 8.200 0 0 1 14.500-3.200L20 8.500M20 3.500v5h-5M20 14a8.200 8.200 0 0 1-14.500 3.200L4 15.500M4 20.500v-5h5"/></svg></button></div></div>
@@ -32,13 +32,14 @@ T=f'''<!DOCTYPE html>
 <footer><img src="img/word.webp" alt="" width="618" height="224"><span>© 2026 LapBit</span></footer>
 <script type="application/json" id="d">{json.dumps([[g[0],g[1],g[3],cap(g[1])] for g in GAMES],ensure_ascii=False)}</script><script src="app.js"></script></body></html>'''
 open(O+'index.html','w').write(T)
+open(O+'404.html','w').write('''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ページが見つかりません | LapBit</title><meta name="theme-color" content="#222c45"><link rel="stylesheet" href="/style.css"></head><body><main style="min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center"><img class="word" style="justify-self:center" src="/img/word.webp" alt="Lapbit" width="618" height="224"><h1>ページが見つかりません</h1><p><a href="/" style="display:inline-block;background:#d3a23f;color:#222c45;font-weight:800;padding:14px 28px;border-radius:20px 5px">ゲームの一覧を見る</a></p></main></body></html>''')
 for f in('style.css','app.js'):open(O+f,'w').write(open(S+f).read())
 json.dump({'name':'LapBit','short_name':'LapBit','start_url':'./','display':'standalone','background_color':'#222c45','theme_color':'#222c45','icons':[{'src':f'img/icon-{s}.png','sizes':f'{s}x{s}','type':'image/png'} for s in(192,512)]},open(O+'manifest.webmanifest','w'),ensure_ascii=False)
 if '--font' in sys.argv or 1:
     from fontTools.ttLib import TTFont
     from fontTools import subset,merge
     import os,tempfile
-    ch=set(re.sub(r'<[^>]+>','',T))|set(''.join(g[1] for g in GAMES))|set('0123456789')
+    ch=set(re.sub(r'<[^>]+>','',T))|set('ページが見つかりませんゲームの一覧を見る')|set(''.join(g[1] for g in GAMES))|set('0123456789')
     for w,n in((400,'r'),(800,'b')):
         fs=[];need={ord(c) for c in ch if ord(c)>31 and c!=Z}
         for f in sorted(glob.glob(f'/home/claude/npm/node_modules/@fontsource/line-seed-jp/files/line-seed-jp-*-{w}-normal*.woff2')):
