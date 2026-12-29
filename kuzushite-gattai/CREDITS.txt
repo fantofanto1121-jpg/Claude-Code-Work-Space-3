@@ -1,0 +1,44 @@
+くずして合体 素材の出典
+
+音楽(CC0 1.0 / FreePD.com、取得元 https://github.com/0lhi/FreePD)
+  snd/bgm-home.mp3  Happy Whistling Ukulele / Rafael Krux
+  snd/bgm-game.mp3  Ukulele Song / Rafael Krux
+  音量をそろえ、軽い形式に変換して使用
+
+効果音(すべて Kenney、https://kenney.nl、CC0 1.0)
+  snd/break0.wav  Impact Sounds / impact_wood_heavy_000.ogg
+  snd/plank0.wav  Impact Sounds / impact_plank_medium_000.ogg
+  snd/knock0.wav  Impact Sounds / impact_wood_light_000.ogg
+  snd/break1.wav  Impact Sounds / impact_wood_heavy_001.ogg
+  snd/plank1.wav  Impact Sounds / impact_plank_medium_001.ogg
+  snd/knock1.wav  Impact Sounds / impact_wood_light_001.ogg
+  snd/break2.wav  Impact Sounds / impact_wood_heavy_002.ogg
+  snd/plank2.wav  Impact Sounds / impact_plank_medium_002.ogg
+  snd/knock2.wav  Impact Sounds / impact_wood_light_002.ogg
+  snd/row.wav  Impact Sounds / impact_wood_medium_002.ogg
+  snd/fire.wav  Impact Sounds / impact_soft_medium_001.ogg
+  snd/pop.wav  Impact Sounds / impact_soft_heavy_000.ogg
+  snd/bell.wav  Impact Sounds / impact_bell_heavy_001.ogg
+  snd/coins.wav  RPG Audio / handle_coins.ogg
+  snd/pluck.wav  Interface Sounds / pluck_001.wav
+  snd/drop.wav  Interface Sounds / drop_002.wav
+  snd/swap.wav  Interface Sounds / select_002.wav
+  snd/click.wav  Interface Sounds / click_002.wav
+  snd/ok.wav  Interface Sounds / confirmation_002.wav
+  snd/merge.wav  Music Jingles / Pizzicato jingles/jingles_pizzi_10.ogg
+  snd/pick.wav  Music Jingles / Pizzicato jingles/jingles_pizzi_2.ogg
+  snd/gold.wav  Music Jingles / Steel jingles/jingles_steel_10.ogg
+  snd/best.wav  Music Jingles / Steel jingles/jingles_steel_2.ogg
+  snd/over.wav  Music Jingles / Pizzicato jingles/jingles_pizzi_7.ogg
+  取得元 https://github.com/Boyquotes (impact / jingles / rpg)、https://github.com/Calinou/kenney-interface-sounds
+  長さと音量を整えて使用
+
+文字(SIL Open Font License 1.1、使う文字だけを抜き出し)
+  Potta One / Font Zone 108
+  RocknRoll One / Fontworks Inc.
+  Zen Kaku Gothic New / Yoshimichi Ohira
+  ライセンス全文 https://openfontlicense.org
+
+絵
+  果物、木箱、背景などは、このゲームのために計算で描いたもの。既存の素材は使っていない
+  Lapbit のロゴは制作者のもの

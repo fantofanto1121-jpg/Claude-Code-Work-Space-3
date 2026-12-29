@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>くずして合体</title>
+<meta name="claude:search" content="ブロック崩しとスイカゲーム型の合体を組み合わせた、スマホ縦持ちのひとり用スコアゲーム。果物を撃って木箱を壊し、落ちた果物を下の木枠で合体させて育て、また撃つ。紅白の日よけと木箱が並ぶ、晴れた日の果物市場の見た目。">
+<meta name="description" content="果物を撃って木箱を壊し、落ちた果物を合体させて育てる、ひとり用のスコアゲーム。">
+<meta name="theme-color" content="#b8321f">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="core.js"><link rel="modulepreload" href="view.js"><link rel="modulepreload" href="audio.js"><link rel="modulepreload" href="atlas.js">
+</head>
+<body>
+<div id="logo"><img src="img/lapbit.webp" width="950" height="290" alt="Lapbit"></div>
+
+<div id="app">
+  <header id="hud">
+    <div id="scoreTag"><b id="score">0</b><span>最高 <span id="best">0</span></span></div>
+    <button id="pauseBtn" aria-label="ひと休み"><i></i><i></i></button>
+    <div id="gauge" role="progressbar" aria-label="強化までのゲージ"><span id="gaugeText"></span><u><i id="gaugeFill"></i></u></div>
+  </header>
+  <div id="stage"><div class="scene"></div><canvas id="c" aria-label="ゲーム画面"></canvas><div class="awn"></div></div>
+  <footer></footer>
+</div>
+
+<section id="home" class="screen" hidden>
+  <div class="awn"></div>
+  <h1><span>くずして</span><span>合体</span></h1>
+  <p id="bestLine">最高得点<b id="homeBest">0</b></p>
+  <div class="stall">
+    <img src="img/hero.webp" width="960" height="792" alt="木箱に盛られた果物">
+    <button id="startBtn" class="fuda main">はじめる</button>
+    <button id="howBtn" class="fuda sub">遊び方</button>
+    <button id="setBtn" class="fuda sub b">設定</button>
+  </div>
+</section>
+
+<div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
