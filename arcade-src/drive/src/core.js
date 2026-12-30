@@ -1,0 +1,30 @@
+// 道と車の流れ。単位はメートルと秒
+export const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+export const LANE=[-5.25,-1.75,1.75,5.25],EDGE=7.35,GATE=1500;
+export const KIND={c0:{w:1.66,l:3.7,v:1.02},c1:{w:1.8,l:4.5,v:1.05},c2:{w:1.82,l:4.6,v:1},c3:{w:1.92,l:5.2,v:.98},van:{w:1.98,l:5,v:.95},truck:{w:2.4,l:7.5,v:.86},bus:{w:2.5,l:10.8,v:.88},tank:{w:2.4,l:8.6,v:.84}};
+const MIX=['c0','c1','c2','c0','c1','c3','van','c2','truck','c1','bus','tank'];
+export const stat=(u,c)=>({top:46+u.top*2.0+c.top,acc:7.5+u.acc*1.0+c.acc,han:8.5+u.han*.9+c.han,tb:.105+u.tb*.014+c.tb});
+export const curve=z=>{const a=Math.min(1,z/500);return a*(Math.sin(z*.0031)*.62+Math.sin(z*.0074+1.3)*.38)},hill=z=>Math.min(1,z/500)*(Math.sin(z*.0024+.6)*.6+Math.sin(z*.0061)*.4);
+export class Drive{
+  constructor(S,seed,free){this.S=S;this.R=rng(seed);this.free=free;this.z=0;this.v=14;this.x=1.75;this.vx=0;this.yaw=0;this.hp=3;this.T=free?0:62;this.t=0;this.tb=.35;this.on=0;this.brk=false;this.tx=null;this.kx=0;this.C=[];this.I=[];this.com=0;this.ct=0;this.pass=0;this.best=0;this.coin=0;this.gate=0;this.score=0;this.inv=0;this.nz=90;this.nc=160;this.ev=[];this.id=0;this.end='';this.max=0}
+  spawn(){const R=this.R,far=this.z+290;while(this.nz<far){const d=Math.min(1,this.nz/12000),n=R()<.22+.30*d?2:1,L=[0,1,2,3].sort(()=>R()-.5);if(R()<.10*d)n;for(let i=0;i<n;i++){const k=MIX[Math.floor(R()*MIX.length)],K=KIND[k];const z=this.nz+R()*7;if(this.C.some(c=>c.ln===L[i]&&Math.abs(c.z-z)<(c.l+K.l)/2+7))continue;this.C.push({k,w:K.w,l:K.l,ln:L[i],x:LANE[L[i]]+(R()-.5)*.3,z,v:(20+R()*5+L[i]*1.5)*K.v,v0:0,c:Math.floor(R()*9),id:this.id++,sp:0,rx:0,tl:0,near:0,lc:R()<.10+.18*d?2+R()*8:0,ps:0});this.C.at(-1).v0=this.C.at(-1).v}this.nz+=lerp(46,25,d)*(.7+R()*.6)}
+    while(this.nc<far){const ln=Math.floor(R()*4),r=R();if(r<.72){const n=4+Math.floor(R()*4),m=R()<.3&&ln>0?ln-1:R()<.4&&ln<3?ln+1:ln;for(let i=0;i<n;i++)this.I.push({k:'coin',x:lerp(LANE[ln],LANE[m],i/(n-1)),z:this.nc+i*6.5})}else this.I.push({k:'can',x:LANE[ln],z:this.nc});this.nc+=95+R()*120}}
+  step(dt){if(this.end)return;const S=this.S;this.t+=dt;if(!this.free&&this.T>0){this.T-=dt;if(this.T<=0){this.T=0;this.ev.push(['late'])}}
+    if(this.on>0){this.on-=dt;if(this.on<=0)this.ev.push(['off'])}const over=!this.free&&this.T<=0,top=over?0:S.top*(this.on>0?1.34:1),a=this.brk?-26:over?-11:this.v<top?S.acc*(this.on>0?2.6:1)*(1-.62*Math.min(1,this.v/top)):-7;this.v=Math.max(0,this.v+a*dt);if(a>0&&this.v>top)this.v=top;this.max=Math.max(this.max,this.v);
+    const k=curve(this.z+18),g=k*this.v*this.v*.00165;// 曲がり道では外へ流される
+    const mv=S.han*Math.min(1,this.v/16);let want;if(this.kx)want=this.kx*mv;else if(this.tx!==null)want=clamp((this.tx-this.x)*8.5,-mv,mv);else want=0;this.vx+=(want-this.vx)*(1-Math.exp(-dt*11));this.x+=(this.vx-g)*dt;if(this.tx!==null&&!this.kx)this.tx-=g*dt*.25;
+    const e=EDGE;if(Math.abs(this.x)>e){this.x=Math.sign(this.x)*e;if(this.v>12){this.v*=1-dt*.9;this.scr=(this.scr||0)-dt;if(this.scr<=0){this.scr=.14;this.ev.push(['rail',Math.sign(this.x)]);this.com=0}}}
+    this.z+=this.v*dt;this.inv=Math.max(0,this.inv-dt);if(this.ct>0){this.ct-=dt;if(this.ct<=0)this.com=0}this.score+=this.v*dt*.1*(1+Math.min(10,this.com)*.1)*(this.on>0?1.5:1);this.spawn();
+    for(const c of this.C){if(c.lc>0&&c.z-this.z<150){c.lc-=dt;if(c.lc<1.2)c.bl=1;if(c.lc<=0){const m=c.ln+(this.R()<.5&&c.ln>0?-1:c.ln<3?1:-1);if(!this.C.some(o=>o!==c&&o.ln===m&&Math.abs(o.z-c.z)<14)&&!(Math.abs(LANE[m]-this.x)<2.4&&c.z-this.z<34&&c.z>this.z-9))c.ln=m;c.go=1}}const X=LANE[c.ln];if(!c.hit)c.x+=clamp((X-c.x)*2,-1.9,1.9)*dt;if(c.bl&&c.go&&Math.abs(X-c.x)<.25)c.bl=0;
+      // 前がつまったら速度を合わせる
+      let v=c.v0;for(const o of this.C)if(o!==c&&Math.abs(o.x-c.x)<1.9&&o.z>c.z&&o.z-c.z<(o.l+c.l)/2+9)v=Math.min(v,o.v);c.tl=v<c.v-.3?1:0;if(c.hit){c.hit-=dt;c.v=Math.max(6,c.v-9*dt);c.x+=c.hx*dt;c.rx+=c.hr*dt;c.x=clamp(c.x,-7,7);if(c.hit<=0){c.hit=0;c.rx=0;c.ln=LANE.map((l,i)=>[Math.abs(l-c.x),i]).sort((a,b)=>a[0]-b[0])[0][1]}}else c.v+=clamp(v-c.v,-9*dt,3*dt);c.z+=c.v*dt;
+      const dz=c.z-this.z,dx=c.x-this.x,lx=(c.w+1.8)/2,lz=(c.l+4.3)/2;if(Math.abs(dz)<lz&&Math.abs(dx)<lx+.95&&!c.ps)c.near=Math.max(c.near,1);
+      if(Math.abs(dz)<lz-.15&&Math.abs(dx)<lx-.12){const px=lx-Math.abs(dx),pz=lz-Math.abs(dz);if(px<.62||pz>1.6&&px<pz){const s=Math.sign(dx)||1;this.x-=s*(px+.02);if(this.tx!==null)this.tx=this.x-s*.15;this.vx=-s*3.2;c.x+=s*.12;if(!(c.scr>0)){c.scr=.5;this.v*=.93;this.com=0;this.ev.push(['side',s])}c.ps=1}
+        else if(this.inv<=0&&dz>0){const r=this.v-c.v;c.hit=1.4;c.v=Math.max(c.v,this.v*.85);c.hx=(Math.sign(dx)||1)*(1.5+this.R()*1.5);c.hr=(this.R()-.5)*2.4;this.v=Math.max(8,c.v*.42);this.com=0;c.ps=1;if(r>5){this.hp--;this.inv=2;this.on=0;this.ev.push(['hit',r]);if(this.hp<=0){this.end='車が動かなくなった';this.ev.push(['over'])}}else this.ev.push(['side',0])}}c.scr=(c.scr||0)-dt;
+      if(!c.ps&&dz<-1.2){c.ps=1;if(this.v-c.v>6){this.pass++;const gap=Math.abs(dx)-lx;if(gap<1.0){this.com++;this.ct=4.2;this.best=Math.max(this.best,this.com);this.tb=Math.min(1,this.tb+S.tb*(gap<.45?1.35:1));this.score+=10+Math.min(20,this.com)*4;this.ev.push(['near',Math.sign(dx),this.com,gap<.45?1:0])}else this.ev.push(['pass',Math.sign(dx)])}}}
+    this.C=this.C.filter(c=>c.z>this.z-40);for(const i of this.I){if(Math.abs(i.z-this.z)<2.6&&Math.abs(i.x-this.x)<1.45){i.got=1;if(i.k==='coin'){this.coin++;this.ev.push(['coin',i.x])}else{this.tb=Math.min(1,this.tb+.34);this.ev.push(['can',i.x])}}}this.I=this.I.filter(i=>!i.got&&i.z>this.z-12);
+    const n=Math.floor(this.z/GATE);if(n>this.gate){this.gate=n;const b=Math.max(18,27.5-n*.75);if(!this.free)this.T+=b;this.score+=100;this.ev.push(['gate',n,b])}
+    if(over&&this.v<.6&&!this.end){this.end='時間切れ';this.ev.push(['over'])}}
+  turbo(){if(this.on>0||this.tb<.34||this.end)return false;const u=this.tb;this.tb=0;this.on=1.4+u*3.2;this.ev.push(['turbo']);return true}
+}
