@@ -29,6 +29,7 @@ $W arcade arcade arcade
 $W kasane kasane kasane
 $W word-atlas word-atlas word-atlas
 $W gomoku gomoku gomoku
+$W toride toride toride
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev

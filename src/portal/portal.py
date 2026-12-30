@@ -14,6 +14,7 @@ LIST=[
 ('half','ハーフペインテッド ぬりえ 塗り絵 名画'),
 ('reversi','reversi オセロ 白黒 対戦'),
 ('gomoku','ごもくならべ 五目 連珠 れんじゅ 詰め五目 対戦'),
+('toride','がったいとりで マージ 合体 軍団 バトル 戦略 兵士'),
 ('kuzushi','ブロック崩し フルーツ 果物'),
 ('think','シンクトゥワイス クイズ ひっかけ なぞなぞ'),
 ('chess','chess 対戦'),
@@ -33,7 +34,7 @@ LIST=[
 ('hitofude3','一筆書き ひとふでがき'),
 ]
 FRIENDS=['gear', 'shogi', 'neko', 'niceshot', 'reversi', 'chess', 'desktoy', 'igo', 'soranori', 'gomoku']  # 「友達と遊ぶ」の順。先頭を大きく出す
-ACCOUNTS=['shogi', 'niceshot', 'momonga', 'run', 'io', 'reversi', 'chess', 'girigiri', 'igo', 'kasane', 'wordatlas', 'gomoku']  # アカウントの順
+ACCOUNTS=['shogi', 'niceshot', 'momonga', 'run', 'io', 'reversi', 'chess', 'girigiri', 'igo', 'kasane', 'wordatlas', 'gomoku', 'toride']  # アカウントの順
 BIG={'gear':'招待リンクを送ると、友達がそのままルームに入れます'}  # 大きく出すときの一言
 CALM={'neko'}  # ジャンルを「のんびり」にするゲーム
 BREAK={'ももんがスイング':'ももんが<wbr>スイング'}
