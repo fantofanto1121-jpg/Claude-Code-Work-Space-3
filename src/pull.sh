@@ -28,6 +28,7 @@ $W park-out park-out park-out
 $W arcade arcade arcade
 $W kasane kasane kasane
 $W word-atlas word-atlas word-atlas
+$W gomoku gomoku gomoku
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev
