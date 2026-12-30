@@ -1,0 +1,10 @@
+const P='arc:pin:';
+export const st={get(k,d){try{const v=localStorage.getItem(P+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(P+k,JSON.stringify(v))}catch{}}};
+export const SK=[{n:'砲弾',d:'磨きあげた鉄の玉',p:0,c:'#c9d2da',m:1,r:.12},{n:'真珠',d:'海の底の白いかがやき',p:300,c:'#f6ece4',m:.05,r:.16},{n:'銅貨',d:'潮で赤くなった銅',p:600,c:'#d9783f',m:1,r:.22},{n:'浮き玉',d:'漁師のガラス玉',p:1000,c:'#2f9a8a',m:0,r:.03,g:1},{n:'珊瑚',d:'南の海の朱色',p:1500,c:'#e2452f',m:0,r:.42},{n:'黄金',d:'沈没船の宝',p:2300,c:'#ffc24a',m:1,r:.14},{n:'黒真珠',d:'船長だけが持つ玉',p:3200,c:'#1a1626',m:.55,r:.10}];
+export const UP={save:['救命ボート','打ち出してすぐ落ちた玉を戻す時間',l=>`${10+l*2}秒`],kick:['もどし綱','左の外道に落ちた玉をはじき返す',l=>`${1+l}回`],mult:['はじめの倍率','得点の倍率が上がる',l=>`×${(1+l*.1).toFixed(1)}`],coin:['コイン','もらえるコインが増える',l=>`+${l*12}%`]},COST=[150,350,700,1200,2000];
+const Q=[['pt','1試合で{n}点とる',[50000,120000,250000,400000,600000,900000]],['kra','クラーケンを{n}回しずめる',[1,2,4,7,12,20],1],['ramp','坂を{n}回かけあがる',[5,15,35,60,100,180],1],['multi','海戦を{n}回はじめる',[1,2,4,7,12,20],1],['bump','ブイに{n}回当てる',[40,120,300,600,1000,1800],1],['tide','潮の3つの道を{n}回そろえる',[1,3,6,10,18,30],1],['tre','宝箱を{n}回あける',[1,3,6,12,20,35],1]];
+export class Save{constructor(){this.d=Object.assign({coins:0,best:0,own:[0],sk:0,up:{save:0,kick:0,mult:0,coin:0},set:0,prog:[0,0,0],at:0,tut:0},st.get('save',{}))}
+  write(){this.d.at=Date.now();st.set('save',this.d)}
+  missions(){const s=this.d.set,u=[];for(let i=0;u.length<3;i++){const j=(s*3+i*2)%Q.length;if(!u.includes(j))u.push(j);else if(i>20)u.push((u[0]+u.length)%Q.length)}return u.map((j,i)=>{const m=Q[j],n=m[2][Math.min(5,Math.floor(s/3))];return{k:m[0],n,sum:!!m[3],t:m[1].replace('{n}',n.toLocaleString()),v:Math.min(n,this.d.prog[i]),done:this.d.prog[i]>=n}})}
+  add(k,v){const o=[];this.missions().forEach((m,i)=>{if(m.done||m.k!==k)return;this.d.prog[i]=m.sum?this.d.prog[i]+v:Math.max(this.d.prog[i],v);if(this.d.prog[i]>=m.n){o.push(m.t);this.d.coins+=60}});return o}
+  nextSet(){if(this.missions().every(m=>m.done)){this.d.set++;this.d.prog=[0,0,0];this.d.coins+=200;return true}return false}}
