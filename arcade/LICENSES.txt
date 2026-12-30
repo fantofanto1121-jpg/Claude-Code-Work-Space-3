@@ -1,0 +1,6 @@
+素材の出典とライセンス(すべて商用利用可)
+[画像・3Dモデル] Kenney (https://kenney.nl) CC0 1.0 … Tappy Plane / Jumper Pack / Puzzle Pack 2 / Donuts / Space Shooter Remastered / Animal Pack Remastered / City Kit / Train Kit / Blocky Characters / Platformer Kit
+  入手元: https://github.com/shorepine/kenney
+[効果音・音楽] CC0 1.0 … Net Forge 収録 (@netforge/asset-library-files)、Kenney、OpenGameArt、HoliznaCC0「Morning Coffee」
+[書体] SIL Open Font License 1.1 … LINE Seed JP (LY Corporation) / Fredoka
+[プログラム] three.js (MIT) / Firebase JS SDK (Apache-2.0)
