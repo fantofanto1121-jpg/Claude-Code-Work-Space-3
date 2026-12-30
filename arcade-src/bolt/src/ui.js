@@ -1,0 +1,24 @@
+import {Base,$,F,ic} from '../../ui/src/base.js';
+import {SK,TOOL,LAST,today} from './data.js';
+export class UI extends Base{
+  constructor(G,save){super(G,save,{id:'bolt',title:'LOOSE SCREWS',best:'',tag:'',upTitle:'',play:'',
+    hud:`<div id="tp_"><div id="nm_"></div><div id="pg_"><i></i><b></b></div><button class="cb" data-a="menu" aria-label="メニュー">${ic('menu')}</button></div><div id="tl_">${TOOL.map(t=>`<button data-a="tl" data-v="${t.k}" aria-label="${t.n}">${ic(t.k)}<span>${t.n}</span><em></em></button>`).join('')}</div>`,
+    reward:()=>'3つ達成でコイン 150、道具を1つずつ',shop:{title:'作業台',icon:'tile',use:'この台で遊ぶ',list:SK.map((c,i)=>({...c,id:i,img:'k'+i})),cur:()=>save.d.sk,own:i=>save.d.own.includes(i),preview:i=>G.preview(i),take:i=>{save.d.sk=i;G.preview(null)},back:()=>G.preview(null)},ups:()=>[],
+    help:'ねじにさわると抜けて、同じ色の箱へ入ります。<br>同じ色が3本で箱が閉じ、次の色の箱が来ます。<br>合う箱がないねじは、下の5つの穴で待ちます。穴がいっぱいで動けなくなると終わりです。<br>上の板にかくれているねじは回せません。<br>ねじが1本になった板はぶら下がり、0本になると落ちます。<br>「穴を足す」は待つ穴を1つ、「箱を足す」は3つめの箱を増やします。「もどす」は1手もどします(パソコンではZキー)。',lic:'板、ねじ、作業台: このゲームのために制作<br>書体: Murecho、Saira Condensed (SIL OFL 1.1)'});
+    this.h.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)this[b.dataset.a]?.(b.dataset.v)})}
+  home(){const d=this.s.d,m=this.s.missions(),n=Math.min(d.lv,LAST),dn=d.day===today();this.h.hidden=true;document.body.classList.remove('shp');this.set(`<header class="tb"><div class="pu">${ic('coin2','コイン')}${F(d.coins)}</div><button class="cb" data-a="settings" aria-label="設定">${ic('gear')}</button></header><h1 class="ti"><img src="title.webp" alt="LOOSE SCREWS"></h1><section class="go"><button class="b1 xl" data-a="nx">${d.lv>LAST?'もう一度遊ぶ':'ばらす'}<small>${n} / ${LAST}</small></button><div class="rw"><button class="b2" data-a="dly" ${d.lv>8?'':'disabled'}>${d.lv>8?`今日の1台${dn?ic('check','済み'):''}`:'今日の1台は8台で開く'}</button></div></section><nav class="dk"><button data-a="boxes">${ic('list')}<span>一覧</span></button><button data-a="mis">${ic('check2')}<span>課題 ${m.filter(x=>x.done).length}/3</span></button><button data-a="shop">${ic('tile')}<span>作業台</span></button><button data-a="rank">${ic('trophy')}<span>順位</span></button><button data-a="acct">${ic('card')}<span>登録</span></button></nav>`,'home')}
+  nx(){this.G.start(Math.min(this.s.d.lv,LAST))}dly(){this.G.start('day')}bx(n){this.G.start(+n)}
+  boxes(){const d=this.s.d;this.sheet('台をえらぶ',`<p class="wt"><span>${ic('crown')} は道具なしでばらした台</span></p><div class="dy">${Array.from({length:LAST},(_,i)=>{const n=i+1,o=n<=d.lv;return`<button data-a="bx" data-v="${n}" ${o?'':'disabled'} class="${n===d.lv?'now':n%10===0?'hd_':''}"><b>${n}</b>${d.cr[n]?ic('crown','道具なし'):''}</button>`}).join('')}</div>`);const b=this.o.querySelector('.now');b?.scrollIntoView({block:'center'})}
+  play(re){this.set('');this.h.hidden=false;const r=this.G.runData(),b=this.G.box();$('#nm_').innerHTML=r.n==='day'?'今日':`<u>${r.n}</u>`;this.hud(b,r);if(!re)this.tip(r.n===1&&this.s.d.tut<2?'ねじにさわって抜く':'')}
+  hud(b,r){const d=this.s.d;this.h.querySelectorAll('#tl_ button').forEach(e=>{const t=TOOL.find(q=>q.k===e.dataset.v),m=$('em',e);m.innerHTML=d[t.k]>0?d[t.k]:ic('coin2')+t.c;m.classList.toggle('z',d[t.k]<=0)});const n=b.L.n,l=n-b.left;$('#pg_ i').style.width=l/n*100+'%';$('#pg_ b').textContent='のこり '+b.left+' 本'}
+  tl(k){this.G.tool(k)}
+  menu(){this.G.pause()}
+  pause(){this.h.hidden=true;this.set(this.pn('ひと休み',`<div class="col"><button class="b1 xl" data-a="resume">続ける</button><button class="b2" data-a="rs_">はじめから</button><button class="b2" data-a="settings">設定</button><button class="b2" data-a="back">ホームへ</button></div>`,'',0),'pan')}
+  rs_(){this.G.restart()}
+  shop(v,b){document.body.classList.add('shp');super.shop(v,b)}
+  close(){document.body.classList.remove('shp');super.close()}
+  ct_(){this.G.cont()}
+  result(w,up){const r=this.G.runData(),b=this.G.box(),d=this.s.d;this.h.hidden=true;if(!w){this.set(this.pn('穴がいっぱい',`<p class="wt">のこり ${b.left} 本。待つ穴を2つ足して、続きから遊べます</p><div class="col"><button class="b1 xl" data-a="ct_" ${d.coins>=100?'':'disabled'}>続ける ${ic('coin2')}100</button><div class="rw"><button class="b2" data-a="back">ホーム</button><button class="b2" data-a="rs_">はじめから</button></div></div>`,'',0),'pan');return}
+    this.set(this.pn(r.n==='day'?'今日の1台をばらした':`${r.n}台目をばらした`,`${r.used?'':`<p class="cr_">${ic('crown')}道具なし</p>`}<div class="sts"><div><small>ねじ</small><b>${b.L.n}</b></div><div><small>連続</small><b>${r.best}</b></div><div><small>待ち最大</small><b>${r.mx}</b></div><div><small>コイン</small><b>+${r.coin}</b></div></div>${up?'<p class="lv">課題を全部達成 コイン 150、道具</p>':this.ml()}<div class="rw"><button class="b2" data-a="back">ホーム</button><button class="b1" data-a="${r.n==='day'?'back':'nb'}">${r.n==='day'?'とじる':r.n<LAST?'次へ':'終わり'}</button></div>`,'rs',0),'pan')}
+  nb(){const n=this.G.runData().n;n<LAST?this.G.start(n+1):this.G.goHome()}
+}
