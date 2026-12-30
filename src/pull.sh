@@ -25,6 +25,7 @@ $W girigiri girigiri girigiri
 $W kuzushite-gattai kuzushite-gattai kuzushite-gattai
 $W irowake-cafe irowake-cafe irowake-cafe
 $W park-out park-out park-out
+$W arcade arcade arcade
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev
