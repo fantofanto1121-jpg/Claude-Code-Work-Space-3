@@ -11,7 +11,7 @@ function add(y){const h=Math.max(0,-y),d=Math.min(1,h/30000),k=KIND[zone(h)===4&
   if(h>6000&&Math.random()<.04+d*.08)enemies.push({x:rnd(80,640),y:y-150,vx:rnd(80,170),dead:0})}
 function end(G){if(p.dead)return;p.dead=true;p.vy=-500;sfx('hurt');vibrate(150);G.shake=12;G.over({stats:[['高さ',Math.floor(height/100)+'m'],['エネルギー',carrots]],delay:900})}
 export default boot({id:'jumper',name:'SKY CLIMB',lead:'摩天楼から、宇宙まで駆け上がれ',how:'指を左右に動かして操作します。矢印キーでも動きます。崩れる足場と機雷に注意',unit:'点',always:true,idleAnim:true,images:Object.fromEntries(names.map(k=>[k,`img/${k}.webp`])),
-reset(G){plats=[{x:360,y:G.H-160,w:260,k:'grass',small:false,vx:0,fall:0}];enemies=[];cam=0;top=G.H-160;carrots=0;height=0;p={x:360,y:G.H-160,vx:0,vy:0,tx:360,land:0,pack:0,dead:false,face:1};for(let i=0;i<9;i++){top-=rnd(130,170);add(top)}},
+reset(G){plats=[{x:360,y:G.H-160,w:260,k:'roof',small:false,vx:0,fall:0}];enemies=[];cam=0;top=G.H-160;carrots=0;height=0;p={x:360,y:G.H-160,vx:0,vy:0,tx:360,land:0,pack:0,dead:false,face:1};for(let i=0;i<9;i++){top-=rnd(130,170);add(top)}},
 down(G,q){dirX=q.x},move(G,q){p.tx=clamp(p.tx+(q.x-dirX)*1.7,p.x-260,p.x+260);dirX=q.x},
 update(G,dt,playing){
   if(!playing&&G.state!=='over'){p.vy+=2400*dt;p.y+=p.vy*dt;if(p.y>G.H-160){p.y=G.H-160;p.vy=-900;p.land=.12}p.land-=dt;return}
@@ -33,14 +33,14 @@ update(G,dt,playing){
     while(top>cam-200){top-=rnd(130,170)+Math.min(1,height/30000)*rnd(20,90);add(top)}
     plats=plats.filter(q=>q.y<cam+G.H+100);enemies=enemies.filter(e=>e.y<cam+G.H+100);
     G.setScore(height/10+carrots*50);G.sub(`${Math.floor(height/100)}m　エネルギー ${carrots}`);if(p.y>cam+G.H+120)end(G)}},
-draw(G,c){const z=zone(height),f=clamp((height%6000-5200)/800,0,1),nx=Math.min(4,z+1),sp=1600-G.H,bg=(i,a)=>{const k=clamp((height-i*6000)/6000,0,1);c.globalAlpha=a;c.drawImage(G.img['bg'+i],0,-sp+sp*k,720,1600);c.globalAlpha=1};bg(z,1);if(f>0&&z<4)bg(nx,f);
+draw(G,c){const z=zone(height),f=clamp((height%6000-5200)/800,0,1),nx=Math.min(4,z+1),sp=1600-G.H,bg=(i,a)=>{const k=clamp((height-i*6000)/6000,0,1);c.globalAlpha=a;c.drawImage(G.img['bg'+i],0,-sp+sp*k,720,1600);c.globalAlpha=1};bg(z,1);if(f>0&&z<4)bg(nx,f);if(z===0){c.fillStyle=`rgba(26,14,44,${.5*(1-f)})`;c.fillRect(0,0,720,G.H)}
   c.save();c.translate(0,-cam);
   for(const q of plats){const img=G.img['p-'+(q.broken?'broken':q.k)],w=q.w*1.17,h=w*1.7/2.9;c.drawImage(img,q.x-w/2,q.y-h*.39,w,h);
     if(q.spring)sprite(c,G.img.spring,q.x,q.y-26,104,q.used>0?96:76);
     if(q.carrot||q.pack){const gy=q.y-58+Math.sin(G.t*4+q.x)*5,g=c.createRadialGradient(q.x,gy,4,q.x,gy,56);g.addColorStop(0,'rgba(255,170,60,.6)');g.addColorStop(1,'rgba(255,150,40,0)');c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(q.x-56,gy-56,112,112);c.globalCompositeOperation='source-over';sprite(c,G.img[q.pack?'hat':q.carrot===2?'cellg':'cell'],q.x,gy,q.pack?84:54)}
     if(q.spike)sprite(c,G.img.spike,q.x,q.y-44,98)}
   for(const e of enemies)sprite(c,G.img['bee'+(Math.floor(G.t*22)%2)],e.x,e.y,168,84,e.dead*5||clamp(e.vx/900,-.18,.18));
-  const k=p.dead?'hurt':p.pack>0?'fly':p.land>0?'ready':p.vy<200?'jump':'fall',H=182,W=H*2/2.7;
+  const k=p.dead?'hurt':p.pack>0?'fly':p.land>0?'ready':p.vy<200?'jump':'fall',H=212,W=H*2/2.7;
   if(!p.dead&&(p.vy<-500||p.pack>0)){const n=p.pack>0?1:.55;c.globalCompositeOperation='lighter';for(const s of[-1,1]){const x=p.x-p.face*10+s*14,y=p.y-78,g=c.createRadialGradient(x,y+34*n,2,x,y+34*n,62*n);g.addColorStop(0,'rgba(255,220,150,.95)');g.addColorStop(.35,'rgba(255,140,40,.6)');g.addColorStop(1,'rgba(255,90,20,0)');c.fillStyle=g;c.beginPath();c.ellipse(x,y+44*n+rnd(-4,4),17*n+4,70*n,0,0,7);c.fill()}c.globalCompositeOperation='source-over'}
   sprite(c,G.img[k],p.x,p.y-H*.42+4,W,H,p.dead?G.t*3:0,p.face<0);
   c.restore()}});
