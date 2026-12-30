@@ -90,7 +90,7 @@ def sky(k):# 遠くの街並み
     for row in range(3 if k==0 else 2):
         x=-13
         while x<13:
-            w=r.uniform(.35,.95);h=r.uniform(.5,2.2)*(1.25 if k else 1)*(1+.3*row);m=mat(col[r.randrange(len(col))],.8);y=row*2.4;box((x+w,y,h),(w,.7,h),m,.02)
+            w=r.uniform(.35,.95);h=r.uniform(.5,2.2)*(.98 if k else 1)*(1+.3*row);m=mat(col[r.randrange(len(col))],.8);y=row*2.4;box((x+w,y,h),(w,.7,h),m,.02)
             for i in range(int(h*2/.36)):
                 for j in range(int(w*2/.30)):
                     if r.random()<.8:QD[0 if r.random()<.12 else 1].append((x+.17+j*.30,y-.712,.25+i*.36))

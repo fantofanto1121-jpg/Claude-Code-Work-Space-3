@@ -32,7 +32,7 @@ function tower(s,F,sw,base=true){const vis=i=>{const y=SY(i*HF);return y>-U&&y<H
 function draw(){const j=sh*26;x.setTransform(dpr,0,0,dpr,rnd(-j,j)*dpr,rnd(-j,j)*dpr);const h=cy/HF;sky(h);const st=g?run.st:home.st;
   const par=(k,p,s,o)=>{const m=IM[k],w=max(W*1.05,H*s*m.width/m.height),hh=w*m.height/m.width,Y=H-hh+cy*U*p+o;if(Y<H)x.drawImage(m,W/2-w/2,Y,w,hh)};par('sk1',.10,land?.62:.44,0);par('sk0',.30,land?.42:.30,0);clouds(h);
   // 地面
-  const gyy=SY(0);if(gyy<H+80){const q=x.createLinearGradient(0,gyy-U*.06,0,gyy+U*.9);q.addColorStop(0,'#b8b0a2');q.addColorStop(.5,'#8a8478');q.addColorStop(1,'#5a564e');x.fillStyle=q;x.fillRect(-20,gyy-U*.10,W+40,H-gyy+U);x.fillStyle='rgba(255,255,255,.4)';for(let i=-6;i<7;i++)x.fillRect(W/2+i*U*.8-U*.2,gyy+U*.46,U*.4,U*.035);x.fillStyle='rgba(0,0,0,.28)';const sx0=g?SX(0):land?W*.26:W/2;x.beginPath();x.ellipse(sx0+U*.12,gyy+U*.02,U*.95,U*.20,0,0,7);x.fill()}
+  const gyy=SY(0);if(gyy<H+80){const q=x.createLinearGradient(0,gyy-U*.06,0,gyy+U*.9);q.addColorStop(0,'#b8b0a2');q.addColorStop(.5,'#8a8478');q.addColorStop(1,'#5a564e');x.fillStyle=q;x.fillRect(-20,gyy-U*.10,W+40,H-gyy+U);x.fillStyle='rgba(255,255,255,.4)';for(let i=-6;i<7;i++)x.fillRect(W/2+i*U*.8-U*.2,gyy+U*.46,U*.4,U*.035);x.fillStyle='rgba(0,0,0,.28)';const sx0=g?SX(0):land?W*.26:W/2;x.beginPath();x.ellipse(sx0+U*.16,gyy-U*.02,U*.72,U*.15,0,0,7);x.fill()}
   if(g){tower(st,g.F,i=>g.swayAt(i));for(const q of DB)floor_(st,q.v,SX(q.x),SY(q.y),q.a);const tx=SX(g.F.at(-1).x+g.swayAt(g.n)),ty=SY(g.n*HF);
     if(cap){const k=min(1,cap.a/.9),Y=lerp(-U*2,ty,k*k),w=U*520/PW;const m=IM['rf_'+st],hh=w*m.height/m.width;x.drawImage(m,tx-w/2,Y-U*HF*.5-hh*.5-(102/520)*w+U*HF*.0,w,hh)}
     const D=g.d;if(D)floor_(st,g.v,SX(D.x),SY(D.y),D.a*(D.miss?1:1));
