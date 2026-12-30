@@ -19,7 +19,7 @@ os.path.exists(O+'snd/siren.mp3') or ff('-f','lavfi','-i',"aevalsrc='0.22*sin(2*
 for f in glob.glob('/home/claude/run/out/font/*'):shutil.copy(f,O+'font/')
 for f in glob.glob(R+'*.js'):os.remove(f)
 subprocess.run([N+'/.bin/esbuild',H+'src/main.js','--bundle','--splitting','--format=esm','--minify','--target=es2020','--outdir='+R,'--entry-names=app','--chunk-names=c-[hash]','--alias:@game='+H+'src','--legal-comments=none','--log-level=warning'],check=True,env={**os.environ,'NODE_PATH':N})
-sys.path.insert(0,'/home/claude/ui');import common;common.HF['high']=('zen-old-mincho',900);common.NF['high']=('limelight',400)
+sys.path.insert(0,'/home/claude/ui');import common;common.HF['high']=('zen-old-mincho',900);common.NF['high']=('josefin-sans',700)
 common.make('high',H,R)
 for f in glob.glob(H+'ne/ui/i-*.webp'):shutil.copy(f,R+'ui/')
 print('共通のまま',[os.path.basename(f) for f in glob.glob(R+'ui/i-*') if not os.path.exists(H+'ne/ui/'+os.path.basename(f))])
