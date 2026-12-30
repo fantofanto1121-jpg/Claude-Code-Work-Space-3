@@ -1,0 +1,9 @@
+合体砦  素材の出典とライセンス(すべて商用利用可)
+
+[3Dモデル(撮影して画像にして使用)] CC0 1.0  KayKit / Kay Lousberg (https://kaylousberg.com)
+  Character Pack: Adventurers / Character Pack: Skeletons / Medieval Hexagon Pack
+  入手元: https://github.com/KayKit-Game-Assets
+[効果音] CC0 1.0  Kenney (https://kenney.nl) / OpenGameArt (https://opengameart.org)
+[音楽] CC0 1.0  Morning Coffee / HoliznaCC0  https://opengameart.org/content/lo-fi-and-chill-collection
+[書体] SIL Open Font License 1.1  LINE Seed JP (LY Corporation) / Dela Gothic One (artakana)
+[プログラム] Firebase JavaScript SDK  Apache License 2.0  Copyright Google LLC

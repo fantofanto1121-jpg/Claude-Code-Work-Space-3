@@ -1,0 +1,63 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>合体砦 | LapBit</title><meta name="description" content="同じ兵を重ねて強くし、軍団を組んでがいこつの軍勢と戦う合体バトル。"><meta name="theme-color" content="#1d2540">
+<meta property="og:title" content="合体砦 | LapBit"><meta property="og:image" content="img/title.webp">
+<link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="stylesheet" href="style.css"></head><body data-s="load">
+<div id="stage">
+ <canvas id="cv" width="720" height="1280" aria-label="戦場"></canvas>
+
+ <section id="load"><b>合体砦</b><p>準備しています</p><i><u></u></i></section>
+
+ <section id="title">
+  <div class="hero"><img src="img/title.webp" alt="" width="720" height="450"></div>
+  <h1>合体砦</h1><p class="lead">重ねて強くなる兵で、城を守れ</p>
+  <nav>
+   <button id="cont" class="btn gold big" hidden>つづきから<small></small></button>
+   <button id="start" class="btn gold big">出陣する<small>30の戦場を勝ち抜けば勝利</small></button>
+   <button id="daily" class="btn blue big">今日の戦い<small></small></button>
+   <div class="row"><button class="btn" data-open="rank">ランキング</button><button class="btn" data-open="help">遊び方</button><button class="btn" data-open="opt">設定</button></div>
+   <button class="btn flat" data-open="acct" id="acctb">LapBitアカウントでログイン</button>
+  </nav>
+  <p class="best"></p>
+ </section>
+
+ <header id="hud">
+  <div class="plate wave"><small>戦場</small><b id="wave">1</b><span id="of">/30</span></div>
+  <div class="plate life"><svg viewBox="0 0 24 24"><path d="M4 21V8h2V5h3v3h2V4h2v4h2V5h3v3h2v13h-5v-5a3 3 0 0 0-6 0v5z"/></svg><b id="life">10</b></div>
+  <button id="fast" class="plate" aria-label="速さ">×1</button>
+  <button id="pause" class="plate" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
+ </header>
+ <div id="banner" role="status"></div>
+ <button id="rally" class="btn blue" hidden>号令<small>味方を回復して勢いづける</small></button>
+ <div id="tip" hidden></div>
+
+ <footer id="bar">
+  <div class="top"><div class="gold"><i></i><b id="gold">0</b><small>金貨</small></div><button id="fight" class="btn gold">戦え！</button></div>
+  <div id="hire"></div>
+  <div id="sell">ここで離すと解雇<b></b></div>
+ </footer>
+
+ <dialog id="bless"><h2>ほうびを1つ選ぶ</h2><div class="cards"></div></dialog>
+ <dialog id="menu"><h2>一時停止</h2><button class="btn gold big" data-close>戦いにもどる</button><button class="btn big" data-open="help">遊び方</button><button class="btn big" data-open="opt">設定</button><button class="btn big" id="quit">中断してタイトルへ</button></dialog>
+ <dialog id="result"><h2></h2><p class="sub"></p><dl><div><dt>到達した戦場</dt><dd id="r-wave"></dd></div><div><dt>倒した数</dt><dd id="r-kill"></dd></div><div><dt>最高の段</dt><dd id="r-top"></dd></div><div class="total"><dt>スコア</dt><dd id="r-score"></dd></div></dl><p class="newbest" hidden>自己ベストを更新しました</p>
+  <button class="btn gold big" id="endless" hidden>このまま無限の戦いへ</button><button class="btn gold big" id="again">もう一度</button><div class="row"><button class="btn" id="share">結果を共有</button><button class="btn" data-open="rank">ランキング</button><button class="btn" id="home">タイトルへ</button></div></dialog>
+ <dialog id="help"><h2>遊び方</h2><ol>
+  <li><b>雇う</b>下の顔ボタンに金貨を払うと、兵が布陣に加わります。</li>
+  <li><b>重ねる</b>同じ兵・同じ段を指で重ねると、1段強くなります。</li>
+  <li><b>並べる</b>騎士と斧兵は前へ、弩兵と術師は後ろへ。指で運んで入れ替えます。</li>
+  <li><b>戦う</b>「戦え！」で軍団が自動で戦います。号令は1戦に1回だけ使えます。</li>
+  <li><b>勝ち抜く</b>勝つと金貨を得て次の戦場へ。負けると城の耐久が1減ります。兵は戦いのたびに全員戻ります。</li>
+  <li><b>解雇</b>兵を下の欄へ運んで離すと、金貨が一部戻ります。</li></ol>
+  <ul id="codex"></ul><button class="btn gold big" data-close>わかった</button></dialog>
+ <dialog id="opt"><h2>設定</h2><label>音楽<input id="bgm" type="range" min="0" max="100"></label><label>効果音<input id="se" type="range" min="0" max="100"></label><label>ダメージの数字<input id="nums" type="checkbox"></label><label>振動<input id="vib" type="checkbox"></label>
+  <p class="credit">3Dモデル: KayKit / Kay Lousberg (CC0)<br>効果音・音楽: CC0(Kenney ほか)<br>書体: LINE Seed JP、Dela Gothic One (OFL)<br><a href="LICENSES.txt" target="_blank">ライセンス一覧</a></p><button class="btn gold big" data-close>とじる</button></dialog>
+ <dialog id="rank"><h2>ランキング</h2><div class="tabs"><button data-r="all">歴代</button><button data-r="day">今日の戦い</button></div><p class="note"></p><ol></ol><p id="mine"></p><button class="btn gold big" data-close>とじる</button></dialog>
+ <dialog id="acct"><h2>LapBitアカウント</h2>
+  <form id="af"><div class="tabs"><button type="button" data-a="login">ログイン</button><button type="button" data-a="new">新しく作る</button></div>
+   <label class="f n">ユーザー名<input id="an" maxlength="12" autocomplete="nickname"></label><label class="f e">メールアドレス<input id="ae" type="email" autocomplete="email"></label><label class="f p">パスワード<input id="ap" type="password" autocomplete="current-password"></label>
+   <p class="err"></p><button class="btn gold big" id="ago"></button><button type="button" class="link" id="forgot">パスワードを忘れた</button></form>
+  <div id="am" hidden><p id="aname"></p><button class="btn big" id="out">ログアウト</button></div>
+  <p class="credit">将棋「次の一手」などと同じアカウントです。ランキングにはユーザー名と記録だけが表示されます。</p><button class="btn big" data-close>とじる</button></dialog>
+ <div id="veil"></div>
+ <div id="toast" role="status"></div>
+</div>
+<script type="module" src="app.js"></script></body></html>
