@@ -18,3 +18,4 @@
 #ui.home>.sd{left:calc(1em + var(--sl));top:calc(4.9em + var(--st))}
 #ui.home>.dk{left:calc(2.4em + var(--sl));right:calc(2.4em + var(--sr));bottom:calc(1.3em + var(--sb));border-top:.1em solid #b08a4a;grid-template-columns:repeat(4,1fr)}.home .dk button{padding:.95em 0 .6em;color:#1d2f52;font-size:1em}.home .dk button+button{border-left:.1em solid rgba(176,138,74,.5)}.home .dk img{display:none}
 @media (orientation:landscape){#ui.home>.pl{left:auto;right:calc(1.4em + var(--sr));top:3.9em;bottom:0;width:21em;padding:1.6em 1.5em 0;align-content:start;justify-items:center;gap:.7em}.home .pl .rw{width:100%}#ui.home>.dk{left:auto;right:calc(2.7em + var(--sr));width:18.4em;bottom:calc(.9em + var(--sb))}#ui.home>.ti{right:auto;left:calc(1em + var(--sl));bottom:calc(1em + var(--sb))}.home .ti img{width:min(18em,36vw,50vh)}}
+@media (orientation:landscape) and (min-height:560px){#ui.home>.pl{top:auto;height:27em}}
