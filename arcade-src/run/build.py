@@ -28,9 +28,10 @@ for f in('title.webp','icon-192.png','icon-512.png','apple-touch-icon.png'):
 v=str(int(os.path.getmtime(R+'app.js')))
 open(R+'index.html','w').write(f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>DOWNTOWN DASH | LapBit</title><meta name="theme-color" content="#10141c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<title>DOWNTOWN DASH | LapBit</title><meta name="theme-color" content="#10141c"><link rel="icon" href="icon-192.png?{v}"><link rel="apple-touch-icon" href="apple-touch-icon.png?{v}"><link rel="manifest" href="manifest.webmanifest?{v}">
 <meta property="og:title" content="DOWNTOWN DASH | LapBit"><meta property="og:image" content="https://games.lapbit.workers.dev/img/run-c.webp">
-<link rel="stylesheet" href="style.css?{v}"></head><body><canvas id="cv" aria-label="DOWNTOWN DASH"></canvas><div id="hud" hidden></div><div id="ui"></div><div id="ld"><img src="title.webp" alt="DOWNTOWN DASH"><i></i></div>
+<link rel="stylesheet" href="style.css?{v}"></head><body><canvas id="cv" aria-label="DOWNTOWN DASH"></canvas><div id="hud" hidden></div><div id="ui"></div><div id="ld"><img src="title.webp?{v}" alt="DOWNTOWN DASH"><i></i></div>
 <script type="module" src="app.js?{v}"></script></body></html>''')
-open(R+'manifest.webmanifest','w').write('{"name":"DOWNTOWN DASH","short_name":"DOWNTOWN DASH","start_url":"./","display":"fullscreen","orientation":"any","background_color":"#10141c","theme_color":"#10141c","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}')
+open(R+'manifest.webmanifest','w').write('{"name":"DOWNTOWN DASH","short_name":"DOWNTOWN DASH","start_url":"./","display":"fullscreen","orientation":"any","background_color":"#10141c","theme_color":"#10141c","icons":[{"src":"icon-192.png?'+v+'","sizes":"192x192","type":"image/png"},{"src":"icon-512.png?'+v+'","sizes":"512x512","type":"image/png"}]}')
+open(O+'index.html','w').write('<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/#arcade"><title>LapBit</title></head><body><a href="/">LapBit</a></body></html>')
 print('ok',subprocess.check_output(['du','-sh',R]).decode().split()[0])
