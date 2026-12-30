@@ -11,7 +11,7 @@ button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:p
 section{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 [data-s=home] #home,[data-s=map] #map,[data-s=album] #album,[data-s=game] #game{display:flex;animation:in .35s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
-#splash{position:fixed;inset:0;z-index:30;background:#f7f4ec;display:grid;place-items:center;transition:opacity .5s;pointer-events:none}
+#splash{position:fixed;inset:0;z-index:30;background:var(--navy);display:grid;place-items:center;transition:opacity .5s;pointer-events:none}
 #splash img{width:min(74vw,420px);height:auto}
 body:not([data-s=load]) #splash{opacity:0}
 header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--ivory);flex:none}
