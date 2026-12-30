@@ -27,6 +27,7 @@ $W irowake-cafe irowake-cafe irowake-cafe
 $W park-out park-out park-out
 $W arcade arcade arcade
 $W kasane kasane kasane
+$W word-atlas word-atlas word-atlas
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev

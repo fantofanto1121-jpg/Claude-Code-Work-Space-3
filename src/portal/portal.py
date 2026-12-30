@@ -23,6 +23,7 @@ LIST=[
 ('igo','いご go 対戦'),
 ('parkout','パークアウト 駐車場 脱出'),
 ('kasane','数字 合体 陶器'),
+    ('wordatlas','単語探し ことば ワードサーチ 絵はがき ワードアトラス'),
 ('color','カラーソート いろ'),
 ('soranori','ききゅう そらのり きつね'),
 ('sudoku','すうどく sudoku ナンプレ 数字'),
@@ -31,7 +32,7 @@ LIST=[
 ('hitofude3','一筆書き ひとふでがき'),
 ]
 FRIENDS=['gear', 'shogi', 'neko', 'niceshot', 'reversi', 'chess', 'desktoy', 'igo', 'soranori']  # 「友達と遊ぶ」の順。先頭を大きく出す
-ACCOUNTS=['shogi', 'niceshot', 'momonga', 'run', 'io', 'reversi', 'chess', 'girigiri', 'igo', 'kasane']  # アカウントの順
+ACCOUNTS=['shogi', 'niceshot', 'momonga', 'run', 'io', 'reversi', 'chess', 'girigiri', 'igo', 'kasane', 'wordatlas']  # アカウントの順
 BIG={'gear':'招待リンクを送ると、友達がそのままルームに入れます'}  # 大きく出すときの一言
 CALM={'neko'}  # ジャンルを「のんびり」にするゲーム
 BREAK={'ももんがスイング':'ももんが<wbr>スイング'}
