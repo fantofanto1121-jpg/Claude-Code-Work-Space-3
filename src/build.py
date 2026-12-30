@@ -2,6 +2,7 @@
 import json,glob,re,sys,os,shutil,tempfile
 S='/home/claude/site/src/';O='/home/claude/site/lapbit/';sys.path.insert(0,S)
 from games import GAMES
+from portal import portal
 N=len(GAMES);U='https://games.lapbit.workers.dev/'  # 公開URL(末尾は/)
 K=('id','name','sub','text','url','k','mode');L=[dict(zip(K,g)) for g in GAMES]
 for g in L:
@@ -13,9 +14,6 @@ I=lambda d,w=2.4:f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 FIND=I('<circle cx="10.5" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>');DICE=I('<path d="M4 10a8.200 8.200 0 0 1 14.500-3.200L20 8.500M20 3.500v5h-5M20 14a8.200 8.200 0 0 1-14.500 3.200L4 15.500M4 20.500v-5h5"/>')
 SHARE=I('<path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v7.500h14V12"/>');FULL=I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');X=I('<path d="m5 5 14 14M19 5 5 19"/>',2.8);PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.800v16.400a1.300 1.300 0 0 0 2 1.100l13-8.200a1.300 1.300 0 0 0 0-2.200L8 2.700a1.300 1.300 0 0 0-2 1.100z"/></svg>'
 LOGO='<a href="/" aria-label="LapBit トップ"><img src="/img/word.webp" alt="LapBit" width="607" height="213"></a>'
-SEC=[('action','アクション',['gear','momonga','niceshot','kuzushi','soranori','girigiri'],[6,6,3,3,3,3]),('arcade','アーケード',['run', 'io'],[6, 6]),('board','ボードゲーム',['shogi','chess','reversi','igo'],[3]*4),('friends','友達と集まる',['neko','desktoy'],[6]*2),('puzzle','パズル',['half','piece','cafe','think','color','sudoku','hitofude','hitofude2','hitofude3','parkout','kasane'],[4]*3+[3]*8)]
-assert sorted(i for s in SEC for i in s[2])==sorted(ids)
-TOP=[('gear','64%'),('shogi','72%'),('momonga','68%'),('niceshot','50%'),('piece','74%')]
 def cell(i,w,big=False,q=False,lazy=True):
     g=by[i];return f'<a class="c x{w}{" big" if big else ""}{" q" if q else ""}" href="/play/{i}/"><i><img src="/img/{i}-c.webp" alt="" width="960" height="540"{" loading=lazy" if lazy else ""}></i><b>{g["name"]}</b><small>{g["sub"]}</small></a>'
 DLG=f'<dialog aria-label="ゲームをさがす"><div class="sbar"><div><input type="search" placeholder="ゲームの名前" aria-label="ゲームの名前" autocomplete="off"><button class="x" aria-label="とじる">{X}</button></div><div class="chips"><button data-f="">すべて</button>{"".join(f"<button data-f={k}>{n}</button>" for k,n in F)}</div></div><ul class="hits"></ul><p class="none" hidden>見つかりませんでした。別の名前でさがしてください。</p></dialog>'
@@ -29,19 +27,13 @@ def page(title,desc,path,img,body,search,attr=''):
 <link rel="stylesheet" href="/style.css"></head><body{attr}>
 {body}
 {DLG}<script type="application/json" id="d">{data}</script><script src="/app.js"></script></body></html>'''
-acc=[g for g in L if 'l' in g['k']];T=[]
+T=[]
 def out(p,t):
     # 絵の版
     t=__import__('re').sub(r'(/img/(?:run|io)(?:-c)?\.webp)',lambda m:m[1]+'?cb98de',t)
     os.makedirs(os.path.dirname(O+p),exist_ok=True);open(O+p,'w').write(t);T.append(t)
-scenes=''.join(f'<article class="scene" style="--x:{x}"><img src="/img/top-{i}.webp" alt="" width="1920" height="1080"{"" if n==0 else " loading=lazy"}><div class="say"><h2>{"<img src=/img/gear-logo.webp alt=ギアドラフト width=900 height=390>" if i=="gear" else by[i]["name"]}</h2><p>{by[i]["sub"]}</p><a class="go" href="/play/{i}/" aria-label="{by[i]["name"]}を遊ぶ">{PLAY}遊ぶ</a></div></article>' for n,(i,x) in enumerate(TOP))
-secs=''.join(f'<section class="list" id="{s}"><h2>{n}</h2><div class="row">'+''.join(cell(i,w[k],(len(l)%2 and k==0),w[k]==3) for k,i in enumerate(l))+'</div></section>' for s,n,l,w in SEC)
-out('index.html',page('LapBit | 無料ブラウザゲーム',f'将棋、パズル、レース、ぬり絵。LapBitの無料ゲーム{N}本を、インストールなしでブラウザから。','','og.jpg',
-f'''<header>{LOGO}<nav>{"".join(f"<a href=#{s}>{n}</a>" for s,n,_,_ in SEC)}</nav><button class="find act">{FIND}<span>さがす</span></button></header>
-<main><h1 style="position:absolute;clip-path:inset(50%)">LapBit 無料ブラウザゲーム</h1><section class="top" aria-label="おすすめ"><div class="reel" tabindex="0">{scenes}</div><div class="pick">{"".join(f"<button aria-current={str(n==0).lower()}>{by[i]['name']}</button>" for n,(i,_) in enumerate(TOP))}</div></section>
-{secs}
-<section class="acc"><div><h2>LapBitアカウント</h2><p>ひとつ作ると、{len(acc)}本のゲームで使えます。名前、アイコン、フレンドは共通で、レートや記録はゲームごとに残ります。どれかのゲームを開いて登録してください。</p></div><ul>{"".join(f'<li><a href="/play/{g["id"]}/"><img src="/img/{g["id"]}.webp" alt="{g["name"]}" width="512" height="512" loading="lazy"></a></li>' for g in acc)}</ul></section></main>
-<footer><p>全{N}本、無料。インストールなしで遊べます。ゲームの途中に広告は出ません。</p><p>© 2026 LapBit</p></footer>''',f'LapBitの無料ブラウザゲーム{N}本をまとめたポータルサイト。大きな場面の絵を横に送って選び、アクション、ボードゲーム、友達と集まる、パズルの段からも選べる。'))
+# 入口のページは portal/ で作る(style.css と app.js は遊ぶページのもの)
+portal.build(L,WORDS,O)
 shutil.rmtree(O+'play',ignore_errors=True)
 for g in L:
     i=g['id'];o=sorted((x for x in ids if x!=i),key=lambda x:(-len(set(by[x]['k'])&set(g['k'])-{'l','f'}),ids.index(x)))[:4]

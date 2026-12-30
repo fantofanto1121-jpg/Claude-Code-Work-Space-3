@@ -1,0 +1,117 @@
+:root{--ink:#14171f;--sub:#575e6d;--line:#e4e7ee;--blue:#2447f9;--yel:#ffd02e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:16px/1.6 "LINE Seed JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}img{display:block;width:100%;height:auto}a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.25;text-wrap:balance}
+p,small{word-break:auto-phrase;text-wrap:pretty}b{font-weight:700}small{font-size:13px;line-height:1.5}
+.i{width:1em;height:1em;flex:none}
+.in{width:100%;max-width:1272px;margin-inline:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:12px}
+[hidden]{display:none!important}
+
+/* 見出しの帯 */
+.top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--line)}
+.top .in{height:64px;display:flex;align-items:center;gap:20px}
+.logo{flex:none;padding:8px 0}.logo img{width:98px}
+.top nav{display:flex;gap:4px;font-size:15px;font-weight:700}
+.top nav a{padding:10px 12px;border-radius:12px;white-space:nowrap}.top nav a:hover{background:#f1f3f8}
+.find{flex:1;max-width:420px;margin-left:auto;position:relative}
+.find .i{position:absolute;left:15px;top:13px;font-size:18px;color:var(--sub);pointer-events:none}
+.find input{width:100%;height:44px;border:0;border-radius:22px;background:#eff1f6;padding:0 14px 0 42px;-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:var(--sub);opacity:1}
+.find input:focus{outline:3px solid var(--blue);outline-offset:0;background:#fff;border-radius:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;white-space:nowrap;transition:background .15s}
+.btn:hover{background:#1735d0}.btn:focus-visible{border-radius:22px}
+
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 前に遊んだゲーム */
+.recent{padding-block:36px 40px}
+.recent ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.recent a,.friends li a{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:20px;background:#fff;transition:transform .15s,box-shadow .15s}
+.recent a{border:1px solid var(--line)}
+.recent img,.friends li img{width:68px;border-radius:14px;flex:none}
+.recent span,.friends li span{flex:1}
+.recent b,.friends li b{display:block;font-size:16px;line-height:1.35}
+.recent small,.friends li small{display:block;color:var(--sub);margin-top:2px}
+.recent .i,.friends li .i{color:var(--sub)}
+
+/* 友達と遊ぶ */
+.friends{background:var(--yel);padding-block:48px 52px}
+.lead p{margin-top:12px}
+.friends ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.friends li a{height:100%}
+.friends .big{grid-area:span 2/span 2}
+.friends .big a{position:relative;min-height:200px;padding:0;overflow:hidden}
+.friends .big img{position:absolute;inset:0 auto 0 0;width:54%;height:100%;border-radius:0;object-fit:cover;object-position:50% 70%}
+.friends .big span{margin-left:54%;padding:16px 22px}.friends .big b{font-size:24px}.friends .big small{font-size:14px;margin-top:6px}
+
+/* 一覧 */
+.games{padding-block:52px 56px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pills button{flex:none;min-height:44px;padding:0 20px;border-radius:22px;background:#eff1f6;font-size:15px;font-weight:700;transition:background .15s}
+.pills button:hover{background:#dfe4f0}
+.pills [aria-pressed=true]{background:var(--ink);color:#fff}
+.pills button:focus-visible{border-radius:22px}
+.hit{margin-top:14px;font-size:14px;color:var(--sub)}.hit:empty{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:20px}
+.card{display:block;height:100%;padding-bottom:16px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;transition:transform .18s,box-shadow .18s}
+.card>*{margin-inline:14px}.card .art{display:block;margin:0;overflow:hidden;aspect-ratio:1;background:#eff1f6}
+.card .art img{transition:transform .35s}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;font-size:13px;line-height:1.4}
+.meta i{font-style:normal;font-weight:700;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.meta em{font-style:normal;color:var(--sub);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.k-a{background:#ffe3de;color:#a82410}.k-b{background:#f5e6d1;color:#7a4408}.k-p{background:#dfe6ff;color:#1c37c4}.k-n{background:#dff3d6;color:#2b6414}
+.card b{display:block;margin-top:8px;font-size:17px;line-height:1.35}
+.card small{display:block;margin-top:4px;color:var(--sub)}
+.card .slow{display:flex;align-items:center;gap:5px;color:var(--ink)}
+.none{padding:48px 16px;text-align:center;background:#eff1f6;border-radius:22px;margin-top:20px}.none .btn{margin-top:16px}
+.note{margin-top:24px;font-size:14px;color:var(--sub)}
+@media(hover:hover){.card:hover,.recent a:hover,.friends li a:hover{transform:translateY(-3px);box-shadow:0 12px 28px #14171f24}.card:hover img{transform:scale(1.04)}}
+
+/* アカウント */
+.acc{background:var(--blue);color:#fff;padding-block:52px}
+.acc .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;align-items:center}
+.acc ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 14px}
+.acc li img{max-width:96px;margin-inline:auto}
+.acc li a{display:block;text-align:center;font-size:13px;font-weight:700;line-height:1.4}
+.acc li img{border-radius:22%;margin-bottom:8px;transition:transform .18s}.acc li span{display:block;word-break:keep-all}.acc li a:hover img{transform:translateY(-3px)}
+.acc :focus-visible{outline-color:#fff}
+footer .in{display:flex;align-items:center;gap:24px;padding-block:28px;font-size:14px}
+footer img{width:84px}footer nav{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}footer nav a{padding:11px 10px}footer nav a:hover{text-decoration:underline}footer span{color:var(--sub)}
+
+@media(max-width:1080px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .friends ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .acc .in{grid-template-columns:minmax(0,1fr);gap:22px}
+ .lead p{max-width:44em}
+ .recent ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .top nav{display:none}.find{max-width:none}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media(max-width:640px){
+ html{scroll-padding-top:68px}
+ .top .in{height:58px;gap:14px}.logo img{width:82px}.top .btn{display:none}
+ .recent{padding-block:26px 30px}
+ .recent ul,.friends ul{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin-inline:-16px;padding:0 16px 4px;scrollbar-width:none}
+ .recent ul{margin-top:14px}.recent li,.friends li{scroll-snap-align:start}
+ .friends ul{grid-template-rows:repeat(3,auto);margin-top:14px}
+ .friends .big{grid-area:span 3/span 1}.friends .big a{flex-direction:column;align-items:stretch;gap:0}.friends .big img{position:static;width:100%;height:0;flex:1 1 190px}.friends .big span{flex:none;margin:0;padding:14px 18px 16px}
+ .acc ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.acc li a{display:flex;align-items:center;gap:12px;text-align:left;font-size:14px}.acc li img{width:52px;flex:none;margin:0}
+ .friends{padding-block:34px 36px}.games{padding-block:36px 40px}.acc{padding-block:38px 42px}
+ .pills{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none;margin-top:12px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .card{border-radius:18px;padding-bottom:13px}.card>*{margin-inline:11px}.card b{font-size:16px}
+ .meta em{font-size:0;gap:0}.meta em .i{font-size:17px}
+ footer .in{flex-wrap:wrap;gap:10px 20px}footer nav{margin:0 -10px;width:100%;order:3}
+}
+/* スマホの横向き */
+@media(max-height:480px) and (min-width:641px){
+ html{scroll-padding-top:62px}
+ .top .in{height:52px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;scroll-behavior:auto!important}}

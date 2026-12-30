@@ -9,7 +9,9 @@
 - 元のブランチを直しただけでは、すぐには反映されない。毎日午前4時に自動で取り込む。急ぐときは `lapbit` ブランチに何か送る
 
 ## ページの作り
-- トップ `/` と、ゲームごとの `/play/<id>/`。どちらも `src/build.py` が作る。段の分け方と大きな絵の順は `build.py` の `SEC` と `TOP`。
+- 入口 `/` は `src/portal/`(`index.html`、`portal.css`、`portal.js`、組み立ては `portal.py`)。`games.py` に足したゲームは自動で一覧の最後に載る。順番と検索の言葉は `portal.py` の `LIST`、「友達と遊ぶ」の順は `FRIENDS`。
+- 遊ぶページ `/play/<id>/` は `src/build.py`、`src/style.css`、`src/app.js`。入口とは別なので、片方を直してももう片方は変わらない。
+- `lapbit/` の中のページは作られたもの。直すときは `src/` のほうを直して `python3 src/build.py` を動かす。
 - 絵は `src/art.py`(正方形)と `src/art2.py`(横長 `-c.webp`、大きな絵 `top-*.webp`)。
 - どのゲームもサイトの枠の中で遊べる。`src/games.py` の遊び方が `live` の3本は、`src/worker.js` が Render から `/live/<id>/` に中継する。
 - 保存データは住所(ドメイン)ごとなので、Render の住所で遊んだ記録は、アカウントでログインしたときだけ引き継がれる。

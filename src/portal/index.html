@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LapBit | 無料ブラウザゲーム</title>
+<meta name="claude:search" content="LapBitの無料ブラウザゲームをまとめたポータルサイト。レース、将棋、パズル、ねこの庭づくりなどを、検索やジャンルでしぼり込んで開く。前に遊んだゲームと、友達と遊べるゲームの棚がある。白地に、正方形の絵のカードと、黄色と青の帯。">
+<meta name="description" content="レース、将棋、パズル、ぬり絵。LapBitの無料ゲームを、インストールなしでブラウザから。">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="/img/portal-icon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:image" content="https://games.lapbit.workers.dev/img/og.jpg"><meta property="og:url" content="https://games.lapbit.workers.dev/"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://games.lapbit.workers.dev/">
+<meta property="og:title" content="LapBit | 無料ブラウザゲーム"><meta property="og:description" content="インストールなしで、ブラウザからすぐ遊べるゲーム"><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/portal.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><path d="M16.200 16.200 21 21M18.500 11a7.500 7.500 0 1 1-15 0 7.500 7.500 0 0 1 15 0z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+<symbol id="two" viewBox="0 0 24 24"><path d="M9 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM1.500 20.500c0-4 3.200-6.500 7.500-6.500s7.500 2.500 7.500 6.500zM16 11.300a3.700 3.700 0 0 0 .8-7.300c1.500 2.200 1.300 5.300-.8 7.300zM18.800 20.500h3.700c0-3.300-1.900-5.500-4.800-6.200 1 1.500 1.300 3.800 1.100 6.200z" fill="currentColor"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M12 7v5.300l3.400 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<header class="top"><div class="in"><a class="logo" href="#top" aria-label="LapBit 先頭へ"><img src="/img/portal-logo.webp" alt="LapBit" width="618" height="224"></a>
+<nav aria-label="ページ内"><a href="#games">ゲームを探す</a><a href="#account">アカウント</a></nav>
+<form class="find" role="search"><svg class="i" aria-hidden="true"><use href="#find"/></svg><input id="q" type="search" placeholder="ゲームを検索" aria-label="ゲームを検索" autocomplete="off" enterkeyhint="search"></form>
+<a class="btn" href="#friends"><svg class="i" aria-hidden="true"><use href="#two"/></svg>友達と遊ぶ</a></div></header>
+<main id="top">
+<h1>LapBit ブラウザですぐ遊べる無料ゲーム</h1>
+<section class="recent in" id="recent" hidden><h2>前に遊んだゲーム</h2><ul></ul></section>
+<section class="friends" id="friends"><div class="in"><h2>友達と遊ぶ</h2>
+<ul>
+{{FRIENDS}}
+</ul></div></section>
+<section class="games in" id="games"><h2>ゲームを探す</h2>
+<div class="pills" role="group" aria-label="ジャンルでしぼり込む"><button type="button" data-f="" aria-pressed="true">すべて</button><button type="button" data-f="p" aria-pressed="false">パズル</button><button type="button" data-f="b" aria-pressed="false">ボード</button><button type="button" data-f="a" aria-pressed="false">アクション</button><button type="button" data-f="n" aria-pressed="false">のんびり</button><button type="button" data-f="f" aria-pressed="false">友達と</button><button type="button" data-f="l" aria-pressed="false">LapBitアカウント</button></div>
+<p class="hit" role="status"></p>
+<ul class="grid">
+{{GAMES}}
+</ul>
+<div class="none" hidden><p>合うゲームが見つかりませんでした。</p><button type="button" class="btn" id="reset">すべて表示する</button></div></section>
+<section class="acc" id="account"><div class="in"><div class="lead"><h2>LapBitアカウント</h2><p>ひとつ作ると、{{NACC}}本のゲームで使えます。名前、アイコン、フレンドは共通で、レートや記録はゲームごとに残ります。</p><p>作るときは、どれかのゲームを開いて登録してください。</p></div>
+<ul>{{ACCOUNTS}}</ul></div></section>
+</main>
+<footer><div class="in"><img src="/img/portal-logo.webp" alt="LapBit" width="618" height="224"><nav aria-label="フッター"><a href="#friends">友達と遊ぶ</a><a href="#games">ゲームを探す</a><a href="#account">アカウント</a></nav><span>全{{N}}本、無料。ゲームの途中に広告は出ません。<br>© 2026 LapBit</span></div></footer>
+<script src="/portal.js"></script></body></html>
