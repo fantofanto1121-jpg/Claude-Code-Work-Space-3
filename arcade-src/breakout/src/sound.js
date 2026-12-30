@@ -3,9 +3,9 @@ export const set=Object.assign({bgm:55,se:80,vib:true,q:'auto'},st.get('set',{})
 export const saveSet=()=>{st.set('set',set);vol()};
 export function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();for(const k of['bgm','se']){ms[k]=ac.createGain();ms[k].connect(ac.destination)}ms.lp=ac.createBiquadFilter();ms.lp.type='lowpass';ms.lp.frequency.value=20000;ms.lp.connect(ms.bgm);vol();['coin','gem','land','big_kill','boss','hit','hurt','impact','kill','level_up','ui','tap','fanfare','lose','start','whoosh','slide'].forEach(get)}if(ac.state==='suspended')ac.resume();return ac}
 function vol(){if(!ac)return;ms.bgm.gain.value=set.bgm/100*.6;ms.se.gain.value=set.se/100}
-async function get(n){if(n in buf)return buf[n];buf[n]=null;try{const a=await(await fetch(`../snd/${n}.mp3`)).arrayBuffer();buf[n]=await new Promise((o,r)=>ac.decodeAudioData(a,o,r))}catch{}return buf[n]}
+async function get(n){if(n in buf)return buf[n];buf[n]=null;try{const a=await(await fetch((n==='own'?'bgm.mp3':`../snd/${n}.mp3`))).arrayBuffer();buf[n]=await new Promise((o,r)=>ac.decodeAudioData(a,o,r))}catch{}return buf[n]}
 export function sfx(n,r=1,g=1,pan=0){if(!ac||!set.se||!buf[n])return;const s=ac.createBufferSource(),q=ac.createGain(),p=ac.createStereoPanner?.();s.buffer=buf[n];s.playbackRate.value=r;q.gain.value=g;if(p){p.pan.value=pan;s.connect(q).connect(p).connect(ms.se)}else s.connect(q).connect(ms.se);s.start()}
-export async function music(n){stop();if(!ac)return;const b=await get(n);if(!b||mu)return;mu=ac.createBufferSource();mu.buffer=b;mu.loop=true;mu.connect(ms.lp);mu.start()}
+export async function music(n){stop();if(!ac)return;const b=await get(n==='boss'?n:'own');if(!b||mu)return;mu=ac.createBufferSource();mu.buffer=b;mu.loop=true;mu.connect(ms.lp);mu.start()}
 export function stop(){try{mu?.stop()}catch{}mu=null}
 export const muffle=on=>{if(ms.lp)ms.lp.frequency.setTargetAtTime(on?480:20000,ac.currentTime,.08)};
 export const rate=r=>{if(mu)mu.playbackRate.value=r};

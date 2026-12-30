@@ -38,3 +38,4 @@ open(R+'index.html','w').write(f'''<!DOCTYPE html>
 open(R+'manifest.webmanifest','w').write('{"name":"MAGMA RISE","short_name":"MAGMA RISE","start_url":"./","display":"fullscreen","orientation":"any","background_color":"#1a1010","theme_color":"#1a1010","icons":[{"src":"icon-192.png?'+v+'","sizes":"192x192","type":"image/png"},{"src":"icon-512.png?'+v+'","sizes":"512x512","type":"image/png"}]}')
 open(O+'index.html','w').write('<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/#arcade"><title>LapBit</title></head><body><a href="/">LapBit</a></body></html>')
 print('ok',subprocess.check_output(['du','-sh',R]).decode().split()[0])
+import shutil as _s;_s.copy(os.path.dirname(os.path.abspath(__file__))+'/pub/bgm.mp3',R+'bgm.mp3')
