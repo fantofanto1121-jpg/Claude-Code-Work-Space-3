@@ -22,7 +22,7 @@ body[data-s=load] #load{display:grid;place-content:center;justify-items:center;g
 #load b{font-family:head;font-size:84px;color:#ffe296}#load p{font-size:24px}#load i{width:420px;height:16px;border-radius:9px;background:#0006;overflow:hidden}#load u{display:block;height:100%;width:0;background:#eea52c;transition:width .2s}
 body[data-s=title] #title{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:20px;background:linear-gradient(#24345c 0 62%,#1b2442);color:#fdf6e3}
 #title .hero{width:720px;height:450px}#title .hero img{display:block;width:100%;height:100%}
-#title h1{font-family:head;font-weight:400;font-size:118px;line-height:1.1;margin-top:-22px;color:#ffe296;-webkit-text-stroke:16px #46261c;paint-order:stroke fill;text-shadow:0 10px 0 #0006}
+#title h1{font-family:head;font-weight:400;font-size:72px;line-height:1.4;margin-top:-22px;white-space:nowrap;color:#ffe296;-webkit-text-stroke:16px #46261c;paint-order:stroke fill;text-shadow:0 10px 0 #0006}
 .lead{font-size:27px;font-weight:700;margin:4px 0 30px}
 #title nav{width:560px;display:flex;flex-direction:column;gap:24px;color:#2b2118}
 .best{margin-top:24px;font-size:22px;color:#c9d3f0}

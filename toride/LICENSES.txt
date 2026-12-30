@@ -1,10 +1,10 @@
-合体砦  素材の出典とライセンス(すべて商用利用可)
+TITAN STACK  素材の出典とライセンス(すべて商用利用可)
 
 [3Dモデル(撮影して画像にして使用)] CC0 1.0  KayKit / Kay Lousberg (https://kaylousberg.com)
   Character Pack: Adventurers / Character Pack: Skeletons / Medieval Hexagon Pack
   入手元: https://github.com/KayKit-Game-Assets
 [効果音] CC0 1.0  Kenney (https://kenney.nl) / OpenGameArt (https://opengameart.org)
-[音楽] 合体砦のための自作曲(tools/music.py)。音色は FluidR3 GM soundfont (MIT License, Copyright (c) 2000-2002, 2008 Frank Wen)
+[音楽] TITAN STACKのための自作曲(tools/music.py)。音色は FluidR3 GM soundfont (MIT License, Copyright (c) 2000-2002, 2008 Frank Wen)
 [戦闘の効果音] tools/music.py で合成
 [書体] SIL Open Font License 1.1  LINE Seed JP (LY Corporation) / Dela Gothic One (artakana)
 [プログラム] Firebase JavaScript SDK  Apache License 2.0  Copyright Google LLC

@@ -47,10 +47,10 @@ with sync_playwright() as p:
         def glow(im):
             g=Image.new('L',im.size,0);ImageDraw.Draw(g).ellipse([-im.width*.3,-im.height*.45,im.width*1.3,im.height*.8],fill=255)
             return g.filter(ImageFilter.GaussianBlur(im.width*.12))
-        ic=pic(1024,1024,'icon');title(ic,'合体砦',200,880)
+        ic=pic(1024,1024,'icon');title(ic,'TITAN',165,745);title(ic,'STACK',165,900)
         for n,s in [('icon-512.png',512),('icon-192.png',192),('apple-touch-icon.png',180)]:ic.convert('RGB').resize((s,s),Image.LANCZOS).save(root+'/toride/img/'+n)
         ic.convert('RGB').resize((600,600),Image.LANCZOS).save(root+'/art/toride.webp',quality=88)
-        w=pic(1920,1080,'wide');title(w,'合体砦',190,900);w.convert('RGB').resize((960,540),Image.LANCZOS).save(root+'/art/toride-c.webp',quality=88)
+        w=pic(1920,1080,'wide');title(w,'TITAN STACK',170,900);w.convert('RGB').resize((960,540),Image.LANCZOS).save(root+'/art/toride-c.webp',quality=88)
         t=pic(1440,900,'wide');t.convert('RGB').resize((720,450),Image.LANCZOS).save(root+'/toride/img/title.webp',quality=86)
     b.close()
 srv.shutdown()

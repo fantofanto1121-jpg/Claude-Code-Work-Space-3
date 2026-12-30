@@ -232,7 +232,7 @@ $('#cont').onclick=()=>{const j=store.get('toride_run');if(j)begin(G.thaw(j))};
 $('#again').onclick=()=>start(S?.day?today():'');
 $('#home').onclick=()=>{close($('#result'));title()};
 $('#endless').onclick=()=>{S.over=false;S.won=false;S.endless=true;S.wave++;S.army=G.formation(S);close($('#result'));save()};
-$('#share').onclick=async()=>{const t=`合体砦 ${S.day?'今日の戦い '+S.day:''} 第${S.wave}戦 / スコア ${S.score.toLocaleString()}\n${location.origin+location.pathname}`;
+$('#share').onclick=async()=>{const t=`TITAN STACK ${S.day?'今日の戦い '+S.day:''} 第${S.wave}戦 / スコア ${S.score.toLocaleString()}\n${location.origin+location.pathname}`;
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('結果をコピーしました')}}catch{}};
 $$('[data-open]').forEach(b=>b.onclick=()=>{se('tap1');open(b.dataset.open);if(b.dataset.open==='rank')showRank(S?.day?'day':'all');if(b.dataset.open==='acct')acct()});
 $$('[data-close]').forEach(b=>b.onclick=()=>{se('tap1');close(b.closest('dialog'))});
