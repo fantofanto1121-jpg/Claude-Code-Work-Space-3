@@ -55,3 +55,5 @@ form,.bd form{display:grid;gap:.6em}input:not([type=range]):not([type=checkbox])
 #st{top:16%}#ts{top:36%}#tp{top:auto;bottom:12%}#cn{top:calc(3.9em + var(--st))}}
 @media (orientation:landscape) and (max-height:430px){.home .word{display:none}.mi{padding:.18em 0 .26em}.home .mis{padding:.4em .7em}.ti img{width:min(17em,30vw,38vh)}}
 @media (prefers-reduced-motion:reduce){#wn.on{animation:none}}
+
+#ms{opacity:0}#ms.in{opacity:1}
