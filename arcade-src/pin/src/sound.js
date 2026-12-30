@@ -5,7 +5,7 @@ export function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioC
 function vol(){if(!ac)return;ms.bgm.gain.value=set.bgm/100*.6;ms.se.gain.value=set.se/100}
 async function get(n,u){if(n in buf)return buf[n];buf[n]=null;try{const a=await(await fetch(u||`../snd/${n}.mp3`)).arrayBuffer();buf[n]=await new Promise((o,r)=>ac.decodeAudioData(a,o,r))}catch{}return buf[n]}
 export function sfx(n,r=1,g=1,pan=0){if(!ac||!set.se||!buf[n])return;const s=ac.createBufferSource(),q=ac.createGain(),p=ac.createStereoPanner?.();s.buffer=buf[n];s.playbackRate.value=r;q.gain.value=g;if(p){p.pan.value=pan;s.connect(q).connect(p).connect(ms.se)}else s.connect(q).connect(ms.se);s.start()}
-export async function music(n){stop();if(!ac)return;const b=await get(n);if(!b||mu)return;mu=ac.createBufferSource();mu.buffer=b;mu.loop=true;mu.connect(ms.lp);mu.start()}
+export async function music(n){stop();if(!ac)return;const b=await get(n,n==='bgm'?'syn/bgm.mp3':undefined);if(!b||mu)return;mu=ac.createBufferSource();mu.buffer=b;mu.loop=true;mu.connect(ms.lp);mu.start()}
 export function stop(){try{mu?.stop()}catch{}mu=null}
 export const muffle=on=>{if(ms.lp)ms.lp.frequency.setTargetAtTime(on?480:20000,ac.currentTime,.08)};
 export const rate=r=>{if(mu)mu.playbackRate.value=r};
