@@ -148,7 +148,7 @@ G.art={step,obs:()=>obs,K,take,setHero,hero:()=>hero,cop:()=>cop};
 G.goHome=()=>{stop();clearAll();run=null;W.reset();G.state='home';G.ts=1;cop.g.visible=false;board.visible=drone.visible=false;hero.g.visible=true;hero.play('idle',.2);W.sun.position;for(const m of CI)m.count=0;cs.fill(null);orbit=1;hero.body.rotation.y=Math.PI;ui.home()};
 G.pause=()=>{if(G.state!=='play'||run.dead)return;G.state='pause';muffle(true);ui.pause()};G.resume=()=>{G.state='play';muffle(false);lt=performance.now();ui.play()};
 G.setHero=async id=>{await setHero(id);save.d.ch=id;save.write()};G.preview=setHero;G.runData=()=>run;G.act=act;
-const ui=new UI(G,save);
+const ui=G.ui=new UI(G,save);
 // ---- 入力
 const tc=new Map();let tapT=0;
 cv.addEventListener('pointerdown',e=>{audio();if(G.state!=='play')return;tc.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),d:0})});

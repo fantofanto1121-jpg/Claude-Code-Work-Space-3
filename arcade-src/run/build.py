@@ -20,8 +20,8 @@ os.path.exists(O+'snd/whoosh.mp3') or ff('-f','lavfi','-i','anoisesrc=d=0.38:c=p
 os.path.exists(O+'snd/siren.mp3') or ff('-f','lavfi','-i',"aevalsrc='0.22*sin(2*PI*(820*t-(230/(2*PI*1.4))*cos(2*PI*1.4*t)))+0.08*sin(4*PI*(820*t-(230/(2*PI*1.4))*cos(2*PI*1.4*t)))':d=2.2",'-af','afade=t=in:d=0.2,afade=t=out:st=1.4:d=0.8,lowpass=f=2600',O+'snd/siren.mp3')
 for f in glob.glob(A+'out/font/*'):shutil.copy(f,O+'font/')
 for f in glob.glob(R+'*.js'):os.remove(f)
-subprocess.run([N+'/.bin/esbuild',H+'src/main.js','--bundle','--splitting','--format=esm','--minify','--target=es2020','--outdir='+R,'--entry-names=app','--chunk-names=c-[hash]','--legal-comments=none','--log-level=warning'],check=True,env={**os.environ,'NODE_PATH':N})
-shutil.copy(H+'src/style.css',R+'style.css')
+subprocess.run([N+'/.bin/esbuild',H+'src/main.js','--bundle','--splitting','--format=esm','--minify','--target=es2020','--outdir='+R,'--entry-names=app','--chunk-names=c-[hash]','--alias:@game='+H+'src','--legal-comments=none','--log-level=warning'],check=True,env={**os.environ,'NODE_PATH':N})
+sys.path.insert(0,'/home/claude/ui');import common;common.make('run',H,R)
 if os.path.isdir(H+'pub/ch'):shutil.copytree(H+'pub/ch',R+'ch',dirs_exist_ok=True)
 for f in('title.webp','icon-192.png','icon-512.png','apple-touch-icon.png'):
     if os.path.exists(H+'pub/'+f):shutil.copy(H+'pub/'+f,R+f)
