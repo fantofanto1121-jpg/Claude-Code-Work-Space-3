@@ -11,7 +11,7 @@ if(R){const b=$$('.pick button');let k=0;
 const D=$('dialog'),I=D.querySelector('input'),H=D.querySelector('.hits'),chips=[...D.querySelectorAll('.chips button')];let cat='';
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・]/g,'');
 const find=()=>{const q=norm(I.value),l=G.filter(g=>(!cat||g.k.includes(cat))&&norm(g.name+g.sub+g.words).includes(q));
-  H.replaceChildren(...l.map(g=>{const li=document.createElement('li'),a=document.createElement('a'),i=new Image(104,59),s=document.createElement('span'),b=document.createElement('b'),m=document.createElement('small');a.href=`/play/${g.id}/`;i.src=`/img/${g.id}-c.webp?1e1bd0`;i.alt='';b.textContent=g.name;m.textContent=g.sub;s.append(b,m);a.append(i,s);li.append(a);return li}));
+  H.replaceChildren(...l.map(g=>{const li=document.createElement('li'),a=document.createElement('a'),i=new Image(104,59),s=document.createElement('span'),b=document.createElement('b'),m=document.createElement('small');a.href=`/play/${g.id}/`;i.src=`/img/${g.id}-c.webp?1b8e6b`;i.alt='';b.textContent=g.name;m.textContent=g.sub;s.append(b,m);a.append(i,s);li.append(a);return li}));
   D.querySelector('.none').hidden=l.length>0;chips.forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===cat))};
 $('.find').onclick=()=>{I.value='';cat='';find();D.showModal();I.focus()};
 I.oninput=find;chips.forEach(c=>c.onclick=()=>{cat=c.dataset.f;find()});
