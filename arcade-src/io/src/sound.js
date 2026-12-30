@@ -1,5 +1,5 @@
 import {st} from './data.js';
-export const set=Object.assign({bgm:55,se:80,vib:true,q:'auto'},st.get('set',{}));let ac,ms={},buf={},mu;
+export const set=Object.assign({bgm:55,se:80,vib:true,q:'auto',ctl:'stick',side:'r'},st.get('set',{}));let ac,ms={},buf={},mu;
 export const saveSet=()=>{st.set('set',set);vol()};
 export function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();for(const k of['bgm','se']){ms[k]=ac.createGain();ms[k].connect(ac.destination)}ms.lp=ac.createBiquadFilter();ms.lp.type='lowpass';ms.lp.frequency.value=20000;ms.lp.connect(ms.bgm);vol();['coin','gem','hit','hurt','impact','dash','level_up','ui','tap','fanfare','lose','start','whoosh','slide'].forEach(get)}if(ac.state==='suspended')ac.resume();return ac}
 function vol(){if(!ac)return;ms.bgm.gain.value=set.bgm/100*.6;ms.se.gain.value=set.se/100}
