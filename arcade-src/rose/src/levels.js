@@ -1,0 +1,5 @@
+import {RG,N} from './core.js';
+import MV from './mv.json' with {type:'json'};
+export const NS=60;
+// 面: めあては 宝石を集める / 曇りガラスを割る / 列を消す
+export function level(i){const r=RG(i*97+13),k=i%3,cells=[],pat=i%10,A=Math.abs,on=(x,y)=>{const u=x-3.5,v=y-3.5;return[A(u)===3.5&&A(v)===3.5||A(u)===2.5&&A(v)===2.5,A(u)+A(v)===4,A(u)<1&&A(v)<3||A(v)<1&&A(u)<3,(x+y)%4===0&&A(u)<3,A(A(u)-A(v))<.1,A(v)===2.5&&A(u)>.6,A(u)===3.5&&A(v)<2,y>5&&x%3!==1,A(u)<2&&A(v)<2&&(A(u)>1||A(v)>1),(x*3+y*5)%7===0][pat]};const cols=[0,1,2,3,4,5,6].filter((_,j)=>(j+i)%7!==0);const den=.62+Math.min(.36,i*.007);const gk=k===0?[i/3%3|0,(i/3+1)%3|0].slice(0,i>5?2:1):null,goal={};let nd=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(on(x,y)&&r()<den){const dk=k===1;cells.push([y*N+x,dk?7:cols[r()*cols.length|0],k===0&&r()<.35?gk[r()*gk.length|0]+1:0]);if(dk)nd++}if(k===0)for(const g of gk)goal['g'+g]=(gk.length>1?5:7)+Math.min(9,i/5|0);else if(k===1&&nd)goal.dark=nd;else goal.line=8+Math.min(16,i/3|0);const q=MV[i]||[40,900,1800];return{id:i+1,cells,cols,gk,goal,mv:q[0],st:[0,q[1],q[2]]}}
