@@ -21,7 +21,8 @@ with sync_playwright() as p:
     pg.goto('http://127.0.0.1:8765/');pg.wait_for_function('window.ready')
     def save(name,url):open(root+'/toride/img/'+name,'wb').write(data(url));print(name,os.path.getsize(root+'/toride/img/'+name))
     if not only or 'units' in only:
-        for k in ['bow','fire','ice','axe','knight']:save(f'u-{k}.webp',pg.evaluate(f'unitSheet("{k}")'))
+        for k in ['bow','fire','ice','axe','knight']:
+            for t in range(4):save(f'u-{k}{"-"+str(t) if t else ""}.webp',pg.evaluate(f'unitSheet("{k}",{t})'))
         for k in ['minion','runner','tank','mage','boss']:save(f'e-{k}.webp',pg.evaluate(f'foeSheet("{k}")'))
         save('base.webp',pg.evaluate('pedestals()'))
     if not only or 'bg' in only:save('field.webp',pg.evaluate('p=>background(p)',LAY))

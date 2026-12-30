@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.mouse.move(*r[0]);pg.mouse.down();pg.mouse.move(*r[1],steps=8);pg.mouse.up();pg.wait_for_timeout(200)
     print('merge',pg.evaluate('()=>{const u=window.__t.S.units;return[u[0],u[1]?.lv]}'))
     pg.evaluate('''()=>{const {S,G}=window.__t;const T=['knight','knight','axe','knight','axe',null,'knight','axe',null,null,'bow','fire','ice','fire','bow'];T.forEach((t,i)=>S.units[i]=t?{t,lv:2+i%3}:null);S.wave=15;S.army=G.formation(S)}''');pg.wait_for_timeout(1500);pg.screenshot(path='/tmp/s2.png')
-    pg.click('#fight');pg.wait_for_timeout(2300);pg.screenshot(path='/tmp/s3.png')
+    pg.click('#fight');pg.wait_for_timeout(1700);pg.screenshot(path='/tmp/f1.png');pg.wait_for_timeout(600);pg.screenshot(path='/tmp/s3.png');pg.wait_for_timeout(500);pg.screenshot(path='/tmp/f2.png');print('tracks',pg.evaluate('performance.getEntriesByType("resource").filter(r=>r.name.endsWith(".mp3")).length'))
     pg.click('#rally');pg.wait_for_timeout(2200);pg.screenshot(path='/tmp/s4.png')
     pg.click('#fast');pg.click('#fast');pg.wait_for_function('window.__t.S.phase==="plan"',timeout=60000);pg.wait_for_timeout(700)
     print('after',pg.evaluate('()=>{const S=window.__t.S;return[S.wave,S.lives,S.gold,S.offer]}'))

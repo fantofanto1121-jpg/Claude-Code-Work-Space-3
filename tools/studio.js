@@ -37,14 +37,33 @@ const FOES={
 function grid(frames,w,h){const c=document.createElement('canvas');c.width=w*frames.length;c.height=h;const x=c.getContext('2d');frames.forEach((f,i)=>x.drawImage(f,i*w,0));return c}
 const snap=()=>{const c=document.createElement('canvas');c.width=R.domElement.width;c.height=R.domElement.height;c.getContext('2d').drawImage(R.domElement,0,0);return c};
 // コマ絵: 足元が (W/2, H*0.82) に来るように撮る
-async function sheet(def,rows,W,H2,unit){const s=world(3),h=await hero(def);s.add(h.o);
+// 段が上がるほどゴツくする: 胴と腕を太く、肩当てと武器を大きく(tier 1〜3)
+const TIER=[null,{chest:1.28,arm:1.22,leg:1.14,head:.9,pad:.27,spike:0,weapon:1.15,color:'#aeb6c2',trim:'#6d7480'},
+  {chest:1.55,arm:1.45,leg:1.3,head:.82,pad:.37,spike:3,weapon:1.38,color:'#7f899b',trim:'#eef1f7'},
+  {chest:1.75,arm:1.62,leg:1.42,head:.78,pad:.46,spike:4,weapon:1.55,color:'#e8b53c',trim:'#fff0b8',gold:true}];
+function armor(s,h,t){const T=TIER[t],bone={};h.o.traverse(o=>{if(o.isBone)bone[o.name.replace(/[._]/g,'').toLowerCase()]=o});
+  for(const k of['chest','head','upperarml','upperarmr','upperlegl','upperlegr','handslotl','handslotr'])if(!bone[k])console.log('no bone '+k+' / '+Object.keys(bone).join(','));
+  const mat=(c)=>new THREE.MeshStandardMaterial({color:c,metalness:.6,roughness:.36,flatShading:true});
+  if(T.gold)h.o.traverse(m=>{if(m.isMesh&&/Body|Arm|Leg|Helmet/.test(m.name)){m.material=m.material.clone();m.material.color.multiply(new THREE.Color('#ffd57e'))}});
+  const pads=[-1,1].map(()=>{const g=new THREE.Group();const dome=new THREE.Mesh(new THREE.SphereGeometry(T.pad,9,6,0,Math.PI*2,0,Math.PI*.58),mat(T.color));
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(T.pad*.93,T.pad*.14,5,12),mat(T.trim));rim.rotation.x=Math.PI/2;rim.position.y=-T.pad*.2;g.add(dome,rim);
+    for(let i=0;i<T.spike;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(T.pad*.22,T.pad*1.05,6),mat(T.trim));const a=(i/(T.spike-1)-.5)*1.7;c.position.set(Math.sin(a)*T.pad*.9,Math.cos(a)*T.pad*1.05,0);c.rotation.z=-a;g.add(c)}
+    shade(g);s.add(g);return g});
+  return()=>{bone.chest?.scale.set(T.chest,1+(T.chest-1)*.35,T.chest);bone.head?.scale.setScalar(T.head/T.chest*1.04);
+    for(const k of['upperarml','upperarmr'])bone[k]?.scale.setScalar(T.arm/T.chest*1.08);
+    for(const k of['upperlegl','upperlegr'])bone[k]?.scale.set(T.leg,1,T.leg);
+    for(const k of['handslotl','handslotr'])bone[k]?.scale.setScalar(T.weapon/T.arm);
+    h.o.updateMatrixWorld(true);
+    [bone.upperarml,bone.upperarmr].forEach((b,i)=>{if(!b)return;const p=b.getWorldPosition(new THREE.Vector3()),c=bone.chest.getWorldPosition(new THREE.Vector3()),out=p.clone().sub(c).setY(0).normalize();
+      pads[i].position.copy(p).addScaledVector(out,T.pad*.42);pads[i].position.y+=T.pad*.3;pads[i].rotation.set(0,h.o.rotation.y,0);pads[i].rotateZ(i?.32:-.32)})}}
+async function sheet(def,rows,W,H2,unit,tier=0){const s=world(3),h=await hero(def);s.add(h.o);const dress=tier?armor(s,h,tier):null;
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.ShadowMaterial({opacity:.33}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
   const wu=W/unit,hu=H2/unit,c=cam(wu,hu,0,hu*.32/Math.cos(EL),0),mixer=new THREE.AnimationMixer(h.o);R.setSize(W,H2,false);
-  const out=[];for(const r of rows){const fr=[];for(let i=0;i<r.n;i++){h.o.rotation.y=r.yaw;pose(h,mixer,r.clip,(i+(r.once?.5:0))/r.n);h.o.updateMatrixWorld(true);R.render(s,c);fr.push(snap())}out.push(grid(fr,W,H2))}
+  const out=[];for(const r of rows){const fr=[];for(let i=0;i<r.n;i++){h.o.rotation.y=r.yaw;pose(h,mixer,r.clip,(i+(r.once?.5:0))/r.n);h.o.updateMatrixWorld(true);dress?.();h.o.updateMatrixWorld(true);R.render(s,c);fr.push(snap())}out.push(grid(fr,W,H2))}
   const all=document.createElement('canvas');all.width=Math.max(...out.map(o=>o.width));all.height=H2*out.length;const x=all.getContext('2d');out.forEach((o,i)=>x.drawImage(o,0,i*H2));return all}
 // 行: 0 待機(正面) 1 前へ歩く(下向き) 2 攻撃(下向き) 3 歩く(上向き) 4 攻撃(上向き)
 const rows=d=>[{clip:d.idle,n:8,yaw:.25},{clip:d.walk,n:8,yaw:.2},{clip:d.atk,n:8,yaw:.2,once:true},{clip:d.walk,n:8,yaw:d.back||Math.PI-.35},{clip:d.atk,n:8,yaw:d.back||Math.PI-.35,once:true}];
-window.unitSheet=async k=>(await sheet(UNITS[k],rows(UNITS[k]),200,210,62)).toDataURL('image/webp',.9);
+window.unitSheet=async(k,t=0)=>(await sheet(UNITS[k],rows(UNITS[k]),200,210,t?58:62,t)).toDataURL('image/webp',.86);
 window.foeSheet=async k=>{const d=FOES[k];return (await sheet(d,rows(d),168,180,46*(d.scale||1))).toDataURL('image/webp',.9)};
 // 台座(段ごとの色)
 window.pedestals=async()=>{const s=world(3),C=['#8a6a48','#8d9098','#b0713d','#c9d2dc','#e8b53c','#4fc3c9','#b2414f'],fr=[];R.setSize(128,96,false);
