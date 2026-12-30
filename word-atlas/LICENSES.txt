@@ -1,0 +1,7 @@
+WORD ATLAS  素材の出典とライセンス(すべて商用利用可)
+
+[写真・名画] SOURCES.txt を参照(CC0 / Unsplash License / パブリックドメイン)
+[効果音] CC0 1.0  Kenney (https://kenney.nl) / OpenGameArt (https://opengameart.org)
+[音楽] CC0 1.0  Morning Coffee / HoliznaCC0  https://opengameart.org/content/lo-fi-and-chill-collection
+[書体] SIL Open Font License 1.1  LINE Seed JP (LY Corporation) / Klee One (Fontworks) / Fraunces (The Fraunces Project Authors)
+[プログラム] Firebase JavaScript SDK  Apache License 2.0  Copyright Google LLC

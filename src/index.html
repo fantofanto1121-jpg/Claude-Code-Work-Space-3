@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WORD ATLAS ことばの地図帳 | LapBit</title><meta name="description" content="ひらがなの単語探し。見つけるほど写真が現れて、絵はがきが集まります。全72面と今日の1枚。無料で、途中の広告はありません。">
+<meta name="theme-color" content="#222c45"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="WORD ATLAS ことばの地図帳"><meta property="og:description" content="ことばを見つけて、絵はがきを集める単語探し"><meta property="og:image" content="https://games.lapbit.workers.dev/img/wordatlas-c.webp">
+<link rel="stylesheet" href="style.css"></head><body data-s="load">
+<div id="splash"><img src="img/lapbit.png" alt="LapBit" width="750" height="250"></div>
+
+<section id="home"><div class="hero" aria-hidden="true"></div>
+<header><span></span><button class="ic" data-open="set" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></header>
+<div class="title"><h1>WORD <br>ATLAS</h1><p>ことばの地図帳</p></div>
+<nav><button id="start" class="main"><b>旅をはじめる</b><span></span></button>
+<button id="today" class="card2"><img alt=""><span><b>今日の1枚</b><small></small></span></button>
+<div class="row3"><button data-go="map">地図</button><button data-go="album">絵はがき帳</button><button data-open="rank">ランキング</button></div>
+<button id="acctb" class="link" data-open="acct">ログイン</button></nav></section>
+
+<section id="map"><header><button class="ic back" aria-label="ホームへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>地図</h2><span class="total"></span></header><div class="scroll"></div></section>
+<section id="album"><header><button class="ic back" aria-label="ホームへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>絵はがき帳</h2><span class="total"></span></header><div class="scroll"></div></section>
+
+<section id="game"><div class="bg" aria-hidden="true"></div>
+<header><button class="ic" id="quit" aria-label="地図へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2><b></b><small></small></h2><time>0:00</time><button class="ic" data-open="set" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></header>
+<div class="stage"><figure class="post"><img alt=""><figcaption></figcaption></figure>
+<div class="play"><p id="trace" aria-live="polite"></p><div id="board"><svg aria-hidden="true"></svg><div class="grid"></div></div>
+<ul id="words"></ul><div class="tools"><p id="bonus"></p><button id="hint">ヒント<em></em></button></div></div></div></section>
+
+<div id="toast" role="status"></div>
+
+<div id="res" class="sheet" hidden><div class="res"><figure class="post big"><img alt=""><figcaption></figcaption><svg class="stamp" viewBox="0 0 120 120"><circle cx="60" cy="60" r="55"/><circle cx="60" cy="60" r="41"/><path id="arc" d="M60 60m-48 0a48 48 0 1 1 96 0" fill="none" stroke="none"/><text class="a"><textPath href="#arc" startOffset="50%">WORD ATLAS</textPath></text><text class="d" x="60" y="66"></text></svg></figure>
+<div class="paper"><div class="stars"></div><p class="info"></p><button class="main" id="next"><b>次の面へ</b></button><div class="two"><button class="sub" id="share">結果を共有</button><button class="sub" id="tomap">地図へ</button></div></div></div></div>
+
+<div id="view" class="sheet" hidden><div class="res"><button class="ic x" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><figure class="post big"><img alt=""><figcaption></figcaption></figure><p class="credit"></p></div></div>
+
+<div id="set" class="sheet" hidden><div class="card"><button class="ic x" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>設定</h2>
+<label>音楽<input type="range" id="bgm" min="0" max="100"></label><label>効果音<input type="range" id="se" min="0" max="100"></label>
+<label class="sw">振動<input type="checkbox" id="vib"></label>
+<details><summary>遊び方</summary><p>言葉は、たて・よこ・ななめにまっすぐ並んでいます。はじめの文字から終わりの文字まで指でなぞるか、はじめと終わりを順にタップします。先の章では、右から左や下から上にも並びます。</p><p>小さい「ゃ・ゅ・ょ・っ」などは、盤の上では大きい字になっています。</p><p>星は、クリアで1つ、ヒントを使わなければ1つ、リストにない「かくれことば」を見つけると1つです。かくれことばは、最後の言葉より先に見つけてください。</p></details>
+<details><summary>素材とライセンス</summary><p>写真: Unsplash (CC0 / Unsplash License)、名画: パブリックドメイン<br>効果音: Kenney、OpenGameArt (CC0)<br>音楽: HoliznaCC0「Morning Coffee」(CC0)<br>書体: LINE Seed JP、Klee One、Fraunces (SIL OFL 1.1)</p><p><a href="SOURCES.txt">写真の一覧</a></p></details>
+<button id="reset" class="danger">この端末の記録を消す</button></div></div>
+
+<div id="rank" class="sheet" hidden><div class="card"><button class="ic x" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>ランキング</h2><div class="tabs"><button data-r="stars">星の数</button><button data-r="day">今日の1枚</button></div><p class="note"></p><ol></ol><p id="mine"></p></div></div>
+
+<div id="acct" class="sheet" hidden><div class="card"><button class="ic x" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>LapBitアカウント</h2>
+<form id="af" novalidate><p class="note">将棋「次の一手」などと同じアカウントです。ログインすると記録が保存され、ランキングにのります。ログインしなくても遊べます。</p>
+<div class="tabs"><button type="button" data-a="login">ログイン</button><button type="button" data-a="new">新しく作る</button></div>
+<label class="f n">ユーザー名(2〜12文字)<input id="an" maxlength="12" autocomplete="nickname"></label>
+<label class="f">メールアドレス<input id="ae" type="email" autocomplete="email"></label>
+<label class="f">パスワード(6文字以上)<input id="ap" type="password" autocomplete="current-password"></label>
+<p class="err" role="alert"></p><button class="main" id="ago"><b>ログイン</b></button><button type="button" class="link" id="forgot">パスワードを忘れた</button></form>
+<div id="am" hidden><p id="aname"></p><p class="note">この端末の記録は、アカウントに自動で保存されます。</p><button class="sub" id="out">ログアウト</button></div></div></div>
+<script type="module" src="app.js"></script></body></html>
