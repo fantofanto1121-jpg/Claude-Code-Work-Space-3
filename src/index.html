@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>かさね2048 | LapBit</title><meta name="description" content="焼き物を重ねて、金の器を目指す2048。今日の盤と器の図鑑つき。無料で、途中の広告はありません。">
+<meta name="theme-color" content="#d8c4ab"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="かさね2048"><meta property="og:description" content="焼き物を重ねて、金の器を目指す2048"><meta property="og:image" content="https://games.lapbit.workers.dev/img/kasane-c.webp">
+<link rel="stylesheet" href="style.css"></head><body data-s="load">
+<canvas id="c" aria-label="盤面"></canvas>
+<div id="load"><img src="icon-192.png" alt="" width="96" height="96"><p>器をならべています</p></div>
+
+<section id="home"><header><button class="ic" data-open="set" aria-label="設定"></button></header>
+<h1><small>かさね</small>2048</h1><p class="lead">焼き物を重ねて、金の器を目指す</p>
+<nav class="menu"><div class="modes" role="radiogroup" aria-label="遊び方をえらぶ"><button data-m="4">ふつう<small>4×4</small></button><button data-m="3">小さい<small>3×3</small></button><button data-m="5">広い<small>5×5</small></button><button data-m="day">今日の盤<small></small></button></div>
+<button id="start" class="main"><b>はじめる</b><span></span></button>
+<div class="row3"><button class="sub" data-open="zukan">器の図鑑</button><button class="sub" data-open="rank">ランキング</button><button class="sub" data-open="acct" id="acctb">ログイン</button></div></nav></section>
+
+<section id="game"><header><button class="ic" id="back" aria-label="ホームへ"></button>
+<div class="score"><span>スコア<b id="sc">0</b><i id="plus"></i></span><span>自己ベスト<b id="bs">0</b></span></div>
+<button class="ic" data-open="set" aria-label="設定"></button></header>
+<p id="goal" aria-live="polite"></p>
+<footer><button id="undo"><i class="u"></i><span>一手戻す</span><em id="un">3</em></button><button id="redo"><i class="r"></i><span>最初から</span></button></footer></section>
+
+<div id="toast" role="status"><img alt=""><span></span></div>
+
+<div id="res" class="sheet" hidden><div class="card"><h2></h2><img id="ri" alt="" width="150" height="150"><p id="rn"></p>
+<dl><div><dt>スコア</dt><dd id="rs"></dd></div><div><dt>自己ベスト</dt><dd id="rb"></dd></div></dl>
+<button class="main" id="again"><b>もう一度</b></button><button class="sub" id="keep">このまま続ける</button><div class="two"><button class="sub" id="share">結果を共有</button><button class="sub" id="tohome">ホームへ</button></div></div></div>
+
+<div id="set" class="sheet" hidden><div class="card"><button class="ic x" aria-label="とじる"></button><h2>設定</h2>
+<label>音楽<input type="range" id="bgm" min="0" max="100"></label><label>効果音<input type="range" id="se" min="0" max="100"></label>
+<label class="sw">振動<input type="checkbox" id="vib"></label><label class="sw">軽量表示(動きが重いとき)<input type="checkbox" id="lite"></label>
+<details><summary>遊び方</summary><p>指で上下左右にはらうと、すべての器がその向きにすべります。同じ数の器がぶつかると重なって、1つ上の器になります。動かすたびに新しい器が1つ出て、動かせなくなったら終わりです。パソコンでは矢印キーかWASDで動かせます。</p><p>「一手戻す」は1局に3回まで。512以上の器を作ると1回ふえます(最大3回)。「今日の盤」は全員同じ出方で、戻せません。</p><p>こつ: 一番大きい器を角に置き、そこから大きい順に並べると長く続きます。</p></details>
+<details><summary>素材とライセンス</summary><p>木目と室内の光: Poly Haven (CC0)<br>効果音: Kenney、OpenGameArt (CC0)<br>音楽: HoliznaCC0「Morning Coffee」(CC0)<br>書体: LINE Seed JP、Fraunces (SIL OFL 1.1)<br>3D描画: three.js (MIT)</p><p><a href="LICENSES.txt">くわしい一覧</a></p></details>
+<button id="reset" class="danger">この端末の記録を消す</button></div></div>
+
+<div id="zukan" class="sheet" hidden><div class="card wide"><button class="ic x" aria-label="とじる"></button><h2>器の図鑑</h2><p class="note"></p><ul></ul></div></div>
+
+<div id="rank" class="sheet" hidden><div class="card"><button class="ic x" aria-label="とじる"></button><h2>ランキング</h2>
+<div class="tabs" role="tablist"><button role="tab" data-r="best">4×4</button><button role="tab" data-r="best3">3×3</button><button role="tab" data-r="best5">5×5</button><button role="tab" data-r="day">今日の盤</button></div>
+<p class="note"></p><ol></ol><p id="mine"></p></div></div>
+
+<div id="acct" class="sheet" hidden><div class="card"><button class="ic x" aria-label="とじる"></button><h2>LapBitアカウント</h2>
+<form id="af" novalidate><p class="note">将棋「次の一手」などと同じアカウントです。ログインすると記録がランキングにのります。ログインしなくても遊べます。</p>
+<div class="tabs"><button type="button" data-a="login">ログイン</button><button type="button" data-a="new">新しく作る</button></div>
+<label class="f n">ユーザー名(2〜12文字)<input id="an" maxlength="12" autocomplete="nickname"></label>
+<label class="f">メールアドレス<input id="ae" type="email" autocomplete="email"></label>
+<label class="f">パスワード(6文字以上)<input id="ap" type="password" autocomplete="current-password"></label>
+<p class="err" role="alert"></p><button class="main" id="ago"><b>ログイン</b></button><button type="button" class="link" id="forgot">パスワードを忘れた</button></form>
+<div id="am" hidden><p id="aname"></p><p class="note">この端末の記録は、アカウントに自動で保存されます。</p><button class="sub" id="out">ログアウト</button></div></div></div>
+<script type="module" src="app.js"></script></body></html>

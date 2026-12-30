@@ -1,0 +1,28 @@
+    // ==== かさね2048(自己ベストと「今日の盤」) ====
+    match /kasane/{uid} {
+      allow read: if true;
+      allow create, update: if signed() && me() == uid && exists(/databases/$(db)/documents/profiles/$(uid)) && ksOk(request.resource.data);
+      allow delete: if signed() && me() == uid;
+      // 記録は下げられない
+      function ksOk(n) {
+        let o = resource == null ? {'best':0,'best3':0,'best5':0,'tile':0,'plays':0} : resource.data;
+        return n.keys().hasOnly(['best','best3','best5','tile','plays','at']) && n.at == request.time
+          && n.best is int && n.best >= o.best && n.best <= 4000000
+          && n.best3 is int && n.best3 >= o.best3 && n.best3 <= 100000
+          && n.best5 is int && n.best5 >= o.best5 && n.best5 <= 40000000
+          && n.tile is int && n.tile >= o.tile && n.tile <= 131072
+          && n.plays is int && n.plays >= o.plays && n.plays <= o.plays + 1;
+      }
+    }
+    match /kasaneday/{day}/s/{uid} {
+      allow read: if true;
+      function today() {
+        let t = timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.time > t - duration.value(15, 'h') && request.time < t + duration.value(40, 'h');
+      }
+      allow create, update: if signed() && me() == uid && today() && exists(/databases/$(db)/documents/profiles/$(uid))
+        && request.resource.data.keys().hasOnly(['score','at']) && request.resource.data.at == request.time
+        && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 4000000
+        && (resource == null || request.resource.data.score > resource.data.score);
+    }
+

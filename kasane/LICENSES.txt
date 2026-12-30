@@ -1,0 +1,11 @@
+かさね2048  素材の出典とライセンス(すべて商用利用可)
+
+[木目] Poly Haven (https://polyhaven.com)  CC0 1.0
+  oak_wood_planks (Dimitrios Savva) / grey_oak_veneer_01 (Jenelle van Heerden)
+  入手元: npm の fitout-assets 1.2.0
+[室内の光(HDRI)] Poly Haven  CC0 1.0 / 入手元: npm の @pmndrs/assets (apartment)
+[効果音] CC0 1.0  Kenney (https://kenney.nl) / OpenGameArt (https://opengameart.org)
+[音楽] CC0 1.0  Morning Coffee / HoliznaCC0  https://opengameart.org/content/lo-fi-and-chill-collection
+[書体] SIL Open Font License 1.1  LINE Seed JP (LY Corporation) / Fraunces (The Fraunces Project Authors)
+[プログラム] three.js  MIT License  Copyright (c) 2010-2026 three.js authors
+  Firebase JavaScript SDK  Apache License 2.0  Copyright Google LLC

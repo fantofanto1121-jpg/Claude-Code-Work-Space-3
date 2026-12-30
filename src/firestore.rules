@@ -1,0 +1,489 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function signed() { return request.auth != null; }
+    function prof(u) { return get(/databases/$(db)/documents/profiles/$(u)).data; }
+    function profAfter(u) { return getAfter(/databases/$(db)/documents/profiles/$(u)).data; }
+
+    // 会員情報(メールアドレス・ユーザー名・設定)。本人だけが読める
+    match /users/{uid} {
+      allow get, delete: if signed() && me() == uid;
+      allow create: if signed() && me() == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.username == profAfter(uid).username
+        && request.resource.data.settings is map;
+      allow update: if signed() && me() == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.username == profAfter(uid).username
+        && request.resource.data.settings is map
+        && request.resource.data.settings.size() < 40;
+    }
+
+    // ユーザー名の重複防止
+    match /usernames/{key} {
+      allow get: if true;
+      allow create: if signed() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
+        && profAfter(me()).key == key;
+      // 使っている名前は手放せない(名前を変えたときと退会のときだけ消せる)
+      allow delete: if signed() && resource.data.uid == me()
+        && (!existsAfter(/databases/$(db)/documents/profiles/$(me())) || profAfter(me()).key != key);
+    }
+
+    // 公開プロフィール(メールアドレスは入れない)
+    match /profiles/{uid} {
+      allow read: if true;
+      function nameOk(n, uid) {
+        return n.username is string && n.username.size() >= 2 && n.username.size() <= 12
+          && n.key == n.username.lower()
+          && getAfter(/databases/$(db)/documents/usernames/$(n.key)).data.uid == uid;
+      }
+      function iconOk(n) { return n.icon is string && n.icon.matches('^[a-z0-9]{2,12}$'); }
+      // 名前とアイコンの変更は、それぞれ30日に1回まで
+      function rename(uid) {
+        let n = request.resource.data;
+        let o = resource.data;
+        return n.diff(o).affectedKeys().hasOnly(['username','key','nameAt']) && n.username != o.username
+          && n.nameAt == request.time && request.time > o.get('nameAt', timestamp.value(0)) + duration.value(30, 'd')
+          && nameOk(n, uid)
+          && (n.key == o.key || !existsAfter(/databases/$(db)/documents/usernames/$(o.key)));
+      }
+      function reicon() {
+        let n = request.resource.data;
+        let o = resource.data;
+        return n.diff(o).affectedKeys().hasOnly(['icon','iconAt']) && iconOk(n)
+          && n.iconAt == request.time && request.time > o.get('iconAt', timestamp.value(0)) + duration.value(30, 'd');
+      }
+      allow create: if signed() && me() == uid
+        && request.resource.data.keys().hasOnly(['username','key','icon','rating','peak','wins','losses','draws','lastGame','lastSeen','createdAt'])
+        && nameOk(request.resource.data, uid) && iconOk(request.resource.data)
+        && request.resource.data.rating == 1500 && request.resource.data.peak == 1500
+        && request.resource.data.wins == 0 && request.resource.data.losses == 0 && request.resource.data.draws == 0
+        && request.resource.data.lastGame == '';
+      allow update: if signed() && (
+        (me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen']))
+        || (me() == uid && (rename(uid) || reicon()))
+        || ratedResult(uid));
+      allow delete: if signed() && me() == uid;
+
+      function delta(w, l) {
+        let d = math.floor(16.0 + (l - w) * 0.04);
+        return d < 1 ? 1 : (d > 31 ? 31 : d);
+      }
+      function ratedResult(uid) {
+        let n = request.resource.data;
+        let o = resource.data;
+        let g0 = get(/databases/$(db)/documents/games/$(n.lastGame)).data;
+        let g1 = getAfter(/databases/$(db)/documents/games/$(n.lastGame)).data;
+        let i = g0.players[0] == uid ? 0 : 1;
+        let d = g1.winner == 0 ? delta(g0.ratings[0], g0.ratings[1]) : delta(g0.ratings[1], g0.ratings[0]);
+        return n.diff(o).affectedKeys().hasOnly(['rating','peak','wins','losses','draws','lastGame'])
+          && g0.status == 'playing' && g1.status == 'done' && g0.rated == true
+          && uid in g0.players && me() in g0.players
+          && n.rating == (g1.winner == -1 ? o.rating : (g1.winner == i ? o.rating + d : o.rating - d))
+          && n.peak == (n.rating > o.peak ? n.rating : o.peak)
+          && n.wins == o.wins + (g1.winner == i ? 1 : 0)
+          && n.losses == o.losses + (g1.winner == 1 - i ? 1 : 0)
+          && n.draws == o.draws + (g1.winner == -1 ? 1 : 0);
+      }
+    }
+
+    // 自分で用意したアイコン画像(小さなJPEG)。登録時かアイコン変更と同時にだけ保存できる
+    match /avatars/{uid} {
+      allow get: if true;
+      allow create, update: if signed() && me() == uid
+        && request.resource.data.keys().hasOnly(['data','at']) && request.resource.data.at == request.time
+        && request.resource.data.data is string && request.resource.data.data.size() <= 30000
+        && request.resource.data.data.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && profAfter(uid).icon == 'custom'
+        && (profAfter(uid).get('iconAt', null) == request.time || profAfter(uid).createdAt == request.time);
+      allow delete: if signed() && me() == uid
+        && (!existsAfter(/databases/$(db)/documents/profiles/$(uid)) || profAfter(uid).icon != 'custom');
+    }
+
+    // フレンド。IDは「小さいuid_大きいuid」
+    match /friends/{pair} {
+      allow read: if signed() && me() in resource.data.users;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['users','from','status','createdAt'])
+        && request.resource.data.users.size() == 2
+        && request.resource.data.users[0] < request.resource.data.users[1]
+        && pair == request.resource.data.users[0] + '_' + request.resource.data.users[1]
+        && me() in request.resource.data.users
+        && request.resource.data.from == me() && request.resource.data.status == 'pending';
+      allow update: if signed() && me() in resource.data.users && resource.data.from != me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'accepted';
+      allow delete: if signed() && me() in resource.data.users;
+    }
+
+    // 対戦相手を探している人
+    match /queue/{uid} {
+      allow read: if signed();
+      allow create: if signed() && me() == uid && request.resource.data.gameId == '' && request.resource.data.seen == request.time;
+      allow update: if signed() && (
+        (me() == uid && resource.data.gameId == '' && request.resource.data.gameId == '' && request.resource.data.seen == request.time)
+        || (me() != uid && resource.data.gameId == ''
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gameId'])
+          && getAfter(/databases/$(db)/documents/games/$(request.resource.data.gameId)).data.players.hasAll([uid, me()])));
+      allow delete: if signed() && me() == uid;
+    }
+
+    match /games/{id} {
+      allow get, list: if signed() && me() in resource.data.players;
+
+      function base(n) {
+        return n.keys().hasOnly(['players','names','ratings','kind','rated','per','moves','turn','status','winner','reason','drawB','drawW','host','pair','lastMoveAt','createdAt'])
+          && n.players.size() == 2 && n.players[0] != n.players[1] && me() in n.players && n.host == me()
+          && n.moves.size() == 0 && n.turn == 0 && n.winner == -2 && n.reason == ''
+          && n.drawB == false && n.drawW == false && n.lastMoveAt == request.time
+          && n.names[0] == prof(n.players[0]).username && n.names[1] == prof(n.players[1]).username
+          && n.ratings[0] == prof(n.players[0]).rating && n.ratings[1] == prof(n.players[1]).rating;
+      }
+      function other(n) { return n.players[0] == me() ? n.players[1] : n.players[0]; }
+      function matched(n) {
+        return n.kind == 'random' && n.rated == true && n.per == 60 && n.status == 'playing'
+          && get(/databases/$(db)/documents/queue/$(other(n))).data.gameId == ''
+          && getAfter(/databases/$(db)/documents/queue/$(other(n))).data.gameId == id;
+      }
+      function invited(n) {
+        let f = get(/databases/$(db)/documents/friends/$(n.pair)).data;
+        return n.kind == 'friend' && n.rated == false && n.per in [0, 30, 60, 180] && n.status == 'invited'
+          && f.status == 'accepted' && f.users.hasAll(n.players);
+      }
+      allow create: if signed() && base(request.resource.data) && (matched(request.resource.data) || invited(request.resource.data));
+
+      function idx() { return resource.data.players[0] == me() ? 0 : 1; }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function accept() {
+        return resource.data.status == 'invited' && resource.data.host != me()
+          && changed().hasOnly(['status','lastMoveAt'])
+          && request.resource.data.status == 'playing' && request.resource.data.lastMoveAt == request.time;
+      }
+      function move() {
+        let k = resource.data.moves.size();
+        return changed().hasOnly(['moves','turn','lastMoveAt','drawB','drawW'])
+          && resource.data.turn == idx() && request.resource.data.turn == 1 - idx()
+          && request.resource.data.moves.size() == k + 1
+          && request.resource.data.moves[k] is string && request.resource.data.moves[k].size() <= 5
+          && (k == 0 || request.resource.data.moves[0:k] == resource.data.moves)
+          && request.resource.data.lastMoveAt == request.time
+          && request.resource.data.drawB == false && request.resource.data.drawW == false;
+      }
+      function drawFlag() {
+        return (idx() == 0 && changed().hasOnly(['drawB']) && request.resource.data.drawB == true)
+          || (idx() == 1 && changed().hasOnly(['drawW']) && request.resource.data.drawW == true);
+      }
+      function settled() {
+        return resource.data.rated == false
+          || (profAfter(resource.data.players[0]).lastGame == id && profAfter(resource.data.players[1]).lastGame == id);
+      }
+      // 終局は「負けた本人が認める」「相手の時間切れ」「双方が引き分けを認める」のどれか
+      function finish() {
+        let n = request.resource.data;
+        return changed().hasOnly(['status','winner','reason']) && n.status == 'done' && settled() && (
+          n.winner == 1 - idx()
+          || (n.winner == idx() && n.reason == 'time' && resource.data.per > 0 && resource.data.turn == 1 - idx()
+              && request.time > resource.data.lastMoveAt + duration.value(resource.data.per + 4, 's'))
+          || (n.winner == -1 && resource.data.drawB && resource.data.drawW));
+      }
+      allow update: if signed() && me() in resource.data.players
+        && (accept() || (resource.data.status == 'playing' && (move() || drawFlag() || finish())));
+      allow delete: if signed() && me() in resource.data.players && resource.data.status == 'invited';
+    }
+
+    // リバーシ・チェス・囲碁。会員とフレンドは共通、レートと対局はゲームごと
+    match /arena/{ga} {
+      function st(u) { return get(/databases/$(db)/documents/arena/$(ga)/stats/$(u)).data; }
+      function stA(u) { return getAfter(/databases/$(db)/documents/arena/$(ga)/stats/$(u)).data; }
+      function gm(i) { return get(/databases/$(db)/documents/arena/$(ga)/games/$(i)).data; }
+      function gmA(i) { return getAfter(/databases/$(db)/documents/arena/$(ga)/games/$(i)).data; }
+      function dl(w, l) {
+        let d = math.floor(16.0 + (l - w) * 0.04);
+        return d < 1 ? 1 : (d > 31 ? 31 : d);
+      }
+      match /stats/{uid} {
+        allow read: if true;
+        allow create: if signed() && me() == uid && ga in ['reversi','chess','go']
+          && request.resource.data.keys().hasOnly(['rating','peak','wins','losses','draws','lastGame'])
+          && request.resource.data.rating == 1500 && request.resource.data.peak == 1500
+          && request.resource.data.wins == 0 && request.resource.data.losses == 0 && request.resource.data.draws == 0
+          && request.resource.data.lastGame == ''
+          && exists(/databases/$(db)/documents/profiles/$(uid));
+        allow update: if signed() && res(uid);
+        allow delete: if signed() && me() == uid;
+        function res(uid) {
+          let n = request.resource.data;
+          let o = resource.data;
+          let g0 = gm(n.lastGame);
+          let g1 = gmA(n.lastGame);
+          let i = g0.players[0] == uid ? 0 : 1;
+          let d = g1.winner == 0 ? dl(g0.ratings[0], g0.ratings[1]) : dl(g0.ratings[1], g0.ratings[0]);
+          return n.diff(o).affectedKeys().hasOnly(['rating','peak','wins','losses','draws','lastGame'])
+            && g0.status == 'playing' && g1.status == 'done' && g0.rated == true
+            && uid in g0.players && me() in g0.players
+            && n.rating == (g1.winner == -1 ? o.rating : (g1.winner == i ? o.rating + d : o.rating - d))
+            && n.peak == (n.rating > o.peak ? n.rating : o.peak)
+            && n.wins == o.wins + (g1.winner == i ? 1 : 0)
+            && n.losses == o.losses + (g1.winner == 1 - i ? 1 : 0)
+            && n.draws == o.draws + (g1.winner == -1 ? 1 : 0);
+        }
+      }
+      // 対戦相手を探している人
+      match /queue/{uid} {
+        allow read: if signed();
+        allow create: if signed() && me() == uid && request.resource.data.gameId == '' && request.resource.data.seen == request.time;
+        allow update: if signed() && (
+          (me() == uid && resource.data.gameId == '' && request.resource.data.gameId == '' && request.resource.data.seen == request.time)
+          || (me() != uid && resource.data.gameId == ''
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gameId'])
+            && getAfter(/databases/$(db)/documents/arena/$(ga)/games/$(request.resource.data.gameId)).data.players.hasAll([uid, me()])));
+        allow delete: if signed() && me() == uid;
+      }
+
+      match /games/{id} {
+        allow get, list: if signed() && me() in resource.data.players;
+
+        function base(n) {
+          return n.keys().hasOnly(['players','names','ratings','kind','rated','per','moves','turn','status','winner','reason','opt','drawB','drawW','host','pair','lastMoveAt','createdAt'])
+            && n.players.size() == 2 && n.players[0] != n.players[1] && me() in n.players && n.host == me()
+            && n.moves.size() == 0 && n.turn == 0 && n.winner == -2 && n.reason == ''
+            && n.drawB == false && n.drawW == false && n.lastMoveAt == request.time
+            && n.names[0] == prof(n.players[0]).username && n.names[1] == prof(n.players[1]).username
+            && n.ratings.size() == 2 && n.opt is string && n.opt.size() <= 2;
+        }
+        function other(n) { return n.players[0] == me() ? n.players[1] : n.players[0]; }
+        function matched(n) {
+          return n.kind == 'random' && n.rated == true && n.opt == (ga == 'go' ? '9' : '')
+            && n.ratings[0] == st(n.players[0]).rating && n.ratings[1] == st(n.players[1]).rating && n.per == 60 && n.status == 'playing'
+            && get(/databases/$(db)/documents/arena/$(ga)/queue/$(other(n))).data.gameId == ''
+            && getAfter(/databases/$(db)/documents/arena/$(ga)/queue/$(other(n))).data.gameId == id;
+        }
+        function invited(n) {
+          let f = get(/databases/$(db)/documents/friends/$(n.pair)).data;
+          return n.kind == 'friend' && n.rated == false && n.per in [0, 30, 60, 180] && n.status == 'invited'
+            && f.status == 'accepted' && f.users.hasAll(n.players);
+        }
+        allow create: if signed() && base(request.resource.data) && (matched(request.resource.data) || invited(request.resource.data));
+
+        function idx() { return resource.data.players[0] == me() ? 0 : 1; }
+        function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+        function accept() {
+          return resource.data.status == 'invited' && resource.data.host != me()
+            && changed().hasOnly(['status','lastMoveAt'])
+            && request.resource.data.status == 'playing' && request.resource.data.lastMoveAt == request.time;
+        }
+        function move() {
+          let k = resource.data.moves.size();
+          return changed().hasOnly(['moves','turn','lastMoveAt','drawB','drawW'])
+            && resource.data.turn == idx() && request.resource.data.turn == 1 - idx()
+            && request.resource.data.moves.size() == k + 1
+            && request.resource.data.moves[k] is string && request.resource.data.moves[k].size() <= 5
+            && (k == 0 || request.resource.data.moves[0:k] == resource.data.moves)
+            && request.resource.data.lastMoveAt == request.time
+            && request.resource.data.drawB == false && request.resource.data.drawW == false;
+        }
+        function drawFlag() {
+          return (idx() == 0 && changed().hasOnly(['drawB']) && request.resource.data.drawB == true)
+            || (idx() == 1 && changed().hasOnly(['drawW']) && request.resource.data.drawW == true);
+        }
+        function settled() {
+          return resource.data.rated == false
+            || (stA(resource.data.players[0]).lastGame == id && stA(resource.data.players[1]).lastGame == id);
+        }
+        // 終局は「負けた本人が認める」「相手の時間切れ」「双方が引き分けを認める」のどれか
+        function finish() {
+          let n = request.resource.data;
+          return changed().hasOnly(['status','winner','reason']) && n.status == 'done' && settled() && (
+            n.winner == 1 - idx()
+            || (n.winner == idx() && n.reason == 'time' && resource.data.per > 0 && resource.data.turn == 1 - idx()
+                && request.time > resource.data.lastMoveAt + duration.value(resource.data.per + 4, 's'))
+            || (n.winner == -1 && resource.data.drawB && resource.data.drawW));
+        }
+        allow update: if signed() && me() in resource.data.players
+          && (accept() || (resource.data.status == 'playing' && (move() || drawFlag() || finish())));
+        allow delete: if signed() && me() in resource.data.players && resource.data.status == 'invited';
+      }
+
+    }
+
+    // ==== ぎりぎり(自己ベストと「今日の10本」) ====
+    match /giri/{uid} {
+      allow read: if true;
+      allow create, update: if signed() && me() == uid && exists(/databases/$(db)/documents/profiles/$(uid)) && grOk(request.resource.data);
+      allow delete: if signed() && me() == uid;
+      // 記録は下げられず、前の保存から10秒以上あける
+      function grOk(n) {
+        let o = resource == null ? {'best':0,'plays':0,'kami':0,'at':timestamp.value(0)} : resource.data;
+        return n.keys().hasOnly(['best','plays','kami','at']) && n.at == request.time && request.time > o.at + duration.value(10, 's')
+          && n.best is int && n.best >= o.best && n.best <= 200000 && n.plays == o.plays + 1
+          && n.kami is int && n.kami >= o.kami && n.kami <= 500;
+      }
+    }
+    match /giriday/{day}/s/{uid} {
+      allow read: if true;
+      function today() {
+        let t = timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.time > t - duration.value(15, 'h') && request.time < t + duration.value(40, 'h');
+      }
+      allow create: if signed() && me() == uid && today() && exists(/databases/$(db)/documents/profiles/$(uid))
+        && request.resource.data == {'score': 0, 'done': false, 'at': request.time};
+      allow update: if signed() && me() == uid && resource.data.done == false && request.resource.data.done == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score','done'])
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 7500
+        && request.time > resource.data.at + duration.value(12, 's');
+    }
+
+    // ==== ももんがスイング ====
+    match /momo/{uid} {
+      allow read: if true;
+      allow create, update: if signed() && me() == uid && exists(/databases/$(db)/documents/profiles/$(uid)) && moOk(request.resource.data);
+      allow delete: if signed() && me() == uid;
+      // 記録は下げられず、前の保存から10秒以上あける
+      function moOk(n) {
+        let o = resource == null ? {'best':0,'plays':0,'dist':0,'at':timestamp.value(0)} : resource.data;
+        return n.keys().hasOnly(['best','plays','dist','at']) && n.at == request.time && request.time > o.at + duration.value(10, 's')
+          && n.best is int && n.best >= o.best && n.best <= 200000 && n.plays == o.plays + 1
+          && n.dist is int && n.dist >= o.dist && n.dist <= 100000;
+      }
+    }
+
+    // ==== NICE SHOT(ビリヤード・ミニゴルフ・エアホッケー・卓球) ====
+    match /sports/{sp} {
+      function rm(i) { return get(/databases/$(db)/documents/rooms/$(i)).data; }
+      function rmA(i) { return getAfter(/databases/$(db)/documents/rooms/$(i)).data; }
+      match /stats/{uid} {
+        allow read: if true;
+        allow create: if signed() && me() == uid && sp in ['billiards','golf','hockey','pong']
+          && request.resource.data == {'rating':1500,'peak':1500,'wins':0,'losses':0,'draws':0,'lastGame':'','pts':0,'best':0}
+          && exists(/databases/$(db)/documents/profiles/$(uid));
+        allow update: if signed() && (spRes(uid) || (me() == uid && spSolo()));
+        allow delete: if signed() && me() == uid;
+        // CPU戦の点は一度に5点まで、20秒以上あける。ゴルフの記録は9ホールで9打以上、良くなるときだけ
+        function spSolo() {
+          let n = request.resource.data;
+          let o = resource.data;
+          return n.diff(o).affectedKeys().hasOnly(['pts','ptAt','best'])
+            && n.pts is int && (n.pts == o.pts || (n.pts > o.pts && n.pts <= o.pts + 5 && n.ptAt == request.time
+              && request.time > o.get('ptAt', timestamp.value(0)) + duration.value(20, 's')))
+            && n.best is int && (n.best == o.best || (sp == 'golf' && n.best >= 9 && n.best <= 72 && (o.best == 0 || n.best < o.best)));
+        }
+        function spDl(w, l) {
+          let d = math.floor(16.0 + (l - w) * 0.04);
+          return d < 1 ? 1 : (d > 31 ? 31 : d);
+        }
+        function spRes(uid) {
+          let n = request.resource.data;
+          let o = resource.data;
+          let g0 = rm(n.lastGame);
+          let g1 = rmA(n.lastGame);
+          let i = g0.players[0] == uid ? 0 : 1;
+          let d = g1.winner == 0 ? spDl(g0.ratings[0], g0.ratings[1]) : spDl(g0.ratings[1], g0.ratings[0]);
+          return n.diff(o).affectedKeys().hasOnly(['rating','peak','wins','losses','draws','lastGame'])
+            && g0.game == sp && g0.status == 'playing' && g1.status == 'done' && g0.rated == true
+            && uid in g0.players && me() in g0.players
+            && n.rating == (g1.winner == -1 ? o.rating : (g1.winner == i ? o.rating + d : o.rating - d))
+            && n.peak == (n.rating > o.peak ? n.rating : o.peak)
+            && n.wins == o.wins + (g1.winner == i ? 1 : 0)
+            && n.losses == o.losses + (g1.winner == 1 - i ? 1 : 0)
+            && n.draws == o.draws + (g1.winner == -1 ? 1 : 0);
+        }
+      }
+      match /queue/{uid} {
+        allow read: if signed();
+        allow create: if signed() && me() == uid && request.resource.data.room == '' && request.resource.data.seen == request.time;
+        allow update: if signed() && (
+          (me() == uid && resource.data.room == '' && request.resource.data.room == '' && request.resource.data.seen == request.time)
+          || (me() != uid && resource.data.room == ''
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['room'])
+            && rmA(request.resource.data.room).players.hasAll([uid, me()]) && rmA(request.resource.data.room).game == sp));
+        allow delete: if signed() && me() == uid;
+      }
+    }
+    match /rooms/{id} {
+      function spSt(g, u) { return get(/databases/$(db)/documents/sports/$(g)/stats/$(u)).data; }
+      function spStA(g, u) { return getAfter(/databases/$(db)/documents/sports/$(g)/stats/$(u)).data; }
+      function seat() { return resource.data.players[0] == me() ? 0 : 1; }
+      function chg() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      allow get, list: if signed() && me() in resource.data.players;
+      allow create: if signed() && roomOk(request.resource.data) && (paired(request.resource.data) || asked(request.resource.data));
+      function roomOk(n) {
+        return n.keys().hasOnly(['game','players','names','ratings','kind','rated','status','winner','reason','host','pair','opt','d0','d1','h0','h1','createdAt'])
+          && n.game in ['billiards','golf','hockey','pong'] && n.players.size() == 2 && n.players[0] != n.players[1]
+          && me() in n.players && n.host == me() && n.winner == -2 && n.reason == '' && n.d0 == false && n.d1 == false
+          && n.h0 == request.time && n.h1 == request.time && n.createdAt == request.time && n.opt is int
+          && n.names[0] == prof(n.players[0]).username && n.names[1] == prof(n.players[1]).username;
+      }
+      function paired(n) {
+        let ot = n.players[0] == me() ? n.players[1] : n.players[0];
+        return n.kind == 'random' && n.rated == true && n.status == 'playing' && n.opt == 0
+          && n.ratings[0] == spSt(n.game, n.players[0]).rating && n.ratings[1] == spSt(n.game, n.players[1]).rating
+          && get(/databases/$(db)/documents/sports/$(n.game)/queue/$(ot)).data.room == ''
+          && getAfter(/databases/$(db)/documents/sports/$(n.game)/queue/$(ot)).data.room == id;
+      }
+      function asked(n) {
+        let f = get(/databases/$(db)/documents/friends/$(n.pair)).data;
+        return n.kind == 'friend' && n.rated == false && n.status == 'invited' && f.status == 'accepted' && f.users.hasAll(n.players);
+      }
+      function took() {
+        return resource.data.status == 'invited' && resource.data.host != me() && chg().hasOnly(['status','h0','h1'])
+          && request.resource.data.status == 'playing' && request.resource.data.h0 == request.time && request.resource.data.h1 == request.time;
+      }
+      function beat() {
+        return (seat() == 0 && chg().hasOnly(['h0']) && request.resource.data.h0 == request.time)
+          || (seat() == 1 && chg().hasOnly(['h1']) && request.resource.data.h1 == request.time)
+          || (seat() == 0 && chg().hasOnly(['d0']) && request.resource.data.d0 == true)
+          || (seat() == 1 && chg().hasOnly(['d1']) && request.resource.data.d1 == true);
+      }
+      function done() {
+        let n = request.resource.data;
+        let o = resource.data;
+        return chg().hasOnly(['status','winner','reason']) && n.status == 'done'
+          && (o.rated == false || (spStA(o.game, o.players[0]).lastGame == id && spStA(o.game, o.players[1]).lastGame == id))
+          // 終わりは「負けた本人が認める」「相手の接続が切れて25秒」「双方が引き分けを認める」のどれか
+          && (n.winner == 1 - seat()
+            || (n.winner == seat() && n.reason == 'left' && request.time > (seat() == 0 ? o.h1 : o.h0) + duration.value(25, 's'))
+            || (n.winner == -1 && o.d0 && o.d1));
+      }
+      allow update: if signed() && me() in resource.data.players && (took() || (resource.data.status == 'playing' && (beat() || done())));
+      allow delete: if signed() && me() in resource.data.players && resource.data.status == 'invited';
+      match /msg/{m} {
+        allow read: if signed() && me() in resource.data.users;
+        allow create: if signed() && request.resource.data.keys().hasOnly(['from','users','n','d','at'])
+          && request.resource.data.d is string && request.resource.data.d.size() < 20000 && request.resource.data.n is int
+          && request.resource.data.users == get(/databases/$(db)/documents/rooms/$(id)).data.players
+          && request.resource.data.users[request.resource.data.from] == me()
+          && get(/databases/$(db)/documents/rooms/$(id)).data.status == 'playing' && request.resource.data.at == request.time;
+      }
+    }
+
+    // ==== かさね2048(自己ベストと「今日の盤」) ====
+    match /kasane/{uid} {
+      allow read: if true;
+      allow create, update: if signed() && me() == uid && exists(/databases/$(db)/documents/profiles/$(uid)) && ksOk(request.resource.data);
+      allow delete: if signed() && me() == uid;
+      // 記録は下げられない
+      function ksOk(n) {
+        let o = resource == null ? {'best':0,'best3':0,'best5':0,'tile':0,'plays':0} : resource.data;
+        return n.keys().hasOnly(['best','best3','best5','tile','plays','at']) && n.at == request.time
+          && n.best is int && n.best >= o.best && n.best <= 4000000
+          && n.best3 is int && n.best3 >= o.best3 && n.best3 <= 100000
+          && n.best5 is int && n.best5 >= o.best5 && n.best5 <= 40000000
+          && n.tile is int && n.tile >= o.tile && n.tile <= 131072
+          && n.plays is int && n.plays >= o.plays && n.plays <= o.plays + 1;
+      }
+    }
+    match /kasaneday/{day}/s/{uid} {
+      allow read: if true;
+      function today() {
+        let t = timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.time > t - duration.value(15, 'h') && request.time < t + duration.value(40, 'h');
+      }
+      allow create, update: if signed() && me() == uid && today() && exists(/databases/$(db)/documents/profiles/$(uid))
+        && request.resource.data.keys().hasOnly(['score','at']) && request.resource.data.at == request.time
+        && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 4000000
+        && (resource == null || request.resource.data.score > resource.data.score);
+    }
+
+  }
+}
