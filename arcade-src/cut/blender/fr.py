@@ -130,7 +130,7 @@ def vase():
     light();c=cam((0,0,20),(0,0,0),ortho=2.2);shot(O+'shard.png',600,440,True)
 def bg(k):
     rs(30)
-    if k==0:box((0,0,-1),(20,20,.3),mat('#1c1e22',.55,bump=.5,scale=3.2,col2='#26292e',noise=2,coat=.15),0);area((-5,7,6),(0,0,0),520,3,'#dfe8ff');world('#3a4456','#101216',.35)
+    if k==0:box((0,0,-1),(20,20,.3),mat('#23272d',.72,bump=.55,scale=3.2,col2='#2f343b',noise=2),0);area((-9,12,7),(0,0,0),3200,7,'#dfe8ff');world('#4a566c','#181c22',.6)
     if k==1:[box((0,(i-4.5)*1.5,-1),(20,1.47,.3),mat('#5a3a24',.45,wood=True,col2='#38200f',coat=.4,noise=1.2+i*.2),.03) for i in range(10)];area((-5,7,6),(0,0,0),620,3,'#ffe8cc');world('#4a4038','#1c1410',.4)
     if k==2:box((0,0,-1),(20,20,.3),mat('#dcd8d0',.18,coat=.8,col2='#a8a49c',noise=1.3,bump=.02),0);area((-5,7,6),(0,0,0),420,3,'#ffffff');world('#c8d0dc','#8a8680',.5)
     if k==3:box((0,0,-1),(20,20,.3),mat('#1f4a44',.75,bump=.35,scale=26,col2='#19403a',noise=5),0);area((-5,7,6),(0,0,0),620,3,'#eaffe8');world('#2a4a44','#0c1c1a',.4)

@@ -10,7 +10,7 @@ export class Game{
     this.sv=this.t;this.nx=this.t+Math.max(...this.Q.map(q=>q.t))+lerp(2.1,.85,d)+R()*.3}
   step(dt0){if(this.over)return;const k=(this.slow>0?.42:1)*(this.mode==='cl'?1+clamp((this.wave-14)/70,0,.75):1),dt=dt0*k;this.slow=Math.max(0,this.slow-dt0);this.dbl=Math.max(0,this.dbl-dt0);this.t+=dt;if(this.T>0){this.T-=dt0;if(this.T<=0){this.T=0;this.over='時間です'}}
     if(this.t>=this.nx||this.wave>0&&!this.F.length&&!(this.Q?.length)&&this.nx-this.t>.45)this.next();if(this.Q)this.Q=this.Q.filter(q=>{if(this.t-this.sv<q.t)return true;this.toss(q.k,q);this.ev.push(['toss',q.k]);return false});
-    for(const f of this.F){f.vy+=GR*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.a+=f.w*dt}this.F=this.F.filter(f=>{if(f.y>this.H+f.r*1.5&&f.vy>0||f.x<-f.r*2.2&&f.vx<0||f.x>this.W+f.r*2.2&&f.vx>0){if(f.k!=='vase'&&this.mode==='cl'){this.life--;this.ev.push(['drop',f.x]);if(this.life<=0)this.over='3つ落とした'}return false}return true});
+    for(const f of this.F){f.vy+=GR*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.a+=f.w*dt}this.F=this.F.filter(f=>{if(f.y>this.H+f.r*1.5&&f.vy>0||f.x<-f.r*2.2&&f.vx<0||f.x>this.W+f.r*2.2&&f.vx>0){if(f.k!=='vase'&&this.mode==='cl'&&(this.cut>2||this.wave>9)){this.life--;this.ev.push(['drop',f.x]);if(this.life<=0)this.over='3つ落とした'}return false}return true});
     if(this.cb.length&&this.t-this.cb.at(-1).t>.22*Math.max(1,k))this.combo()}
   combo(){const n=this.cb.length;if(n>=3){const b=this.cb.at(-1);this.score+=n*(this.dbl>0?2:1);this.best=Math.max(this.best,n);this.ev.push(['combo',n,b.x,b.y])}this.cb=[]}
   // 指の動きの線分で切る
