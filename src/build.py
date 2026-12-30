@@ -32,7 +32,7 @@ def page(title,desc,path,img,body,search,attr=''):
 acc=[g for g in L if 'l' in g['k']];T=[]
 def out(p,t):
     # 絵の版
-    t=__import__('re').sub(r'(/img/(?:run|io)(?:-c)?\.webp)',lambda m:m[1]+'?b94698',t)
+    t=__import__('re').sub(r'(/img/(?:run|io)(?:-c)?\.webp)',lambda m:m[1]+'?cb98de',t)
     os.makedirs(os.path.dirname(O+p),exist_ok=True);open(O+p,'w').write(t);T.append(t)
 scenes=''.join(f'<article class="scene" style="--x:{x}"><img src="/img/top-{i}.webp" alt="" width="1920" height="1080"{"" if n==0 else " loading=lazy"}><div class="say"><h2>{"<img src=/img/gear-logo.webp alt=ギアドラフト width=900 height=390>" if i=="gear" else by[i]["name"]}</h2><p>{by[i]["sub"]}</p><a class="go" href="/play/{i}/" aria-label="{by[i]["name"]}を遊ぶ">{PLAY}遊ぶ</a></div></article>' for n,(i,x) in enumerate(TOP))
 secs=''.join(f'<section class="list" id="{s}"><h2>{n}</h2><div class="row">'+''.join(cell(i,w[k],(len(l)%2 and k==0),w[k]==3) for k,i in enumerate(l))+'</div></section>' for s,n,l,w in SEC)
