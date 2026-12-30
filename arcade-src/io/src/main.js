@@ -42,7 +42,7 @@ const pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h
 function dust(x,z,n,sp,c='#d9bd8c',sz=1,y=.4){cc.set(c);for(let i=0;i<n;i++){const p=pp.find(p=>p.t<=0);if(!p)return;Object.assign(p,{t:rnd(.35,.8),x,y,z,vx:rnd(-1,1)*sp,vy:rnd(.1,.8)*sp,vz:rnd(-1,1)*sp,s:sz*rnd(.5,1.2),r:cc.r,g:cc.g,b:cc.b});p.l=p.t}}
 function parts(dt){for(let i=0;i<PN2;i++){const p=pp[i];if(p.t>0){p.t-=dt;const k=Math.exp(-3*dt);p.vx*=k;p.vy*=k;p.vz*=k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const q=Math.max(0,p.t/p.l);pa.set([p.x,p.y,p.z],i*3);pc.set([p.r,p.g,p.b,q*.6],i*4);ps[i]=p.s*(1.6-q*.6)}else ps[i]=0}for(const k in pg.attributes)pg.attributes[k].needsUpdate=true}
 // ---- 蛇
-const len=m=>Math.min(150,5.5+Math.pow(m,.70)*1.02),rad=m=>Math.min(1.75,.46+Math.sqrt(m)*.036),SP=10.5,BS=1.85;
+const len=m=>Math.min(150,5.5+Math.pow(m,.70)*1.02),rad=m=>Math.min(1.75,.46+Math.sqrt(m)*.036),SP=11.5,BS=1.9;
 let sn=[],me=null,rows=[],grid=new Map();const GC=4,gk=(x,z)=>(Math.floor(x/GC)+99)*500+Math.floor(z/GC)+99;
 function spawn(o){const row=rows.pop();if(row===undefined)return null;const s=Object.assign({row,hi:0,e:0,m:10,ph:0,a:0,ta:0,sp:SP,boost:false,pow:{},kills:0,k:1,think:Math.random()*.1,sk:0,x:0,z:0,name:'',inv:1.5,eat:0},o);s.L=len(s.m);s.r=rad(s.m);const d=SN.data,b=row*PN*2;
   // 体は後ろへ、ゆるく曲げて置く
@@ -77,8 +77,8 @@ function step(dt){G.t+=dt;
   if(G.mode==='last'&&G.state==='play'&&run.time>12)G.rad=Math.max(13,G.rad-dt*(.52+run.time*.0012));UG.uR.value=G.rad;
   for(const s of sn){if(s.dead){s.dead+=dt;s.k=Math.max(0,1-s.dead*2.4);s.y=-s.dead*1.6*s.r;continue}
     if(s.ai&&(s.think-=dt)<0){s.think=.09+Math.random()*.05;brain(s)}
-    for(const k in s.pow)if(s.pow[k]>0)s.pow[k]-=dt;s.inv-=dt;const bo=s.boost&&(s.m>12||s.pow.wind>0);const v=(SP+Math.min(1.6,s.m*.002))*(bo?BS:1);s.sp+=(v-s.sp)*Math.min(1,dt*7);
-    const tr=(4.7-Math.min(2.2,s.r*1.25))*(bo?.86:1),da=wrap(s.ta-s.a);s.a+=clamp(da,-tr*dt,tr*dt);
+    for(const k in s.pow)if(s.pow[k]>0)s.pow[k]-=dt;s.inv-=dt;const bo=s.boost&&(s.m>12||s.pow.wind>0);const v=(SP+Math.min(1.6,s.m*.002))*(bo?BS:1);s.sp+=(v-s.sp)*Math.min(1,dt*(s===me?16:7));
+    const tr=s===me?(9.2-Math.min(3.6,(s.r-.5)*3))*(bo?.85:1):(5.2-Math.min(2.2,s.r*1.25))*(bo?.86:1),da=wrap(s.ta-s.a);s.a+=clamp(da,-tr*dt,tr*dt);
     const mv=s.sp*dt;s.x+=Math.cos(s.a)*mv;s.z+=Math.sin(s.a)*mv;s.ph+=mv*1.35/s.r;s.e+=mv;const D=SN.data,b=s.row*PN*2;while(s.e>=DS){s.e-=DS;s.hi=(s.hi+1)&(PN-1);D[b+s.hi*2]=s.x-Math.cos(s.a)*s.e;D[b+s.hi*2+1]=s.z-Math.sin(s.a)*s.e}
     if(bo&&!(s.pow.wind>0)){s.m=Math.max(10,s.m-dt*(1.6+s.m*.012));s.bd=(s.bd||0)+dt;if(s.bd>.34){s.bd=0;at(s,s.L-.4,q2);const f=addF(0,q2[0],q2[1]);if(f)f.m=.6}}
     if(bo&&Math.random()<dt*22)dust(s.x-Math.cos(s.a)*2*s.r,s.z-Math.sin(s.a)*2*s.r,1,2,'#dcc394',.9+s.r*.7,.2);
@@ -112,28 +112,29 @@ G.runData=()=>run;G.art={rat:(x,z,a)=>rats.push({x,z,a,v:0,t:9}),reset,spawn,add
 const cp=new THREE.Vector3(0,20,20),ct=new THREE.Vector3(),p3=new THREE.Vector3();let zoom=22;
 function camera(dt){const land=cv.clientWidth>cv.clientHeight;if(G.cam)return G.cam(cam);
   if(G.state==='home'){const s=G.show,k=land?1.15:1.75,a=G.t*.05+.5;p3.set(s.x+Math.cos(a)*9*k,6.2*k,s.z+Math.sin(a)*9*k);cp.lerp(p3,Math.min(1,dt*3));const q=land?(ui.open?1:-1)*3.4:0;ct.lerp(p3.set(s.x+Math.sin(a)*q,land?.8:(ui.open?-1.6:-.6),s.z-Math.cos(a)*q),Math.min(1,dt*4));cam.fov=40}
-  else if(me){const z=(land?22:30)+me.r*(land?11:13)+(me.bo?2:0);zoom+=(z-zoom)*Math.min(1,dt*1.6);const lx=Math.cos(me.a)*zoom*.10,lz=Math.sin(me.a)*zoom*.10;p3.set(me.x+lx,0,me.z+lz);ct.lerp(p3,Math.min(1,dt*7));const s=shake*shake*1.2;cp.set(ct.x+rnd(-s,s),zoom*.93,ct.z+zoom*.5+rnd(-s,s));cam.fov=44}
+  else if(me){const z=(land?22:30)+me.r*(land?11:13)+(me.bo?2:0);zoom+=(z-zoom)*Math.min(1,dt*1.6);p3.set(me.x,0,me.z);const kf=1-Math.exp(-dt*22);if(ct.distanceToSquared(p3)>900)ct.copy(p3);else ct.lerp(p3,kf);const s=shake*shake*1.2;cp.set(ct.x+rnd(-s,s),zoom*.93,ct.z+zoom*.5+rnd(-s,s));cam.fov=44}
   shake=Math.max(0,shake-dt*1.6);cam.position.copy(cp);cam.lookAt(ct.x,ct.y,ct.z);cam.updateProjectionMatrix();const v=G.state==='home'?16:zoom*(land?1.25:.95),c=sun.shadow.camera;sun.target.position.set(ct.x,0,ct.z-(G.state==='home'?0:zoom*.1));sun.position.set(ct.x-26,44,ct.z-18);if(Math.abs(c.right-v)>1){c.left=c.bottom=-v;c.right=c.top=v;c.near=1;c.far=110;c.updateProjectionMatrix()}}
 const o3=new THREE.Object3D();
 function draw(dt){const vx=ct.x,vz=ct.z,vr=(G.state==='home'?55:zoom*1.75)**2,cnt=FD.map(()=>0);for(const f of food){if((f.x-vx)**2+(f.z-vz)**2>vr)continue;const p=FI[f.k],i=cnt[f.k];if(i>=420)continue;const k=f.s*Math.min(1,f.t*5+.05);if(f.k===5){o3.position.set(f.x,.62*k,f.z);o3.rotation.set(0,G.t*2.2+f.r,0)}else{o3.position.set(f.x,FD[f.k][2]*.46*k,f.z);o3.rotation.set(f.r*.7,f.r*3,f.r)}o3.scale.setScalar(k*(f.k===5?1.15:1.35));o3.updateMatrix();for(const m of p)m.setMatrixAt(i,o3.matrix);cnt[f.k]++}FI.forEach((p,k)=>p.forEach(m=>{m.count=cnt[k];m.instanceMatrix.needsUpdate=true}));
   if(Math.hypot(SCN.x-vx,SCN.z-vz)>2.5||SCN.x===undefined||SCN.r!==(vr>3000)){SCN.x=vx;SCN.z=vz;SCN.r=vr>3000;const q=(Math.sqrt(vr)+16)**2;for(const{p,l}of SCN){let i=0;for(const e of l)if((e.x-vx)**2+(e.z-vz)**2<q){for(const m of p)m.setMatrixAt(i,e.m);i++}for(const m of p){m.count=i;m.instanceMatrix.needsUpdate=true}}}
   let n=0;for(const r of rats){o3.position.set(r.x,Math.abs(Math.sin(G.t*20+r.x))*.1*(r.v/8),r.z);o3.rotation.set(0,-r.a+RY,0);o3.scale.setScalar(1.55);o3.updateMatrix();RI.forEach(m=>m.setMatrixAt(n,o3.matrix));n++}RI.forEach(m=>{m.count=n;m.instanceMatrix.needsUpdate=true});
   n=0;for(const v of vases){o3.position.set(v.x,0,v.z);o3.rotation.set(0,v.r+G.t*.6,0);o3.scale.setScalar(.78);o3.updateMatrix();VI.forEach(m=>m.setMatrixAt(n,o3.matrix));n++}VI.forEach(m=>{m.count=n;m.instanceMatrix.needsUpdate=true});
-  SN.draw(sn.filter(s=>(s.x-vx)**2+(s.z-vz)**2<(Math.sqrt(vr)+s.L)**2).map(s=>{s.lift=s===me?.25:s.show?.55+.25*Math.sin(G.t*1.3):.08;return s}),G.t);UG.uT.value=G.t}
+  SN.draw(sn.filter(s=>(s.x-vx)**2+(s.z-vz)**2<(Math.sqrt(vr)+s.L)**2).map(s=>{s.lift=s===me?.25:s.show?.3+.12*Math.sin(G.t*1.3):.08;return s}),G.t);UG.uT.value=G.t}
 const RY=Math.PI/2;
 let pr=1,lt=performance.now(),fps=60,acc=0,hudT=0;
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=w/h;pm.uniforms.h.value=h*pr*1.1;document.body.classList.toggle('land',w>h)}
 function loop(now){requestAnimationFrame(loop);const raw=(now-lt)/1000;lt=now;if(raw<=0)return;const real=Math.min(.05,raw);fps=lerp(fps,1/raw,.04);acc+=raw;if(acc>2.5&&document.visibilityState==='visible'){acc=0;const mx=Math.min(devicePixelRatio||1,1.75);if(fps<44&&pr>.75){pr=Math.max(.7,pr-.18);size()}else if(fps>57&&pr<mx-.05&&!G.lock){pr=Math.min(mx,pr+.1);size()}}
   if(G.state==='load'||G.state==='pause')return;if(slow>0)slow-=real;const dt=real*G.ts*(slow>0?.45:1);
-  if(G.state==='play'&&!me.dead){run.time+=dt;if(joy.kx||joy.ky)me.ta=Math.atan2(joy.ky,joy.kx);else if(joy.x||joy.y)me.ta=Math.atan2(joy.y,joy.x);me.boost=joy.b}else if(me&&!me.dead)me.boost=false;
+  if(G.state==='play'&&!me.dead){run.time+=dt;if(joy.mouse&&joy.id===null&&!(joy.kx||joy.ky))aim();if(joy.kx||joy.ky)me.ta=Math.atan2(joy.ky,joy.kx);else if(joy.x||joy.y)me.ta=Math.atan2(joy.y,joy.x);me.boost=joy.b}else if(me&&!me.dead)me.boost=false;
   const n=Math.max(1,Math.ceil(dt/.022));if(G.state!=='art')for(let i=0;i<n;i++)step(dt/n);
   if(G.show&&G.state==='home'){const s=G.show;s.inv=9;s.ta=s.a+.55+Math.sin(G.t*.5)*.5;s.m=70}
   if(G.state==='play'&&me.dead){G.ts=Math.min(1,G.ts+real*.6);if(me.dead>1.15)G.end()}
   parts(dt);camera(real);draw(dt);R.render(S,cam);
   if(G.state==='play'&&(hudT-=real)<0){hudT=.1;const l=sn.filter(s=>!s.dead).sort((a,b)=>b.m-a.m),rk=l.indexOf(me)+1;if(rk===1)run.rankT+=.1;ui.hud(run,me,l,rk,G);const done=save.track({eat:run.eat,kill:run.kill,size:run.size,rat:run.rat,graze:run.graze,vase:run.vase,time:run.time,multi:run.kill,rank:run.rankT,get _0(){return run.m0||0},set _0(v){run.m0=v},get _1(){return run.m1||0},set _1(v){run.m1=v},get _2(){return run.m2||0},set _2(v){run.m2=v}});done.forEach(t=>{ui.mission(t);sfx('level_up',1,.7)})}}
 // ---- 操作
-cv.addEventListener('pointerdown',e=>{audio();if(G.state!=='play')return;if(e.pointerType==='mouse'){joy.mouse=true;joy.b=true;return}if(joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;ui.joy(e.clientX,e.clientY,0,0)}else joy.b2=joy.b=true});
-addEventListener('pointermove',e=>{if(G.state!=='play')return;if(e.pointerType==='mouse'){const x=e.clientX-innerWidth/2,y=e.clientY-innerHeight*.52;if(Math.hypot(x,y)>18){joy.x=x;joy.y=y*1.12}return}if(e.pointerId!==joy.id)return;let x=e.clientX-joy.ox,y=e.clientY-joy.oy;const d=Math.hypot(x,y),m=56;if(d>m){joy.ox+=x*(1-m/d);joy.oy+=y*(1-m/d);x*=m/d;y*=m/d}if(d>7){joy.x=x;joy.y=y}ui.joy(joy.ox,joy.oy,x,y)});
+cv.addEventListener('pointerdown',e=>{audio();if(G.state!=='play')return;if(e.pointerType==='mouse'){joy.mouse=true;joy.b=true;return}if(joy.id===null){joy.mouse=false;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;ui.joy(e.clientX,e.clientY,0,0)}else joy.b2=joy.b=true});
+addEventListener('pointermove',e=>{if(G.state!=='play')return;if(e.pointerType==='mouse'){joy.mouse=true;joy.mx=e.clientX;joy.my=e.clientY;aim();return}if(e.pointerId!==joy.id)return;let x=e.clientX-joy.ox,y=e.clientY-joy.oy;const d=Math.hypot(x,y),m=42;if(d>m){joy.ox+=x*(1-m/d);joy.oy+=y*(1-m/d);x*=m/d;y*=m/d}if(d>4){joy.x=x;joy.y=y*1.13}ui.joy(joy.ox,joy.oy,x,y)});
+const hv=new THREE.Vector3(),aim=()=>{if(joy.mx===undefined||!me)return;hv.set(me.x,me.r*.8,me.z).project(cam);const x=joy.mx-(hv.x*.5+.5)*innerWidth,y=joy.my-(.5-hv.y*.5)*innerHeight;if(Math.hypot(x,y)>14){joy.x=x;joy.y=y*1.13}};
 const up=e=>{if(e.pointerType==='mouse'){joy.b=false;return}if(e.pointerId===joy.id){joy.id=null;ui.joy()}else if(joy.b2){joy.b2=false;joy.b=false}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 G.boost=on=>{joy.b=on};
 const KY={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]},dn=new Set(),kk=()=>{let x=0,y=0;for(const k of dn){x+=KY[k][0];y+=KY[k][1]}if((joy.kx||joy.ky)&&!x&&!y){joy.x=joy.kx;joy.y=joy.ky}joy.kx=x;joy.ky=y};
