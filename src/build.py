@@ -29,8 +29,6 @@ def page(title,desc,path,img,body,search,attr=''):
 {DLG}<script type="application/json" id="d">{data}</script><script src="/app.js"></script></body></html>'''
 T=[]
 def out(p,t):
-    # 絵の版
-    t=__import__('re').sub(r'(/img/(?:run|io|shooter)(?:-c)?\.webp)',lambda m:m[1]+'?cc6c6e',t)
     os.makedirs(os.path.dirname(O+p),exist_ok=True);open(O+p,'w').write(t);T.append(t)
 # 入口のページは portal/ で作る(style.css と app.js は遊ぶページのもの)
 portal.build(L,WORDS,O)
@@ -57,3 +55,11 @@ for w,n in((400,'r'),(800,'b')):
         need-=have;o=subset.Options();o.layout_features=['palt','kern'];s=subset.Subsetter(o);s.populate(unicodes=have);s.subset(t);t.flavor=None
         p=tempfile.mktemp('.ttf');t.save(p);fs.append(p)
     m=merge.Merger().merge(fs);m.flavor='woff2';m.save(O+f'font/seed-{n}.woff2');print(w,'missing',''.join(map(chr,need)),os.path.getsize(O+f'font/seed-{n}.woff2'))
+# 絵の版: すべてのページの画像に中身から作った番号を付け、差し替えたらすぐ新しい絵が出るようにする
+import hashlib
+hv=lambda n:hashlib.md5(open(O+'img/'+n,'rb').read()).hexdigest()[:6] if os.path.exists(O+'img/'+n) else '0'
+for f in [O+'index.html',O+'404.html',O+'portal.css']+glob.glob(O+'play/*/index.html'):
+    if os.path.exists(f):
+        t=open(f).read();open(f,'w').write(re.sub(r'(?<![\w.])/img/([\w.-]+\.(?:webp|png|jpg))(?:\?\w+)?',lambda m:f'/img/{m[1]}?{hv(m[1])}',t))
+av=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob(O+'img/*-c.webp')))).hexdigest()[:6]
+t=open(O+'app.js').read();open(O+'app.js','w').write(re.sub(r'(/img/\$\{g\.id\}-c\.webp)(?:\?\w+)?',lambda m:m[1]+'?'+av,t))
