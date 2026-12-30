@@ -45,7 +45,7 @@ for g in L:
     i=g['id'];o=sorted((x for x in ids if x!=i),key=lambda x:(-len(set(by[x]['k'])&set(g['k'])-{'l','f'}),ids.index(x)))[:4]
     out(f'play/{i}/index.html',page(f'{g["name"]} | LapBit',g['text'],f'play/{i}/',f'{i}-c.webp',
 f'''<header>{LOGO}<div class="now"><img src="/img/{i}.webp" alt="" width="38" height="38"><h1>{g["name"]}</h1></div><button class="share act" aria-label="共有">{SHARE}<span>共有</span></button><button class="fs act" aria-label="全画面">{FULL}<span>全画面</span></button><button class="find act" aria-label="ゲームをさがす">{FIND}<span>さがす</span></button></header>
-<main><div class="view"><div class="wait" role="status"><img src="/img/{i}-c.webp" alt="" width="960" height="540"><b>開いています</b><p></p><i></i></div></div><button class="back">{X}全画面をやめる</button>
+<main><div class="view"><div class="wait" role="status"><span class="back0" style="--i:url(/img/{i}.webp)"></span><picture><source media="(min-aspect-ratio:1/1)" srcset="/img/{i}-c.webp"><img src="/img/{i}.webp" alt=""></picture><b>開いています</b><p></p><i></i></div></div><button class="back">{X}全画面をやめる</button>
 <section class="list"><h2>ほかのゲーム</h2><div class="row">{"".join(cell(x,3,q=True) for x in o)}</div></section>
 <section class="about"><h2>{g["name"]}について</h2><p>{g["text"]}</p></section></main>
 <footer><p><a href="/">ゲームの一覧</a></p><p>© 2026 LapBit</p></footer>''',f'LapBitの無料ブラウザゲーム「{g["name"]}」を遊ぶページ。大きな枠の中でゲームがそのまま動き、全画面にもできる。',f' class="play" data-game="{i}"'))
