@@ -68,3 +68,21 @@ ol li b{width:28px;font:400 18px/1.4 Num,serif;text-align:right}ol li span{flex:
 @media(min-aspect-ratio:6/5){#home h1,.lead{width:44%;margin-left:3%}#home h1{margin-top:6vh}.menu{left:3%;transform:none;width:min(420px,42%)}}
 @media(max-height:560px){#home h1{font-size:52px;margin-top:-40px}.lead{display:none}.menu{gap:6px}.main{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.card,.sheet{animation:none}}
+.panel{display:contents}.keys{display:none}
+html,body{touch-action:none}.sheet,.sheet *{touch-action:pan-y}
+/* パソコン: 操作パネルと盤をひとまとまりにして中央に置く */
+@media(min-width:760px) and (min-aspect-ratio:1/1){
+ .panel{display:flex;flex-direction:column;justify-content:center;gap:16px;position:absolute;left:var(--pl);top:50%;transform:translateY(-50%);width:var(--pw);padding:28px 24px;background:#fbf6ecee;border-radius:26px;box-shadow:0 18px 44px #4a2c1033;pointer-events:auto}
+ #home header{position:absolute;right:12px;top:12px;padding:0}#home header .ic{box-shadow:none;background-color:transparent}
+ #home h1{width:auto;margin:6px 0 0;font-size:clamp(56px,11vh,88px)}.lead{width:auto;margin:-8px 0 0}
+ .menu{position:static;transform:none;width:auto}
+ .modes button,.tabs button{background:#efe5d3}.modes button[aria-checked=true]{background:var(--ink)}
+ .panel .sub{background:#efe5d3}
+ #game header{padding:0;flex-wrap:wrap;justify-content:space-between}
+ #game .score{order:3;flex-basis:100%;margin-top:6px}.score span{flex:1;background:#efe5d3}.score b{font-size:32px}#plus{top:26px}
+ .ic{background-color:#efe5d3}#goal{margin:0;padding:0}
+ #game footer{position:static}#game footer button{flex:1;justify-content:center;padding:0 8px;background:#efe5d3}
+ .panel .sub,#game footer button{white-space:nowrap;font-size:12px;letter-spacing:0;gap:5px}.row3{gap:6px}.panel .sub{padding:0 2px}
+ .keys{display:block;text-align:center;font-size:12px;color:var(--sub)}
+}
+@media(min-width:760px) and (min-aspect-ratio:1/1) and (max-height:560px){.panel{gap:8px;padding:14px 20px}#home h1{font-size:44px;margin:0}.lead{display:none}}

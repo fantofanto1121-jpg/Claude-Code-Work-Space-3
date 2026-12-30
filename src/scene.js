@@ -11,6 +11,7 @@ export const WARE=[
  [8192,'#4a2346','#f4dfa4','紫金',1],[16384,'#e9eef0','#25346b','月白',1],[32768,'#0f2a2a','#f4dfa4','曜変',1],[65536,'#7a1420','#f4dfa4','辰砂',1],[131072,'#d6ad52','#2a1f0c','大金彩',2]];
 export const ware=v=>WARE[Math.log2(v)-1];
 
+const C2=globalThis.CanvasRenderingContext2D?.prototype;if(C2&&!C2.roundRect)C2.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const canvas=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const tex=(c,srgb=true)=>{const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 // 釉薬のむら、鉄の点、縁にたまる濃い色

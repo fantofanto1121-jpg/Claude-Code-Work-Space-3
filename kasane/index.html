@@ -8,16 +8,17 @@
 <div id="load"><img src="icon-192.png" alt="" width="96" height="96"><p>器をならべています</p></div>
 
 <section id="home"><header><button class="ic" data-open="set" aria-label="設定"></button></header>
+<div class="panel">
 <h1><small>かさね</small>2048</h1><p class="lead">焼き物を重ねて、金の器を目指す</p>
 <nav class="menu"><div class="modes" role="radiogroup" aria-label="遊び方をえらぶ"><button data-m="4">ふつう<small>4×4</small></button><button data-m="3">小さい<small>3×3</small></button><button data-m="5">広い<small>5×5</small></button><button data-m="day">今日の盤<small></small></button></div>
 <button id="start" class="main"><b>はじめる</b><span></span></button>
-<div class="row3"><button class="sub" data-open="zukan">器の図鑑</button><button class="sub" data-open="rank">ランキング</button><button class="sub" data-open="acct" id="acctb">ログイン</button></div></nav></section>
+<div class="row3"><button class="sub" data-open="zukan">器の図鑑</button><button class="sub" data-open="rank">ランキング</button><button class="sub" data-open="acct" id="acctb">ログイン</button></div></nav></div></section>
 
-<section id="game"><header><button class="ic" id="back" aria-label="ホームへ"></button>
+<section id="game"><div class="panel"><header><button class="ic" id="back" aria-label="ホームへ"></button>
 <div class="score"><span>スコア<b id="sc">0</b><i id="plus"></i></span><span>自己ベスト<b id="bs">0</b></span></div>
 <button class="ic" data-open="set" aria-label="設定"></button></header>
 <p id="goal" aria-live="polite"></p>
-<footer><button id="undo"><i class="u"></i><span>一手戻す</span><em id="un">3</em></button><button id="redo"><i class="r"></i><span>最初から</span></button></footer></section>
+<footer><button id="undo"><i class="u"></i><span>一手戻す</span><em id="un">3</em></button><button id="redo"><i class="r"></i><span>最初から</span></button></footer><p class="keys">矢印キー・WASD、またはマウスでドラッグ</p></div></section>
 
 <div id="toast" role="status"><img alt=""><span></span></div>
 

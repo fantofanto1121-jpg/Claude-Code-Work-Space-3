@@ -8,6 +8,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
 const fmt=n=>n.toLocaleString('ja-JP');
 
+addEventListener('error',e=>{const t=document.querySelector('#toast');if(!e.message)return;t.querySelector('img').removeAttribute('src');t.querySelector('span').textContent='不具合: '+e.message.slice(0,60);t.classList.add('on')});
 // ---- 音
 let ac,buf={},gain,bg;
 function audio(){if(ac){if(ac.state==='suspended')ac.resume();if(bg?.paused&&save.bgm)bg.play().catch(()=>{});return}
@@ -22,11 +23,14 @@ document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidd
 // ---- 画面
 let V,B=null,mode=save.mode,day=today(),meshes=new Map(),tw=[],queued=null,busyUntil=0,dirty=true,undos=3,hist=[],over=false,won=false,pics=null;
 const screen=()=>document.body.dataset.s;
-try{V=await makeScene($('#c'))}catch(e){$('#load p').textContent='このブラウザでは表示できません。別のブラウザで開いてください。';throw e}
+try{V=await makeScene($('#c'))}catch(e){$('#load p').textContent=`このブラウザでは表示できません。別のブラウザで開いてください。(${e?.message||e})`;throw e}
 
-function fit(){const W=innerWidth,H=innerHeight,wide=W/H>1.2;let box;
-  if(screen()==='home'){const top=$('.lead').offsetParent?$('.lead').getBoundingClientRect().bottom+8:110,bot=$('#home .menu').getBoundingClientRect().top-8;
-    box=wide?{x:W*.47,y:H*.06,w:W*.5,h:H*.9}:{x:14,y:top,w:W-28,h:Math.max(120,bot-top)}}
+function fit(){const W=innerWidth,H=innerHeight;let box;
+  if(matchMedia('(min-width:760px) and (min-aspect-ratio:1/1)').matches){
+    const pw=Math.round(Math.min(380,Math.max(300,W*.28))),gap=36,bs=Math.min(H-32,W-pw-gap-48,820),left=Math.max(12,(W-pw-gap-bs)/2),st=document.documentElement.style;
+    st.setProperty('--pw',pw+'px');st.setProperty('--pl',left+'px');box={x:left+pw+gap,y:(H-bs)/2,w:bs,h:bs}}
+  else if(screen()==='home'){const top=$('.lead').offsetParent?$('.lead').getBoundingClientRect().bottom+8:110,bot=$('#home .menu').getBoundingClientRect().top-8;
+    box={x:14,y:top,w:W-28,h:Math.max(120,bot-top)}}
   else box={x:8,y:118,w:W-16,h:Math.max(160,H-118-90)};
   V.frame(box);dirty=true}
 addEventListener('resize',fit);
@@ -107,11 +111,15 @@ $('#reset').onclick=()=>{if(!confirm('この端末の記録と途中の盤を消
 // ---- 入力
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){$$('.sheet').forEach(s=>s.hidden=true);return}
   const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3}[e.key];if(d!==undefined&&screen()==='game'){e.preventDefault();move(d)}});
-let p0=null;addEventListener('pointerdown',e=>{p0=e.target.closest('button,.sheet,a')?null:[e.clientX,e.clientY,e.pointerId]});
-// 指を離す前に向きが決まった時点で動かす
-addEventListener('pointermove',e=>{if(!p0||e.pointerId!==p0[2])return;const x=e.clientX-p0[0],y=e.clientY-p0[1];if(Math.max(Math.abs(x),Math.abs(y))<26)return;p0=null;move(Math.abs(x)>Math.abs(y)?x>0?1:3:y>0?2:0)});
-addEventListener('pointerup',()=>p0=null);addEventListener('pointercancel',()=>p0=null);
-addEventListener('touchmove',e=>{if(!e.target.closest('.sheet'))e.preventDefault()},{passive:false});
+let p0=null;const free=t=>!t.closest?.('button,.sheet,.panel,a,input');
+function swipe(x,y,min){if(!p0)return;const dx=x-p0[0],dy=y-p0[1];if(Math.max(Math.abs(dx),Math.abs(dy))<min)return;p0=null;move(Math.abs(dx)>Math.abs(dy)?dx>0?1:3:dy>0?2:0)}
+addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')p0=free(e.target)?[e.clientX,e.clientY]:null});
+addEventListener('pointermove',e=>{if(e.pointerType!=='touch')swipe(e.clientX,e.clientY,26)});
+addEventListener('pointerup',e=>{if(e.pointerType!=='touch')p0=null});
+addEventListener('touchstart',e=>{const t=e.changedTouches[0];p0=e.touches.length===1&&free(e.target)?[t.clientX,t.clientY]:null;if(p0)audio()},{passive:true});
+addEventListener('touchmove',e=>{if(!e.target.closest?.('.sheet'))e.preventDefault();const t=e.changedTouches[0];swipe(t.clientX,t.clientY,22)},{passive:false});
+addEventListener('touchend',e=>{const t=e.changedTouches[0];swipe(t.clientX,t.clientY,14);p0=null;audio()});
+addEventListener('touchcancel',()=>p0=null);
 
 // ---- LapBitアカウント(あとから読み込む。つながらなくても遊べる)
 let N=null,am='login',rk='best';
