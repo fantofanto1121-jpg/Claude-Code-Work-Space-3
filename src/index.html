@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>スライディング土下座</title>
+<meta name="claude:search" content="引っ張って飛び、額でブレーキをかけて相手の靴の手前でぴったり止まる、昭和ギャグ漫画風の寸止めアクションゲーム。全18ステージと無限に続く謝罪モード。スマホ縦横対応。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#c73a26">
+<link rel="icon" href="data:image/png;base64,@@ICON@@">
+<style>
+@@FONTS@@
+:root{--ink:#1b1714;--paper:#f3e6c8;--lite:#fbf3dc;--red:#c73a26;--gold:#e0ab2f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fb5b1;color:var(--ink);font:16px/1.5 Zen,"Hiragino Sans",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#load{position:fixed;inset:0;background:var(--red);z-index:9}
+.pane{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 18px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.btn{font-family:Dela,sans-serif;font-size:18px;min-height:52px;padding:8px 20px;background:var(--lite);border:4px solid var(--ink);border-radius:4px;box-shadow:0 5px 0 var(--ink);line-height:1.2}
+.btn:active{transform:translateY(5px);box-shadow:none}.btn.pri{background:var(--red);color:var(--lite)}
+h2{font:400 30px/1.1 Dela,sans-serif;margin:0}
+.sheet{background:var(--paper);border:5px solid var(--ink);box-shadow:7px 7px 0 rgba(27,23,20,.55)}
+/* 題 */
+#title{display:flex;flex-direction:column;justify-content:space-between;align-items:center;pointer-events:none}#title button{pointer-events:auto}
+.logo{margin:min(5vh,44px) 0 0;text-align:center;font:400 1px/1 Dela;transform:rotate(-5deg);width:min(94vw,560px)}
+.logo span{display:block;background:var(--ink);color:var(--gold);font-size:min(8.6vw,50px);padding:.2em .3em .24em;clip-path:polygon(2% 12%,100% 0,97% 92%,0 100%)}
+.logo b{display:block;font-weight:400;font-size:min(29vw,170px);color:var(--red);margin-top:-.02em;-webkit-text-stroke:.16em var(--lite);paint-order:stroke fill;filter:drop-shadow(.03em 0 0 var(--ink)) drop-shadow(-.03em 0 0 var(--ink)) drop-shadow(0 .03em 0 var(--ink)) drop-shadow(0 -.03em 0 var(--ink)) drop-shadow(.03em .045em 0 var(--ink))}
+.menu{width:min(100%,400px);display:grid;grid-template-columns:1fr 1fr;gap:12px}.menu #go{grid-column:1/-1;font-size:27px;min-height:70px}.menu #inf{grid-column:1/-1}.menu #inf small{font:13px Zen;margin-left:10px}
+.me{grid-column:1/-1;display:flex;justify-content:space-between;background:var(--ink);color:var(--lite);padding:7px 14px;font-size:15px}.me b{font-family:Dela;font-weight:400;color:var(--gold)}
+.lb{grid-column:1/-1;text-align:center;color:var(--lite);font-size:13px;margin:-2px 0 0;text-shadow:0 0 4px var(--ink),0 0 4px var(--ink)}
+/* 一覧 */
+.full{background:#5c2a26;background-image:radial-gradient(rgba(27,23,20,.4) 22%,transparent 24%);background-size:9px 9px;overflow-y:auto;touch-action:pan-y}
+.full>h2{color:var(--lite);text-align:center;line-height:48px;margin-bottom:16px}
+#back,#pbtn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);z-index:5;width:50px;height:48px;min-height:0;padding:0;display:grid;place-items:center}#back[hidden],#pbtn[hidden]{display:none}#back{left:12px}#pbtn{right:12px;top:calc(env(safe-area-inset-top) + 8px)}#back svg,#pbtn svg{width:22px;height:22px;fill:var(--ink)}
+#chs{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));max-width:1080px;margin:auto}
+.ch{display:flex;background:var(--paper);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}.ch canvas{width:96px;height:auto;background:var(--k);border-right:4px solid var(--ink);flex:none;object-fit:cover;object-position:top}.ch>div{flex:1;padding:8px 10px 12px}.ch h3{font:400 20px/1.2 Dela;margin:0}.ch p{margin:0 0 6px;font-size:14px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stg{background:var(--lite);border:3px solid var(--ink);padding:4px 2px 5px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}.stg b{font:400 22px/1 Dela}.stg small{font-size:13px;line-height:1.1}.stg:disabled{background:#cdbd99;color:#6d5f4a;cursor:default}.stg:disabled small{font-size:0}.stg:active:enabled{background:var(--gold)}
+.sts{display:flex;gap:4px}.sts i,#cond i{width:15px;height:15px;border:2px dashed #a08c68;border-radius:50%}.sts i.on,#cond .on i,#cond .old i{border:0;background:var(--red);box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3.5px var(--lite)}
+/* 前口上 */
+#brief{pointer-events:none;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(env(safe-area-inset-top) + min(9vh,80px))}
+#brief>div{width:min(100%,460px);padding:16px 18px 18px;text-align:center;animation:slam .28s cubic-bezier(.2,1.6,.5,1)}@keyframes slam{from{transform:scale(1.7) rotate(6deg);opacity:0}}
+#bfn{font-size:15px}#bfw{font:400 min(7vw,29px)/1.35 Dela;margin:8px 0 10px;text-wrap:balance;word-break:auto-phrase}#bft{display:inline-block;background:var(--red);color:var(--lite);font:400 17px Dela;padding:5px 14px}
+/* 結果 */
+#panel{display:flex;align-items:flex-end;justify-content:center;pointer-events:none}#panel>div{pointer-events:auto;width:min(100%,460px);padding:14px 16px 16px;animation:up .25s ease-out}@keyframes up{from{transform:translateY(110%)}}
+#panel h2{font-size:min(8.4vw,34px)}.ph{display:flex;align-items:center;justify-content:space-between;gap:8px}#pnn{background:var(--gold);border:3px solid var(--ink);font:400 14px Dela;padding:3px 8px;white-space:nowrap;transform:rotate(4deg)}#png{margin:3px 0 8px}
+#cond{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:15px}#cond:empty{display:none}#cond li{display:flex;align-items:center;gap:9px;color:#6d5f4a}#cond li.on{color:var(--ink)}#cond i{width:20px;height:20px;flex:none}#cond .old i{opacity:.45}
+#pts{display:flex;gap:8px;margin-bottom:12px}#pts span{flex:1;background:var(--lite);border:3px solid var(--ink);padding:4px 8px;font-size:13px}#pts b{display:block;font:400 21px/1.1 Dela}#pts .tip{font-size:15px;padding:8px 10px;flex:3}
+.bs{display:flex;gap:10px}.bs .btn{flex:1 1 auto;padding:8px 8px;white-space:nowrap;font-size:17px}.bs .pri{flex:2 1 auto}
+#fin{background:var(--red);color:var(--lite);padding:8px 12px;margin:0 0 10px;font-size:15px}
+.mid{display:grid;place-items:center;background:rgba(27,23,20,.55)}.mid>div{width:min(100%,340px);padding:20px;display:grid;gap:13px;text-align:center}
+#ovn{font:400 64px/1 Dela;color:var(--red);margin:0}#ovp{margin:0}
+.form{max-width:440px;margin:auto;padding:18px;display:grid;gap:6px}.form label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px}.form input[type=range]{width:58%;accent-color:var(--red);height:40px;touch-action:none}.form input[type=checkbox]{width:28px;height:28px;accent-color:var(--red)}
+#sus{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;max-width:860px;margin:auto}.su{background:var(--paper);border:4px solid var(--ink);padding:8px;display:grid;justify-items:center;gap:2px}.su canvas{width:120px;height:120px}.su b{font:400 17px Dela}.su small{font-size:13px}.su.sel{background:var(--gold);box-shadow:5px 5px 0 var(--ink)}.su:disabled{color:var(--ink);background:#cdbd99}
+@media(orientation:landscape) and (max-height:560px){
+#title{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:20px}.logo{margin:0;width:auto;align-self:start}.logo span{font-size:3.6vw}.logo b{font-size:12vw}.menu{gap:9px;justify-self:end}.menu #go{min-height:58px;font-size:23px}.btn{min-height:46px}
+#panel{justify-content:flex-end;align-items:center}#panel>div{width:min(48%,400px);padding:10px 14px 14px}#panel h2{font-size:25px}#brief{padding-top:20px}#brief>div{padding:8px 16px 12px}#bfw{font-size:22px;margin:4px 0 6px}.mid>div{gap:9px;padding:12px 18px}#ovn{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="cv"></canvas><div id="safe"></div><div id="load"></div>
+<div id="title" class="pane"><h1 class="logo" aria-label="スライディング土下座"><span>スライディング</span><b>土下座</b></h1>
+<div class="menu"><div class="me"><b id="rank"></b><span id="cnt"></span></div><button id="go" class="btn pri">謝りに行く</button><button id="inf" class="btn">無限謝罪<small id="infb"></small></button><button id="sub" class="btn">着替え</button><button id="seb" class="btn">設定</button><p class="lb">LapBit</p></div></div>
+<div id="list" class="pane full" hidden><h2>始末書</h2><div id="chs"></div></div>
+<div id="brief" class="pane" hidden><div class="sheet"><div id="bfn"></div><div id="bfw"></div><div id="bft"></div></div></div>
+<div id="panel" class="pane" hidden><div class="sheet"><div class="ph"><h2 id="pnr"></h2><span id="pnn">自己最高</span></div><p id="png"></p><p id="fin">すべての相手に許されました。地球も無事です。</p><ul id="cond"></ul><div id="pts"></div><div class="bs"><button id="lst" class="btn">戻る</button><button id="re" class="btn">もう一度</button><button id="next" class="btn">次の謝罪へ</button></div></div></div>
+<div id="pause" class="pane mid" hidden><div class="sheet"><h2>一時停止</h2><button id="prs" class="btn pri">続ける</button><button id="pre" class="btn">やり直す</button><button id="pse" class="btn">設定</button><button id="pls" class="btn">やめる</button></div></div>
+<div id="over" class="pane mid" hidden><div class="sheet"><h2>首の皮が切れた</h2><p>許してもらえた件数</p><p id="ovn"></p><p id="ovp"></p><button id="ova" class="btn pri">最初から謝る</button><button id="ovh" class="btn">題名へ戻る</button></div></div>
+<div id="set" class="pane full" hidden><h2>設定</h2><div class="sheet form"><label>音楽<input id="vb" type="range" min="0" max="100"></label><label>効果音<input id="vs" type="range" min="0" max="100"></label><label>振動<input id="vv" type="checkbox"></label><label>画面の揺れ<input id="vk" type="checkbox"></label><button id="ers" class="btn">記録を消す</button></div></div>
+<div id="suit" class="pane full" hidden><h2>着替え</h2><div id="sus"></div></div>
+<button id="back" class="btn" aria-label="戻る" hidden><svg viewBox="0 0 24 24"><path d="M15 2 4 12l11 10v-6h6V8h-6z"/></svg></button>
+<button id="pbtn" class="btn" aria-label="一時停止" hidden><svg viewBox="0 0 24 24"><path d="M4 3h6v18H4zM14 3h6v18h-6z"/></svg></button>
+<script>
+@@JS@@
+</script></body></html>
