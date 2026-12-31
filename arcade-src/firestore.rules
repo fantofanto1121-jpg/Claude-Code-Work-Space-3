@@ -204,7 +204,7 @@ service cloud.firestore {
       }
       match /stats/{uid} {
         allow read: if true;
-        allow create: if signed() && me() == uid && ga in ['reversi','chess','go']
+        allow create: if signed() && me() == uid && ga in ['reversi','chess','go','gomoku']
           && request.resource.data.keys().hasOnly(['rating','peak','wins','losses','draws','lastGame'])
           && request.resource.data.rating == 1500 && request.resource.data.peak == 1500
           && request.resource.data.wins == 0 && request.resource.data.losses == 0 && request.resource.data.draws == 0
@@ -460,12 +460,90 @@ service cloud.firestore {
     // ==== アーケード10本のランキング ====
     match /arcade/{g}/s/{uid} {
       allow read: if true;
-      allow create, update: if signed() && me() == uid && g in ['run','flappy','jumper','breakout','snake','io','shooter','rhythm','whack','idle']
+      allow create, update: if signed() && me() == uid && g in ['run','io','shooter','breakout','flappy','jumper','snake','rhythm','whack','mine','idle','hole','cards','pin','jong','nile','fjord','lamp','rose','bowl','peak','wagashi','nine','tide','tess','forno','thim','metro','look','drive','cut','soap','bolt','high','tall']
         && exists(/databases/$(db)/documents/profiles/$(uid))
         && request.resource.data.keys().hasOnly(['best','at']) && request.resource.data.at == request.time
         && request.resource.data.best is int && request.resource.data.best > 0 && request.resource.data.best <= 1000000000000000
         && (resource == null || request.resource.data.best >= resource.data.best);
       allow delete: if signed() && me() == uid;
+    }
+    // ==== かさね2048(自己ベストと「今日の盤」) ====
+    match /kasane/{uid} {
+      allow read: if true;
+      allow create, update: if signed() && me() == uid && exists(/databases/$(db)/documents/profiles/$(uid)) && ksOk(request.resource.data);
+      allow delete: if signed() && me() == uid;
+      // 記録は下げられない
+      function ksOk(n) {
+        let o = resource == null ? {'best':0,'best3':0,'best5':0,'tile':0,'plays':0} : resource.data;
+        return n.keys().hasOnly(['best','best3','best5','tile','plays','at']) && n.at == request.time
+          && n.best is int && n.best >= o.best && n.best <= 4000000
+          && n.best3 is int && n.best3 >= o.best3 && n.best3 <= 100000
+          && n.best5 is int && n.best5 >= o.best5 && n.best5 <= 40000000
+          && n.tile is int && n.tile >= o.tile && n.tile <= 131072
+          && n.plays is int && n.plays >= o.plays && n.plays <= o.plays + 1;
+      }
+    }
+    match /kasaneday/{day}/s/{uid} {
+      allow read: if true;
+      function today() {
+        let t = timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.time > t - duration.value(15, 'h') && request.time < t + duration.value(40, 'h');
+      }
+      allow create, update: if signed() && me() == uid && today() && exists(/databases/$(db)/documents/profiles/$(uid))
+        && request.resource.data.keys().hasOnly(['score','at']) && request.resource.data.at == request.time
+        && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 4000000
+        && (resource == null || request.resource.data.score > resource.data.score);
+    }
+    // ==== WORD ATLAS(星の数と「今日の1枚」) ====
+    match /wordatlas/{uid} {
+      allow read: if true;
+      allow create, update: if signed() && me() == uid && exists(/databases/$(db)/documents/profiles/$(uid)) && waOk(request.resource.data);
+      allow delete: if signed() && me() == uid;
+      // 記録は下げられない
+      function waOk(n) {
+        let o = resource == null ? {'clear':0,'stars':0} : resource.data;
+        return n.keys().hasOnly(['st','clear','stars','at']) && n.at == request.time
+          && n.st is string && n.st.size() == 72 && n.st.matches('^[0-3]+$')
+          && n.clear is int && n.clear >= o.clear && n.clear <= 72
+          && n.stars is int && n.stars >= o.stars && n.stars <= 216;
+      }
+    }
+    match /wordatlasday/{day}/s/{uid} {
+      allow read: if true;
+      function today() {
+        let t = timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.time > t - duration.value(15, 'h') && request.time < t + duration.value(40, 'h');
+      }
+      // タイム(秒)は短くなるときだけ書きかえられる
+      allow create, update: if signed() && me() == uid && today() && exists(/databases/$(db)/documents/profiles/$(uid))
+        && request.resource.data.keys().hasOnly(['score','at']) && request.resource.data.at == request.time
+        && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 86400
+        && (resource == null || request.resource.data.score < resource.data.score);
+    }
+
+    // ==== 合体砦(歴代の最高と「今日の戦い」) ====
+    match /toride/{uid} {
+      allow read: if true;
+      allow create, update: if signed() && me() == uid && exists(/databases/$(db)/documents/profiles/$(uid)) && trOk(request.resource.data);
+      allow delete: if signed() && me() == uid;
+      // 記録は下げられない
+      function trOk(n) {
+        let o = resource == null ? {'score':0,'wave':0} : resource.data;
+        return n.keys().hasOnly(['score','wave','at']) && n.at == request.time
+          && n.score is int && n.score >= o.score && n.score <= 10000000
+          && n.wave is int && n.wave >= o.wave && n.wave <= 1000;
+      }
+    }
+    match /torideday/{day}/s/{uid} {
+      allow read: if true;
+      function today() {
+        let t = timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10]));
+        return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.time > t - duration.value(15, 'h') && request.time < t + duration.value(40, 'h');
+      }
+      allow create, update: if signed() && me() == uid && today() && exists(/databases/$(db)/documents/profiles/$(uid))
+        && request.resource.data.keys().hasOnly(['score','at']) && request.resource.data.at == request.time
+        && request.resource.data.score is int && request.resource.data.score > 0 && request.resource.data.score <= 10000000
+        && (resource == null || request.resource.data.score > resource.data.score);
     }
   }
 }
