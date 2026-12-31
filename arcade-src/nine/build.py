@@ -8,7 +8,7 @@ def gt(n,*a):
     s,d=f'{H}pub/m/{n}.glb',f'{R}m/{n}.glb'
     if os.path.exists(d) and os.path.getmtime(d)>os.path.getmtime(s):return
     subprocess.run([GT,'optimize',s,d,'--compress','meshopt','--flatten','false',*(['--simplify','true','--simplify-error',SE[n],'--simplify-ratio','0'] if n in SE else ['--simplify','false']),'--instance','false','--palette','false',*a],check=True,stdout=-3);print(n,os.path.getsize(d)//1024,'KB')
-shutil.rmtree(R+'t',ignore_errors=True);shutil.copytree(H+'pub/t',R+'t');shutil.copytree(H+'pub/syn',R+'syn',dirs_exist_ok=True);[shutil.copy(f,R+'m/') for k in('nn',) for f in glob.glob(H+f'pub/m/{k}.*')]
+shutil.rmtree(R+'t',ignore_errors=True);shutil.copytree(H+'pub/t',R+'t');shutil.copytree(H+'pub/syn',R+'syn',dirs_exist_ok=True);[shutil.copy(f,R+'m/') for k in('nn','cat') for f in glob.glob(H+f'pub/m/{k}.*')]
 # 音
 snd=sys.path and '/home/claude/run/out/snd/'
 for f in glob.glob(snd+'*.mp3'):shutil.copy(f,O+'snd/')
