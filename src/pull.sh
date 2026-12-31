@@ -30,6 +30,7 @@ $W kasane kasane kasane
 $W word-atlas word-atlas word-atlas
 $W gomoku gomoku gomoku
 $W toride toride toride
+$W sliding-dogeza sliding-dogeza sliding-dogeza
 $G/desktoy-battle claude/project-thread-qjt50j soranori soranori
 L
 U=https://games.lapbit.workers.dev
