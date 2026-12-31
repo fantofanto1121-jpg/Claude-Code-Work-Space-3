@@ -3,7 +3,7 @@ import os,glob
 O='/home/claude/tide/b/o/';T='/home/claude/tide/pub/t/'
 def sat(m,c,k=1.05):a=m.getchannel('A');q=E.Contrast(E.Color(m.convert('RGB')).enhance(c)).enhance(k).convert('RGBA');q.putalpha(a);return q
 for f in sorted(glob.glob(O+'f*.png')):
-    m=sat(Image.open(f).convert('RGBA'),1.28,1.08);m.resize((760,round(760*m.height/m.width)),1).save(T+os.path.basename(f)[:-4]+'.webp',quality=86,method=6)
+    m=Image.open(f.replace('/o/','/o2/')).convert('RGBA') if os.path.exists(f.replace('/o/','/o2/')) else sat(Image.open(f).convert('RGBA'),1.18,1.06);m.resize((900,round(900*m.height/m.width)),1).save(T+os.path.basename(f)[:-4]+'.webp',quality=86,method=6)
 for i in range(6):
     if not os.path.exists(O+f'sp{i}.png'):continue
     m=sat(Image.open(O+f'sp{i}.png').convert('RGBA'),1.12,1.08);h=m.height;m=m.crop((0,0,m.width,int(h*.972)));m.save(T+f'sp{i}.webp',quality=84,method=6)

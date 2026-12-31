@@ -7,11 +7,17 @@ export const mkFish=i=>{const f=FISH[i],q=random()**2.1,cm=+(f.lo+(f.hi-f.lo)*cl
 // 水の中の影。x:-1〜1 d:0手前〜1奥
 export class Water{
   constructor(sp,S){this.sp=sp;this.S=S;this.tm=0;this.F=[];for(let i=0;i<7;i++)this.F.push(this.mk(1))}
-  mk(a){const f=mkFish(pickFish(this.sp,this.tm,this.S)),s=random()<.5?-1:1;return{f,x:a?rn(-1,1):-s*1.35,d:rn(.10,.98),v:s*rn(.03,.09),h:s>0?0:PI,p:rn(0,6),a:a?1:0,st:'swim',ch:rn(0,4),len:.05+min(.24,f.cm/900)}}
-  step(dt,bob){for(const q of this.F){q.p+=dt*(3+abs(q.v)*30);if(q.a<1)q.a=min(1,q.a+dt);if(q.st==='swim'){q.ch-=dt;if(q.ch<0){q.ch=rn(2,6);if(random()<.4)q.v=-q.v;q.vd=rn(-.03,.03)}q.x+=q.v*dt;q.d=cl(q.d+(q.vd||0)*dt,.08,1);if(q.x<-1.5||q.x>1.5)Object.assign(q,this.mk(0));q.h=q.v>0?0:PI}else if(q.st==='flee'){q.x+=q.v*dt*9;q.a-=dt*1.1;if(q.a<=0)Object.assign(q,this.mk(0))}}}
+  mk(a){const f=mkFish(pickFish(this.sp,this.tm,this.S)),s=random()<.5?-1:1;return{f,x:a?rn(-1,1):-s*1.35,d:rn(.10,.98),v:rn(.035,.085),v0:rn(.035,.085),th:(s>0?0:PI)+rn(-.5,.5),tn:0,gl:0,p:rn(0,6),a:a?1:0,st:'swim',ch:rn(0,4),len:.05+min(.24,f.cm/900)}}
+  // 尾をふって進み、すべり、ゆるく曲がる。y軸は画面の下向き(手前)
+  step(dt){for(const q of this.F){const w=q.st;q.p+=dt*(2.2+q.v*62);if(q.a<1&&w!=='flee')q.a=min(1,q.a+dt*.8);if(w==='on'||w==='come')continue;
+    if(w==='swim'){q.ch-=dt;if(q.ch<0){q.gl=q.gl?0:1;q.ch=q.gl?rn(.7,2):rn(.8,2.2);if(!q.gl)q.tn=rn(-1,1)*.9;if(random()<.12)q.tn=(random()<.5?-1:1)*2.2}
+      const t=q.gl?q.v0*.45:q.v0*1.5;q.v+=(t-q.v)*min(1,dt*(q.gl?.9:3));let tn=q.tn*(q.gl?.3:1);
+      if(q.d>.96||q.d<.09){const g=q.d>.5?PI/2:-PI/2,e=Math.atan2(sin(g-q.th),Math.cos(g-q.th));tn+=e*1.6}
+      q.th+=tn*dt;q.x+=Math.cos(q.th)*q.v*dt;q.d=cl(q.d-sin(q.th)*q.v*.75*dt,.05,1.02);if(q.x<-1.5||q.x>1.5)Object.assign(q,this.mk(0))}
+    else if(w==='flee'){q.v+=(.62-q.v)*min(1,dt*7);q.x+=Math.cos(q.th)*q.v*dt;q.d=cl(q.d-sin(q.th)*q.v*.8*dt,.02,1.1);q.a-=dt*1.0;if(q.a<=0)Object.assign(q,this.mk(0))}}}
   // うきに寄る魚を選ぶ
   lure(b){let m=null,D=9;for(const q of this.F){if(q.st!=='swim')continue;const l=hypot((q.x-b.x)*.8,(q.d-b.d)*1.1);if(l<D){D=l;m=q}}return D<.30*(.8+this.S.bait*.3)?m:null}
-  scare(b,r=.35){for(const q of this.F)if(hypot(q.x-b.x,q.d-b.d)<r&&q.st!=='on'){q.st='flee';q.v=(q.x>b.x?1:-1)*.08;q.h=q.v>0?0:PI}}
+  scare(b,r=.35){for(const q of this.F)if(hypot(q.x-b.x,q.d-b.d)<r&&q.st!=='on'){q.st='flee';q.th=Math.atan2(-(q.d-b.d),q.x-b.x)+rn(-.4,.4);q.v=.3}}
 }
 // 引き合い
 export class Fight{
